@@ -1,0 +1,9 @@
+中文摘要
+本文主要讨论了二维粘性不可压流体中的布朗粒子所对应的Fokker-Planck方程, 即 Navier-Stokes-Fokker-Planck 方程的数值算法. 利用局部加密网格的方法, Gronwall 不等式和相对应的离散 Ladyzhenskaya 不等式, 得到了该方程在非光滑初值条件下的Euler-SAV-FEM 格式的稳定性结果和误差估计. 数值实验也佐证了我们的理论结果. 在展望中, 本文又提出来了两种关于流体方程的带有低正则性积分子的SAV型时间半离散格式, 并分析了其相容误差, 但是完整的误差估计和稳定性分析还需等待后续成果给出. 
+关键词
+SAV; 变步长Euler格式; Navier-Stokes-Fokker-Planck 方程; H1 初值
+
+英文摘要
+In this paper, we talk about the numerical analysis for the Fokker-Planck equation of two-dimensional  Brownian particles in an incompressible viscous fluid, i.e., a convection-diffusion equation where the velocity is governed by the Navier-Stokes equation. With the help of the grids locally refined in temporal direction, discrete Gronwall inequality and discrete Ladyzhenskaya inequality, we obtain the almost unconditionally  stability and convergence results of Euler SAV finite element scheme for the Navier-Stokes-Fokker-Planck equation with non-smooth initial data. And the numerical experiments are also provided to support the theoretical results. Last but not least, in the outlook part, we construct two kinds SAV schemes with low-regularity exponential integrators, and then analyze their consistency. However, the complete stability and convergence analysis needs to be given later.
+关键词
+SAV; variable-step Euler scheme; Navier-Stokes-Fokker-Planck equations; H1 initial data

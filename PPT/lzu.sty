@@ -1,0 +1,268 @@
+\ProvidesPackage{lzu}
+\RequirePackage{tikz}
+\RequirePackage{xcolor}
+\RequirePackage{amsmath}
+\RequirePackage{amsfonts}
+\RequirePackage{verbatim}
+\RequirePackage{hyperref}
+\RequirePackage{listings}
+
+\RequirePackage{fontspec}
+\RequirePackage{graphicx}
+\RequirePackage{bm}
+\usepackage{bbm}
+\usepackage{mathrsfs}
+\usepackage{xurl}
+\usepackage{diagbox}
+\usepackage{mathtools}
+\usepackage{physics}
+\usepackage{multirow}
+\usepackage{cleveref}
+\usepackage{textpos}
+
+
+\definecolor{lzublue}{RGB}{23,92,134}
+\definecolor{polyugrey}{HTML}{58595B}
+\definecolor{skyblue}{HTML}{6BA4B8}
+
+\setbeamercolor{title}{fg=white}
+\setbeamercolor{author}{fg=white}
+\setbeamercolor{date}{fg=white}
+\setbeamercolor{head}{bg=lzublue}
+
+\setbeamercolor{block title}{use=example text,fg=white,bg=lzublue}
+\setbeamercolor{block body}{parent=normal text,use=block title example, bg=block title example.bg!10!bg}
+
+
+\setbeamercolor{alerted text}{fg=lzublue}
+\setbeamercolor{normal text}{fg=darkgray,bg=white}
+\setbeamercolor{structure}{fg=lzublue}
+
+\setbeamercolor{jumbo}{bg=lzublue}
+\setbeamercolor{progress bar}{fg=lzublue,bg=polyugrey}
+\setbeamercolor{progress bar progress}{use=progress bar,bg=progress bar.fg}
+
+\makeatletter
+\let\save@mathaccent\mathaccent
+\newcommand*\if@single[3]{%
+  \setbox0\hbox{${\mathaccent"0362{#1}}^H$}%
+  \setbox2\hbox{${\mathaccent"0362{\kern0pt#1}}^H$}%
+  \ifdim\ht0=\ht2 #3\else #2\fi
+  }
+\newcommand*\rel@kern[1]{\kern#1\dimexpr\macc@kerna}
+\newcommand*\widebar[1]{\@ifnextchar^{{\wide@bar{#1}{0}}}{\wide@bar{#1}{1}}}
+%Use a separate algorithm for single symbols:
+\newcommand*\wide@bar[2]{\if@single{#1}{\wide@bar@{#1}{#2}{1}}{\wide@bar@{#1}{#2}{2}}}
+\newcommand*\wide@bar@[3]{%
+  \begingroup
+  \def\mathaccent##1##2{%
+%Enable nesting of accents:
+    \let\mathaccent\save@mathaccent
+%If there's more than a single symbol, use the first character instead (see below):
+    \if#32 \let\macc@nucleus\first@char \fi
+%Determine the italic correction:
+    \setbox\z@\hbox{$\macc@style{\macc@nucleus}_{}$}%
+    \setbox\tw@\hbox{$\macc@style{\macc@nucleus}{}_{}$}%
+    \dimen@\wd\tw@
+    \advance\dimen@-\wd\z@
+%Now \dimen@ is the italic correction of the symbol.
+    \divide\dimen@ 3
+    \@tempdima\wd\tw@
+    \advance\@tempdima-\scriptspace
+%Now \@tempdima is the width of the symbol.
+    \divide\@tempdima 10
+    \advance\dimen@-\@tempdima
+%Now \dimen@ = (italic correction / 3) - (Breite / 10)
+    \ifdim\dimen@>\z@ \dimen@0pt\fi
+%The bar will be shortened in the case \dimen@<0 !
+    \rel@kern{0.6}\kern-\dimen@
+    \if#31
+      \overline{\rel@kern{-0.6}\kern\dimen@\macc@nucleus\rel@kern{0.4}\kern\dimen@}%
+      \advance\dimen@0.4\dimexpr\macc@kerna
+%Place the combined final kern (-\dimen@) if it is >0 or if a superscript follows:
+      \let\final@kern#2%
+      \ifdim\dimen@<\z@ \let\final@kern1\fi
+      \if\final@kern1 \kern-\dimen@\fi
+    \else
+      \overline{\rel@kern{-0.6}\kern\dimen@#1}%
+    \fi
+  }%
+  \macc@depth\@ne
+  \let\math@bgroup\@empty \let\math@egroup\macc@set@skewchar
+  \mathsurround\z@ \frozen@everymath{\mathgroup\macc@group\relax}%
+  \macc@set@skewchar\relax
+  \let\mathaccentV\macc@nested@a
+%The following initialises \macc@kerna and calls \mathaccent:
+  \if#31
+    \macc@nested@a\relax111{#1}%
+  \else
+%If the argument consists of more than one symbol, and if the first token is
+%a letter, use that letter for the computations:
+    \def\gobble@till@marker##1\endmarker{}%
+    \futurelet\first@char\gobble@till@marker#1\endmarker
+    \ifcat\noexpand\first@char A\else
+      \def\first@char{}%
+    \fi
+    \macc@nested@a\relax111{\first@char}%
+  \fi
+  \endgroup
+}
+\makeatother
+
+
+
+%\setbeamerfont{author}{size=\small}
+%\setbeamerfont{date}{size=\footnotesize}
+%\setbeamerfont{title}{series=\bfseries, size=\Large}
+%\setbeamerfont{subtitle}{series=\mdseries,size=\normalsize}
+%
+%\setbeamerfont{frametitle}{series=\bfseries}
+%\setbeamerfont{framesubtitle}{series=\mdseries}
+%\setbeamerfont{footline}{size=\scriptsize}
+%\setbeamerfont{block title}{series=\centering, size=\small}
+%\setbeamerfont{block body}{size=\scriptsize}
+%
+%\usefonttheme{serif}
+
+% ================================================================================
+% Basic Settings
+% ================================================================================
+
+% cancel navigation symbols
+\setbeamertemplate{navigation symbols}{}
+
+% prettier boxes
+\setbeamertemplate{blocks}[rounded]
+
+% bullet points
+\setbeamertemplate{itemize item}{\textbullet}
+\setbeamertemplate{itemize subitem}{\textemdash}
+\setbeamertemplate{itemize subsubitem}{\ensuremath{\circ}}
+
+% paragraph spacing
+%\setlength{\parskip}{10pt}
+
+% code environment
+%\lstdefinestyle{mystyle}{
+%    commentstyle=\color{skyblue},
+%    keywordstyle=\color{magenta},
+%    numberstyle=\tiny\color{polyugrey},
+%    stringstyle=\color{codepurple},
+%    basicstyle=\ttfamily\scriptsize,
+%    breakatwhitespace=false,
+%    breaklines=true,
+%    captionpos=b,
+%    keepspaces=true,
+%    numbers=left,
+%    numbersep=5pt,
+%    showspaces=false,
+%    showstringspaces=false,
+%    showtabs=false,
+%    tabsize=4,
+%    xleftmargin=10pt,
+%    xrightmargin=10pt,
+%}
+%\lstset{style=mystyle}
+
+% ================================================================================
+% Slide Templates
+% ================================================================================
+
+% headline for all frames
+\setbeamertemplate{headline}{
+	\ifnum\theframenumber=1
+		% not display the headline for the title page
+	\else
+		\begin{beamercolorbox}[wd=\paperwidth,ht=40pt]{head}
+			\hspace{410pt}\includegraphics[width=40pt]{source/logo-white}
+		\end{beamercolorbox}
+	\fi
+}
+
+% frame title and subtitle
+\setbeamertemplate{frametitle}{
+    \begin{picture}(0,0)
+        \ifx\insertframesubtitle\@empty%
+            \put(0,25){\usebeamerfont{frametitle}\usebeamercolor[fg]{title}\insertframetitle}%
+		\else%
+			\put(0,25){\usebeamerfont{frametitle}\usebeamercolor[fg]{title} \insertframetitle}%
+%			\put(2,19){\usebeamerfont{framesubtitle}\usebeamercolor[fg]{title} \insertframesubtitle }
+		\fi
+    \end{picture}
+}
+
+% title page
+\setbeamertemplate{title page}{
+	\begin{picture}(0,0)
+		\put(-18,86){\includegraphics[width=120pt]{source/logo-name}}
+        \put(-5,-77){
+            \begin{beamercolorbox}[wd=1.1\paperwidth,ht=140pt]{jumbo}
+            \end{beamercolorbox}
+        }
+        	\put(320,-70){\includegraphics[width=80pt]{source/logo-trans}}
+        	\put(315,-100){\textcolor{lzublue}{自强不息~独树一帜}}
+		\put(0,25){%
+			\begin{minipage}{300pt}
+				\usebeamerfont{title}\usebeamercolor[fg]{title}\inserttitle\par
+				\vspace{10pt}
+				\usebeamerfont{subtitle}\usebeamercolor[fg]{subtitle}\insertsubtitle
+			\end{minipage}
+		}
+		\put(0,-45){%
+			\usebeamerfont{author}\usebeamercolor[fg]{author}\insertauthor
+		}
+		\put(0,-60){%
+			\usebeamerfont{date}\usebeamercolor[fg]{date}\insertdate
+		}
+	\end{picture}
+}
+
+%\defbeamertemplate{footline}{progress bar}{
+%	\dimen0=\paperwidth
+%	\multiply\dimen0 by \insertframenumber
+%	\divide\dimen0 by \inserttotalframenumber
+%	\edef\progressbarwidth{\the\dimen0}
+%	\leavevmode%
+%	\ifnum\theframenumber=1
+%	\else
+%		\begin{beamercolorbox}[wd=\paperwidth,ht=2pt,dp=1pt]{progress bar}
+%			\begin{beamercolorbox}[wd=\progressbarwidth,ht=2pt,dp=1pt]{progress bar progress}
+%			\end{beamercolorbox}%
+%		\end{beamercolorbox}%
+%	\fi
+%}
+
+%\setbeamertemplate{footline}[progress bar]
+
+% last frame
+%\newcommand{\backmatter}{
+%	\begingroup
+%	\setbeamertemplate{headline}{}
+%	\setbeamertemplate{footline}{}
+%	\begin{frame}[c]{}
+%		\begin{picture}(0,0)
+%			\put(-28.5,-25){\includegraphics[width=1.01\paperwidth]{source/last-frame}}
+%		\end{picture}
+%	\end{frame}
+%\endgroup
+%}
+%
+% style of sections and subsections in ToCs
+%\setbeamertemplate{section in toc}{
+%	$\blacktriangleright$~\inserttocsection
+%}
+%\setbeamertemplate{subsection in toc}{$\blacktriangleright$~\inserttocsubsection}
+%\setbeamertemplate{frametitle continuation}{}
+
+% begin of sections
+%\AtBeginSection[]
+%{
+%    \begingroup
+%    \begin{frame}{Contents}{}
+%    	\begin{picture}(0,0)
+%    		\put(-28.5,-166){\includegraphics[width=\paperwidth]{source/silhouette}}
+%    	\end{picture}
+%    \tableofcontents[currentsection,currentsubsection]
+%    \end{frame}
+%    \endgroup
+%}

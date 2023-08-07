@@ -1,0 +1,821 @@
+\documentclass[10pt,aspectratio=1610]{ctexbeamer}
+\usefonttheme[onlymath]{serif}
+\setbeamertemplate{footline}[frame number]
+%\usetheme{CambridgeUS}
+%\usecolortheme{beaver}
+%\setbeamertemplate{section in toc}[sections numbered]
+%\setbeamertemplate{subsection in toc}[subsections numbered]
+%\setbeamertemplate{theorems}[numbered]
+%\setbeamertemplate{navigation symbols}{}
+%\setbeamertemplate{bibliography item}[text]
+%\setbeamertemplate{enumerate items}[default]
+\usepackage{lzu}
+
+\DeclareMathOperator{\diag}{diag}
+\newcommand{\blue}[1]{\textcolor{blue}{#1}}
+\newcommand{\red}[1]{\textcolor{red}{#1}}
+\usepackage[backend=biber,style=authoryear]{biblatex}
+\addbibresource{database.bib}
+
+\DeclareNameFormat{family}{%
+  \usebibmacro{name:family}
+    {\namepartfamily}
+    {\namepartgiven}
+    {\namepartprefix}
+    {\namepartsuffix}%
+  \usebibmacro{name:andothers}}
+
+\DeclareNameAlias{default}{family}
+%
+\DeclareNameAlias{sortname}{default}
+\DeclareNameAlias{labelname}{default}
+
+\DeclareCiteCommand{\longcite}{\textcolor{blue}{(}}{%
+\textcolor{blue}{\printnames[author]{author}, \printfield{journaltitle}{~}\printfield{year}}}{;~}{\textcolor{blue}{)}}%
+
+\renewbibmacro*{cite}{%
+  \iffieldundef{shorthand}
+    {
+    \ifthenelse{\ifnameundef{labelname}\OR\iffieldundef{labelyear}}
+       {\usebibmacro{cite:label}}
+       {\printnames{labelname}}%
+     \setunit{\addcomma\space}%
+     \usebibmacro{title}%
+     \usebibmacro{journal}%
+     \setunit{\addspace}%
+     \usebibmacro{cite:labeldate+extradate}}
+    {\usebibmacro{cite:shorthand}}}
+
+\renewbibmacro*{cite:labeldate+extradate}{%
+  \iffieldundef{labelyear}
+    {}
+    {\printtext[parens]{%
+       \printtext[bibhyperref]{%
+         \printlabeldateextra}}}}
+         
+\DeclareSourcemap{ 
+    \maps[datatype=bibtex]{
+    \map{
+           \step[fieldsource=journal, match={Arch. Ration. Mech. Anal.}, replace={ARMA}]
+          }
+      \map{
+           \step[fieldsource=journal, match={SIAM J. Numer. Anal.}, replace={SINUM}]
+          }
+       \map{
+           \step[fieldsource=journal, match={SIAM J. Sci. Comput.}, replace={SISC}]
+          }
+       \map{
+           \step[fieldsource=journal, match={IMA J. Numer. Anal.}, replace={IMAJNA}]
+          }
+       \map{
+           \step[fieldsource=journal, match={Math. Comp.}, replace={MCOM}]
+          }
+       \map{
+           \step[fieldsource=journal, match={J. Sci. Comput.}, replace={JSC}]
+          }
+       \map{
+           \step[fieldsource=journal, match={J. Comput. Phys.}, replace={JCP}]
+          }
+       \map{
+           \step[fieldsource=journal, match={Appl. Numer. Math.}, replace={ANM}]
+          }
+      \map{
+           \step[fieldsource=journal, match={Int. J. Numer. Anal. Model.}, replace={IJNAM}]
+          }
+      \map{
+           \step[fieldsource=journal, match={Comput. Math. Appl.}, replace={CMA}]
+          }
+    }      
+}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\e}{\mathrm{e}}
+\newcommand{\I}{\bm{\mathrm{i}}}
+\renewcommand{\d}{\mathrm{d}}
+\newcommand{\xk}[1]{{\left(#1\right)}}
+\newcommand{\zk}[1]{{\left[#1\right]}}
+\newcommand{\dk}[1]{{\left\{#1\right\}}}
+\newcommand{\mo}[1]{{\left\lvert #1\right\rvert}}
+
+
+
+\title[2D 不可压 N--S--F--P 方程的数值方法]{二维不可压 Navier--Stokes--Fokker--Planck 方程的数值方法}
+\author{答辩人: 唐现功 \quad 导师: 邓伟华~教授}
+\date{2023年5月25日}
+%\institute{兰州大学}
+%\logo{\includegraphics[scale=0.3]{lzu_s}}
+\begin{document}
+\thispagestyle{empty}
+\maketitle
+
+\begin{frame}
+%\addtocounter{framenumber}{-1}
+\frametitle{目录}
+\tableofcontents
+\end{frame}
+
+\section{引言}
+\subsection{模型与方程}
+
+\begin{frame}
+\tableofcontents[currentsection,currentsubsection]
+\end{frame}
+
+\begin{frame}
+\frametitle{流体介质中的布朗运动}
+设$\bm{x}(t)\in\mathbb{R}^2$为处于\red{不可压牛顿流体中的布朗粒子}在$t$时刻的位置, 满足 
+\begin{equation*}
+\d\bm{x}(t)=\bm{v}(\bm{x}(t),\,t)\d t + \d\bm{B}(t),
+\end{equation*}
+其中, $\bm{B}(t)$ 是布朗运动, $\bm{v}$为流体的速度场, 与压强$p$满足如下 Navier--Stokes 方程:
+\begin{equation*}
+\partial_t\bm{v}+\xk{\bm{v}\cdot\nabla}\bm{v}-\Delta\bm{v}+\nabla p = 0, \quad \nabla\cdot\bm{v}=0. 
+\end{equation*}
+  
+记$u$为$\bm{x}(t)$的概率密度函数, 那么$u$是如下 Fokker--Planck 方程的解:
+\begin{equation*}
+\partial_t u+\nabla\cdot\xk{\bm{v}u}-\Delta u=0.
+\end{equation*}
+
+于是, 不可压流体中布朗粒子的宏观方程(Navier--Stokes--Fokker--Planck)为
+\begin{equation*}
+\begin{cases}
+\partial_t\bm{v}+\xk{\bm{v}\cdot\nabla}\bm{v}-\Delta\bm{v}+\nabla p = 0,  \\
+\nabla\cdot\bm{v}(t)=0, &   \\
+\partial_t u(t)+\bm{v}(t)\cdot\nabla u(t)-\Delta u(t)=0. &
+\end{cases}
+\end{equation*}
+\end{frame}
+\begin{frame}
+\frametitle{初边值问题}
+设$\Omega\subset \mathbb{R}^2$为有界开区域, 对于任意给定的$\bm{L}^2$函数$\bm{g}$和$L^2$函数$h$, Poisson 方程以及稳态Stokes方程
+\begin{equation*}
+-\Delta v = h, \quad -\Delta\bm{w}+\nabla q = \bm{g}, \quad \nabla\cdot\bm{w}=0, \; \text{ in } \Omega,\quad v,\,\bm{w}=0, \; \text{ on } \partial\Omega,
+\end{equation*}
+的解 $v$ 和 $(\bm{w},\,q)$存在唯一, 且满足估计
+\begin{equation*}
+\norm{v}_{H^2}\lesssim \norm{h}_{L^2},\quad \norm{\bm{w}}_{\bm{H}^2}+\norm{q}_{H^1}\lesssim \norm{\bm{g}}_{\bm{L}^2}.
+\end{equation*}
+
+给定有限时间$T>0$,  有如下初边值问题
+\begin{equation*}
+\begin{cases}
+\partial_t\bm{v}+\xk{\bm{v}\cdot\nabla}\bm{v}-\Delta\bm{v}+\nabla p = 0, & \text{ in } \Omega\times (0,T],  \\
+\nabla\cdot\bm{v}=0, & \text{ in } \Omega\times (0,T],  \\
+\partial_t u+\bm{v}\cdot\nabla u-\Delta u=0, & \text{ in } \Omega\times (0,T], \\
+\bm{v}=0, \quad
+{u}=0, & \text{ on } \partial\Omega\times (0,T], \\
+\bm{v}(0)=\bm{v}^0,\quad
+{u}(0)={u}^0, & \text{ in } \Omega.
+\end{cases}
+\end{equation*}
+\end{frame}
+\subsection{已有工作}
+\begin{frame}
+\tableofcontents[currentsection,currentsubsection]
+\end{frame}
+\begin{frame}
+\frametitle{不可压 Navier--Stokes 方程的数值方法\quad 光滑初值}
+\begin{itemize}
+\item Crank--Nicolson 格式 \longcite{MR1043610}.
+\item 显隐型 Crank--Nicolson/Adams--Bashforth 格式 \longcite{MR2060828, MR2300299}.
+\item  半隐线性外插型 Crank--Nicolson 格式 \longcite{MR2740480,MR3073187}.
+\item 稳定化型 Crank--Nicolson 格式 \longcite{MR3022220}.
+\item BDF 格式 \longcite{MR2475954,MR3022255,MR4019040,MR4030984}.
+\item 投影法 \longcite{MR1149084, MR1348047}.
+\item 指数型低正则性积分子 \longcite{MR4471050}. 
+\item 其他一些高阶格式 \longcite{MR669634,MR3482547,MR4046460}.
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{不可压Navier--Stokes方程的数值方法\quad 非光滑初值}
+\begin{itemize}
+\item<1-> $\bm{H}^1$初值
+\begin{itemize}
+\item FEM 半离散格式, 误差 \red{$O(h^2)$} \longcite{MR1795301}.
+\item 半隐型 Euler--FEM 格式, \red{$\tau\lesssim \mo{\ln{h}}^{-1}$}, 误差 \red{$O(\tau+h^2)$} \longcite{MR2011345}.
+\item 显隐型 Euler--FEM 格式, \red{$\tau\lesssim \mo{\ln{h}}^{-1}$}, 误差 \red{$O(\tau+h^2)$} \longcite{MR2429876}.
+\item 显隐型 Crank--Nicolson/Adams--Bashforth FEM 格式, \red{$\tau\lesssim \mo{\ln{h}}^{-1}$}, 误差 \red{$O(\tau^{3/2}+h^2)$} \longcite{MR2864664}.
+\item 线性外插型 Crank--Nicolson FEM 格式, \red{局部加密时间剖分}, 误差 \red{$O(\tau^2+h^2)$} \longcite{MR4293957}.
+\end{itemize}
+\item<2-> 临界($\bm{L}^2$)初值
+\begin{itemize}
+\item 显隐型 Euler--FEM 格式, \red{$\tau\lesssim h^2$}, 误差 \red{$O(\tau+h^2)$} \longcite{MR2429876}.
+\item 半隐型 Euler 谱方法, \red{$\tau\lesssim \lambda_{M}^{-1}$}, 误差 \red{$O(\tau^{1/2}+\lambda_M^{-1/2})$} \longcite{MR2371349}.
+\item 半隐型 Euler--FEM 格式, \red{局部加密时间剖分}, 误差 \red{$O(\tau+h)$} \longcite{MR4504129}. 
+\end{itemize}
+\end{itemize}
+\end{frame}
+\begin{frame}
+\frametitle{不可压 Navier--Stokes 方程的数值方法\quad SAV方法}
+针对梯度流问题和 Hamilton 系统, Shen Jie 等构建了一类无条件能量稳定的时间半离散格式, 称为 SAV (scaler auxiliary variable) 格式 \footfullcite{MR3989239}. 
+该格式在保证能量无条件稳定的同时也保证了最后离散生成的代数系统是线性的, 所以相较于隐格式来说, 其计算复杂度大幅度降低, 因此深受欢迎. \pause
+\begin{block}{不可压 Navier--Stokes 方程的SAV格式}
+\begin{itemize}
+\item Euler--SAV--FEM 格式 \longcite{MR3933268,MR4342664} ($\bm{H}^2$初值).
+\item SAV--MAC 格式 \longcite{MR4146381} (充分光滑).
+\item SAV 压力矫正格式 \longcite{MR4350535} (充分光滑). 
+\item Euler--SAV--FEM 格式, 高 Reynolds 数情况 \longcite{MR4524102} (充分光滑). 
+\end{itemize}
+\end{block}
+\end{frame}
+\subsection{研究内容与方法}
+\begin{frame}
+\tableofcontents[currentsection,currentsubsection]
+\end{frame}
+\begin{frame}{拟解决的问题}
+2维不可压牛顿流体中的布朗粒子的 Navier--Stokes--Fokker--Planck 方程
+\begin{equation}\label{eq:eq}
+\begin{cases}
+\partial_t\bm{v}+\xk{\bm{v}\cdot\nabla}\bm{v}-\Delta\bm{v}+\nabla p = 0, & \text{ in } \Omega\times (0,T],  \\
+\nabla\cdot\bm{v}=0, & \text{ in } \Omega\times (0,T],  \\
+\partial_t u+\bm{v}\cdot\nabla u-\Delta u=0, & \text{ in } \Omega\times (0,T], \\
+\bm{v}=0, \quad
+{u}=0, & \text{ on } \partial\Omega\times (0,T], \\
+\bm{v}(0)=\bm{v}^0,\quad
+{u}(0)={u}^0, & \text{ in } \Omega,
+\end{cases}\tag{NSFP}
+\end{equation}
+当初始速度场和浓度场$\bm{v}^0$和${u}^0$分别属于向量值$\bm{H}^1$ (的螺线子空间) 和标量值$H^1$空间时, 其 Euler--SAV--FEM 格式的误差估计和稳定性分析. 
+\end{frame}
+\begin{frame}
+\frametitle{主要困难}
+%\begin{block}{主要困难}
+当初始浓度$u^0\in H^1$, 初始速度$\bm{v}^0\in \bm{H}^1$, $\nabla\cdot\bm{v}^0=0$时, 半离散解 $\xk{u_h,\, \bm{v}_h}$满足 \footfullcite{MR3403723}
+\begin{equation*}
+\norm{\bm{v}_h(t)}_{\bm{H}^1}^2+\norm{u_h(t)}_{H^1}^2\lesssim 1,
+\end{equation*}
+\begin{equation*}
+\sigma(t)\xk{\norm{A_h\bm{v}_h(t)}^2+\norm{\Delta_h u_h(t)}^2}\lesssim 1,
+\end{equation*}
+\begin{equation*}
+\sigma^3(t)\xk{\norm{\partial_{tt}\bm{v}_h(t)}^2+\norm{\partial_{tt}u_h(t)}^2}\lesssim 1, \quad
+\sigma(t)=\min\dk{t,\,1},
+\end{equation*}
+\begin{equation*}
+\sigma^{r+1}(t)\xk{\norm{\partial_t\bm{v}_h(t)}_{\bm{H}^r}^2+\norm{\partial_t u_h(t)}_{H^r}^2}\lesssim 1,\quad r=-1,\,0,\,1,\,2,
+\end{equation*}
+此时, 因为解在0时刻附近的奇异性, 若想得到最优收敛阶, 需给定相应的CFL条件, 而这与SAV方法的设计初衷(无条件能量稳定)是相违背的. 
+%\end{block}
+\end{frame}
+\begin{frame}
+\frametitle{处理技巧}
+\red{1. 局部加密的时间剖分.}
+设$0=t_0<t_1<\cdots<t_N=T$为区间$[0,T]$的一个划分, 步长$\tau_n=t_{n}-t_{n-1}$ 满足
+\begin{equation}\label{eq:timestep}
+\tau_1=T\xk{\frac{\tau}{T}}^{\frac{1}{1-\alpha}},\quad
+\tau_n\sim \tau\xk{\frac{t_{n-1}}{T}}^{\alpha},\;n\geqslant 2,\quad \alpha\in\xk{\frac{1}{2},\,1},\quad \tau=\max\limits_{1\leqslant n\leqslant N}\tau_n.
+\tag{TS}
+\end{equation}
+\red{2. 对局部截断误差的负模估计}. 对于任意的$\varphi\in H^1$, $\bm{w}\in\bm{H}^1$, 
+\begin{equation*}
+\xk{\frac{{u}_h(t_n)-{u}_h(t_{n-1})}{\tau_n}-\partial_t{u}_h(t_n),\varphi}=\int_{t_{n-1}}^{t_{n}}\frac{{s-t_{n-1}}}{\tau_n}\xk{\partial_{ss}{u}_h(s),\varphi}\,\d s\lesssim \sigma^{-1}(t_n)\tau_n \norm{\nabla \varphi},
+\end{equation*}
+\begin{equation*}
+\xk{\frac{\bm{v}_h(t_n)-\bm{v}_h(t_{n-1})}{\tau_n}-\partial_t\bm{v}_h(t_n),\bm{w}}=\int_{t_{n-1}}^{t_{n}}\frac{{s-t_{n-1}}}{\tau_n}\xk{\partial_{ss}\bm{v}_h(s),\bm{w}}\,\d s\lesssim \sigma^{-1}(t_n)\tau_n \norm{\nabla \bm{w}}.
+\end{equation*}
+%\end{block}
+
+\end{frame}
+\section{一阶 Euler--SAV--FEM 格式}
+\subsection{预备知识}
+\begin{frame}
+\tableofcontents[currentsection,currentsubsection]
+\end{frame}
+\begin{frame}
+\frametitle{函数空间~~Leray 投影~~Stokes 算子}
+记
+\begin{equation*}
+\bm{X}=\bm{H}_0^1,\quad
+\bm{H}=\dk{\bm{u}\in \bm{L}^2:\;\nabla\cdot\bm{u}=0 \,\text{ in }\, \Omega,\; \bm{u}\cdot\bm{n} = 0 \,\text{ on }\, \partial\Omega},
+\end{equation*}
+其中$\bm{n}$表示边界$\partial\Omega$的单位外法向量, 
+\begin{equation*}
+Q = L_0^2=\dk{q\in L^2:\; \int_{\Omega}q\,\d\bm{x}=0},
+\quad 
+\dot{\bm{X}}=\dk{\bm{u}\in\bm{X}:\;\nabla\cdot\bm{u}=0}.
+\end{equation*}
+%设 $\mathbb{P}$ 为从$\bm{L}^2$映到$\bm{H}$的Leray正交投影, 即对于任意的$\bm{f}\in \bm{L}^2$, 有
+%\begin{equation*}
+%\mathbb{P}\bm{f}=\bm{f}-\nabla q,
+%\end{equation*}
+%其中 $q$ 是如下边值问题的解
+%\begin{equation*}
+%\begin{cases}
+%\Delta q = \nabla\cdot\bm{f}, & \text{ in } \Omega, \\
+%\nabla q\cdot\bm{n} = \bm{f}\cdot\bm{n}, & \text{ on } \partial\Omega,
+%\end{cases}
+%\end{equation*}
+$A=-\mathbb{P}\Delta: \bm{H}^2\cap\dot{\bm{X}}\to{\bm{H}}$ 为 Stokes 算子. 
+%满足
+%\begin{equation*}
+%\norm{\nabla\bm{v}}\lesssim\norm{A^{\frac{1}{2}}\bm{v}},\quad \norm{\Delta\bm{v}}\lesssim \norm{A\bm{v}},\quad \forall\bm{v}\in \bm{H}^2\cap\dot{\bm{X}}.
+%\end{equation*}
+%
+$V_h\subset H_0^1$是分片线性多项式所构成的有限元空间, $P_h:\,L^2\to V_h$为
+$L^2$正交投影. 	
+设$\bm{X}_h\times Q_h$为$\bm{X}\times Q$的有限元子空间, 满足对应的inf--sup条件.
+%\begin{enumerate}
+%\item 对于任意的$\bm{v}_h\in \bm{X}_h$, 成立 $\nabla\cdot\bm{v}_h\in Q_h$;
+%\item Fortin算子: 存在一个线性算子$\Pi_h:\bm{X}\to\bm{X}_h$, 使得 
+%对于任意$\bm{v}\in \bm{X}$, 成立
+%\begin{equation*}
+%\nabla\cdot\Pi_h\bm{v} = P_{Q_h}\nabla\cdot\bm{v},
+%\end{equation*}
+%其中$P_{Q_h}: L_0^2\to Q_h$ 为$L^2$正交投影; 
+%对于任意$\bm{v}\in \bm{H}^2\cap\bm{X}$, 成立
+%\begin{equation*}
+%\begin{aligned}
+%\norm{\bm{v}-\Pi_h\bm{v}}_{\bm{H}^m}\leqslant ch^{s-m}\norm{\bm{v}}_{\bm{H}^s}, &\quad 0\leqslant m\leqslant 1,\; 1\leqslant s\leqslant 2, \\
+%\norm{\Pi_h\bm{v}}_{\bm{W}^{1,p}}\leqslant c\norm{\bm{v}}_{\bm{W}^{1,p}}, &\quad 1\leqslant p<\infty,
+%\end{aligned}
+%\end{equation*}
+%\end{enumerate}
+$\mathbb{P}_h: \bm{L}^2\to\dot{\bm{X}}_h$为$\bm{L}^2$正交投影算子.
+定义$\bm{X}_h$的螺线子空间:
+\begin{equation*}
+\dot{\bm{X}}_h=\dk{\bm{v}_h\in\bm{X}_h:\;\xk{\nabla\cdot\bm{v}_h,\,q_h}=0,\;\forall q_h\in Q_h},
+\end{equation*}
+离散Stokes算子$A_h:\dot{\bm{X}}_h\to\dot{\bm{X}}_h$, 离散Laplace算子$\Delta_h: V_h\to V_h$分别为
+\begin{equation*}
+\xk{A_h\bm{u}_h,\,\bm{v}_h} = \xk{\nabla\bm{u}_h,\,\nabla\bm{v}_h}, \;\forall \bm{u}_h,\,\bm{v}_h\in\dot{\bm{X}}_h, \quad \xk{\Delta_h u_h,\,v_h}=-\xk{\nabla u_h,\,\nabla v_h},\; \forall u_h,\,v_h\in V_h.
+\end{equation*}
+\end{frame}
+
+\begin{frame}
+\frametitle{三线性型}
+设三线性型 $b\xk{\cdot,\,\cdot,\,\cdot}$ 和 $c(\cdot,\,\cdot,\,\cdot)$分别为
+\begin{equation*}
+b\xk{\bm{u},\,\bm{v},\,\bm{w}}=\xk{\xk{\bm{u}\cdot\nabla}\bm{v},\,\bm{w}}+\frac{1}{2}\xk{\xk{\nabla\cdot\bm{u}}\bm{v},\,\bm{w}},
+\quad c(\bm{u},\,v,\,w)=\xk{\bm{u}\cdot\nabla v,\, w}.
+\end{equation*}
+%\begin{equation*}
+%b\xk{\bm{u},\,\bm{v},\bm{w}}=-b\xk{\bm{u},\bm{w},\bm{v}},\quad b\xk{\bm{u},\,\bm{v},\bm{v}}=0,  \quad\forall\bm{u}\in\bm{H},\;\forall\bm{v},\,\bm{w}\in\bm{X}, 
+%\end{equation*}
+%\begin{equation*}
+%b\xk{\bm{u},\,\bm{v},\bm{w}}\lesssim
+%\begin{cases}
+%\norm{\bm{u}}_{\bm{H}^1}\norm{\bm{v}}_{\bm{H}^1}\norm{\bm{w}}_{\bm{H}^1}, &\\
+%\norm{\bm{u}}^{\frac{1}{2}}\norm{\bm{u}}^{\frac{1}{2}}_{\bm{H}^1}\norm{\bm{v}}^{\frac{1}{2}}\norm{\bm{v}}^{\frac{1}{2}}_{\bm{H}^1}\norm{\bm{w}}_{\bm{H}^1},
+%\end{cases}
+%\quad\forall\bm{u},\,\bm{v},\,\bm{w}\in\bm{X}.	
+%\end{equation*}
+%对于任意的$\bm{u}_h$, $\bm{v}_h$, $\bm{w}_h\in \dot{\bm{X}}_h$, 成立
+%\begin{equation*}
+%\begin{aligned}
+%&\mo{b\xk{{\bm{u}_h,\,}\bm{v}_h,\,\bm{w}_h}}+\mo{b\xk{{\bm{v}_h,\,}\bm{u}_h,\,\bm{w}_h}}+\mo{b\xk{{\bm{w}_h,\,}\bm{u}_h,\,\bm{v}_h}}\\
+%\lesssim&\; \frac{1}{2}\norm{\bm{u}_h}^{1/2}\norm{\bm{u}_h}_{\bm{H}^1}^{1/2}\norm{\bm{v}_h}_{\bm{H}^1}^{1/2}\norm{A_h\bm{v}_h}^{1/2}\norm{\bm{w}_h}
+%+\frac{1}{2}\norm{\bm{u}_h}_{\bm{H}^1}\norm{\bm{v}_h}^{1/2}\norm{A_h\bm{v}_h}^{1/2}\norm{\bm{w}_h}.
+%\end{aligned}
+%\end{equation*}
+%\end{frame}
+%
+%\begin{frame}
+%\frametitle{三线性型  \uppercase\expandafter{\romannumeral2}}
+\begin{lemma}[离散 Ladyzhenskaya不等式]\label{lemma:sobolev}
+对于任意的$v_h\in V_h$, 成立
+\begin{equation*}
+\norm{\nabla v_h}_{L^4} \lesssim \norm{\nabla v_h}^{1/2}\norm{\Delta_h v_h}^{1/2}.
+\end{equation*}
+\end{lemma} 
+\begin{lemma}\label{lemma:estimate-conv}
+%设三线性型$c:\dot{\bm{X}}\times H_0^1\times H_0^1\to\mathbb{R}$为
+%\begin{equation*}
+%c(\bm{u},\,v,\,w)=\xk{\bm{u}\cdot\nabla v,\, w},
+%\end{equation*}
+%则其满足如下性质:
+\begin{enumerate}
+\item $c\xk{\bm{u},\,v,\,v}=0$, $\forall\bm{u}\in\dot{\bm{X}}$, $v\in H_0^1$.
+%\item $c\xk{\bm{u},\,v,\,w}=-c\xk{\bm{u},\,w,\,v}$, $\forall\bm{u}\in\dot{\bm{X}}$, $v,\,w\in H_0^1\xk{\Omega}$.
+\item $c\xk{\bm{u}_h,\,v_h,\,w_h}\lesssim \norm{\bm{u}_h}\norm{v_h}_{H^1}^{1/2}\norm{\Delta_h v_h}^{1/2}\norm{w_h}_{H^1}$, $\forall\bm{u}_h\in\dot{\bm{X}}_h$, $v_h,\,w_h\in V_h$.
+\end{enumerate}
+\end{lemma}
+\end{frame}
+\begin{frame}
+\frametitle{有限元半离散}
+求解$\xk{\bm{v}_h(t),\,p_h(t),\, u_h(t)}\in\bm{X}_h\times Q_h\times V_h$, $t>0$, 使成立
+\begin{equation}\label{eq:fem}
+\begin{cases}
+\xk{\partial_t\bm{v}_h,\,\bm{w}_h}+b\xk{\bm{v}_h,\,\bm{v}_h,\,\bm{w}_h}+\xk{\nabla\bm{v}_h,\,\nabla\bm{w}_h}-\xk{p_h,\,\nabla\cdot\bm{w}_h} = 0, &\forall\bm{w}_h\in\bm{X}_h, \\
+-\xk{\nabla\cdot\bm{v}_h,\,q_h}=0, &\forall q_h\in Q_h, \\
+\xk{{\partial}_{t}u_h,\, \varphi_h}+\xk{\nabla u_h,\,\nabla \varphi_h}+c\xk{\bm{v}_h,\, u_h,\, \varphi_h}=0, & \forall\varphi_h\in V_h,\\
+\bm{v}_h(0)=\mathbb{P}_h\bm{v}^0,\quad u(0)=P_h u^0.
+\end{cases}
+\end{equation}
+误差\footfullcite{MR1795301}
+\begin{equation*}
+\sigma^{1/2}(t)\xk{\norm{\bm{v}(t)-\bm{v}_h(t)}+\norm{u(t)-u_h(t)}}\lesssim h^2,
+\end{equation*}
+\begin{equation*}
+\sigma^{1/2}(t)\xk{\norm{\bm{v}(t)-\bm{v}_h(t)}_{\bm{H}^1}+\norm{u(t)-u_h(t)}_{H^1}}+\sigma(t)\norm{p(t)-p_h(t)}\lesssim h.
+\end{equation*}
+
+\end{frame}
+
+\subsection{数值格式}
+\begin{frame}
+\tableofcontents[currentsection,currentsubsection]
+\end{frame}
+\begin{frame}{SAV}
+记
+\begin{equation*}
+S(t)=\exp{-\frac{t}{T}},
+\end{equation*}
+那么方程 \eqref{eq:eq} 等价于
+\begin{equation}\label{eq:eq-sav}
+\begin{cases}
+\partial_t\bm{v}+\dfrac{S}{\exp{-\frac{t}{T}}}\xk{\bm{v}\cdot\nabla}\bm{v}-\Delta\bm{v}+\nabla p = 0, & \text{ in } \Omega\times (0,T],  \\
+\nabla\cdot\bm{v}=0, & \text{ in } \Omega\times (0,T],  \\
+S'=-\dfrac{S}{T}+\dfrac{1}{\exp{-\frac{t}{T}}}b\xk{\bm{v},\,\bm{v},\,\bm{v}}, \\
+\partial_t u+\bm{v}\cdot\nabla u-\Delta u=0, & \text{ in } \Omega\times (0,T], \\
+\bm{v}=0, \quad
+{u}=0, & \text{ on } \partial\Omega\times (0,T], \\
+\bm{v}(0)=\bm{v}^0,\quad
+{u}(0)={u}^0,& \text{ in } \Omega,\\
+S(0)=1.
+\end{cases}\tag{NSFP--SAV}
+\end{equation}
+\end{frame}
+\begin{frame}
+\frametitle{带有SAV的有限元半离散格式}
+求解$\xk{\bm{v}_h,\, p_h,\,S_h,\, u_h}\in \bm{X}_h\times Q_h\times\mathbb{R}\times V_h$, 使对任意的 $(\bm{w}_h,\,q_h,\,\varphi_h)\in \bm{X}_h\times Q_h\times V_h$, 成立
+\begin{equation}
+\begin{cases}
+\xk{{\partial}_{t}\bm{v}_h,\,\bm{w}_h}+\displaystyle\frac{S_h}{\exp{-\frac{t}{T}}}b\xk{\bm{v}_h,\,\bm{v}_h,\,\bm{w}_h}+\xk{\nabla\bm{v}_h,\,\nabla\bm{w}_h}-\xk{\nabla\cdot\bm{w}_h,\, p_h} =0, &  \\
+-\xk{\nabla\cdot\bm{v}_h,\,q_h}=0, &\\
+\displaystyle{\partial}_{t}S_h=-\frac{1}{T}S_h+\frac{1}{\exp{-\frac{t}{T}}}b\xk{\bm{v}_h,\,\bm{v}_h,\,\bm{v}_h},& \\
+\xk{{\partial}_{t}u_h,\, \varphi_h}+\xk{\nabla u_h,\,\nabla \varphi_h}+\xk{\bm{v}_h\cdot\nabla u_h,\, \varphi_h}=0, & \\
+\bm{v}_h(0)=\mathbb{P}_h\bm{v}^0,\quad
+S_h(0)=1,\quad
+u_h(0)=P_hu^0.
+\end{cases}
+\end{equation}
+上述格式中$S_h$满足的方程是一个常微分方程, 解之得
+\begin{equation*}
+S_h(t)=\exp{-\frac{t}{T}}.
+\end{equation*}
+因此, 该有限元格式与不引入$S_h(t)$的有限元半离散格式 \eqref{eq:fem} 同解. 
+\end{frame}
+\begin{frame}
+\frametitle{全离散格式}
+求解$\xk{\bm{v}_h^n,\, p_h^n,\,S_h^n,\, u_h^n}\in \bm{X}_h\times Q_h\times\mathbb{R}\times V_h$, $n=1$, $\cdots$, $N$, 使对任意的 $(\bm{w}_h,\,q_h,\,\varphi_h)\in \bm{X}_h\times Q_h\times V_h$, 满足
+\begin{equation}\label{eq:scheme}
+\begin{cases}
+\xk{\dfrac{\bm{v}_h^n-\bm{v}_h^{n-1}}{\tau_n},\,\bm{w}_h}+\displaystyle\frac{S_h^n}{\exp{-\frac{t_n}{T}}}b\xk{\bm{v}_h^{n-1},\,\bm{v}_h^{n-1},\,\bm{w}_h}+\xk{\nabla\bm{v}_h^n,\,\nabla\bm{w}_h}-\xk{\nabla\cdot\bm{w}_h,\, p_h^n} =0, &  \\
+-\xk{\nabla\cdot\bm{v}_h^n,\,q_h}=0, &\\
+\dfrac{S_h^n-S_h^{n-1}}{\tau_n}=-\dfrac{1}{T}S_h^n+\dfrac{1}{\exp{-\frac{t_n}{T}}}b\xk{\bm{v}_h^{n-1},\,\bm{v}_h^{n-1},\,\bm{v}_h^n},& \\
+\xk{\dfrac{u_h^n-u_h^{n-1}}{\tau_n},\, \varphi_h}+\xk{\nabla u_h^n,\,\nabla \varphi_h}+\xk{\bm{v}_h^n\cdot\nabla u_h^n,\, \varphi_h}=0, & \\
+\bm{v}_h^0=\mathbb{P}_h\bm{v}^0,\quad
+S_h^0=1,\quad
+u_h^0=P_hu^0.
+\end{cases}
+\end{equation}
+\end{frame}
+\begin{frame}{抽象形式} 
+求解
+$\xk{\bm{v}_h^n,\,S_h^n,\,u_h^n}\in\dot{\bm{X}}_h\times \mathbb{R}\times V_h$, $n=1,\,2,\,\cdots,\,N$, 使得
+\begin{equation}\label{eq:scheme-sav}
+\begin{cases}
+\dfrac{\bm{v}_h^n-\bm{v}_h^{n-1}}{\tau_n}+\displaystyle\frac{S_h^n}{\exp{-\frac{t_n}{T}}}\mathbb{P}_h\xk{\bm{v}_h^{n-1}\cdot\nabla}\bm{v}_h^{n-1}+A_h\bm{v}_h^n =0, & n\geqslant 1, \\
+\displaystyle\dfrac{S_h^n-S_h^{n-1}}{\tau_n}=-\frac{1}{T}S_h^n+\frac{1}{\exp{-\frac{t_n}{T}}}b\xk{\bm{v}_h^{n-1},\,\bm{v}_h^{n-1},\,\bm{v}_h^n}, & n\geqslant 1, \\
+{\dfrac{u_h^n-u_h^{n-1}}{\tau_n}}-\Delta_h u_h^n+{\bm{v}_h^n\cdot\nabla u_h^n}=0, & n\geqslant 1, \\
+\bm{v}_h^0=\mathbb{P}_h\bm{v}^0,\quad
+S_h^0=1,\quad
+u_h^0=P_hu^0.
+\end{cases}
+\end{equation}
+\end{frame}
+\subsection{稳定性和误差估计}
+\begin{frame}
+\tableofcontents[currentsection,currentsubsection]
+\end{frame}
+\begin{frame}
+\frametitle{稳定性结果}
+\begin{theorem}\label{them:energe-stable}
+数值格式 \eqref{eq:scheme} 是几乎无条件稳定的, 即,
+对于任意的$n\geqslant 1$, 当$\tau$充分小时, 成立:
+\begin{equation*}
+\norm{\bm{v}_h^n}^2+\mo{S_h^n}^2+2\sum_{k=1}^n\tau_k\norm{\nabla\bm{v}_h^k}^2\leqslant \norm{\bm{v}_h^0}^2+1,
+\end{equation*}
+\begin{equation*}
+\norm{\nabla\bm{v}_h^n}^2+\sum_{k=1}^n\tau_k\norm{A_h\bm{v}_h^k}^2\lesssim \norm{\bm{v}_h^0}^2+\tau_1\xk{\norm{\bm{v}_h^0}^4+\norm{A_h\bm{v}_h^0}^2},
+\end{equation*}
+\begin{equation*}
+\norm{\xk{-\Delta_h}^{r/2}u_h^n}^2+\sum_{k=1}^n \tau_k\norm{\xk{-\Delta_h}^{(r+1)/2}u_h^k}^2\lesssim \norm{\xk{-\Delta_h}^{r/2}u_h^0}^2,\quad r=0,\,1,\,2.
+\end{equation*}
+\end{theorem}
+\end{frame}
+
+\begin{frame}[allowframebreaks]
+\frametitle{相容误差}
+\begin{equation*}
+\begin{cases}
+\dfrac{\bm{v}_h(t_n)-\bm{v}_h(t_{n-1})}{\tau_n}+\displaystyle\frac{S_h(t_n)}{\exp{-\frac{t_n}{T}}}\mathbb{P}_h\xk{\bm{v}_h(t_{n-1})\cdot\nabla}\bm{v}_h(t_{n-1})+A_h\bm{v}_h(t_n)=\mathcal{E}_1^n+\mathcal{E}_2^n, & \\
+\displaystyle\dfrac{S_h(t_n)-S_h(t_{n-1})}{\tau_n}=-\frac{1}{T}S_h(t_n)+\frac{b\xk{\bm{v}_h(t_{n-1}),\,\bm{v}_h(t_{n-1}),\,\bm{v}_h(t_n)}}{\exp{-\frac{t_n}{T}}}+\mathcal{E}_{3}^n+\mathcal{E}_{4}^n, &  \\
+\dfrac{u_h(t_n)-u_h(t_{n-1})}{\tau_n}-\Delta_h u_h(t_n)+\bm{v}_h(t_n)\cdot\nabla u_h(t_n)=R^n,
+\end{cases}
+\end{equation*}
+其中, 
+\begin{equation*}
+\mathcal{E}_1^n=\dfrac{\bm{v}_h(t_n)-\bm{v}_h(t_{n-1})}{\tau_n}-\partial_t \bm{v}_h(t_n), \quad \mathcal{E}_3^n=\dfrac{S_h(t_n)-S_h(t_{n-1})}{\tau_n}-\partial_tS_h(t_n), 
+\end{equation*}
+%\begin{equation}
+\begin{equation*}
+\mathcal{E}_2^n=\mathbb{P}_h\xk{\xk{\bm{v}_h(t_{n-1})-\bm{v}_h(t_n)}\cdot\nabla}\bm{v}_h(t_{n-1})+\mathbb{P}_h\xk{\bm{v}_h(t_n)\cdot\nabla}\xk{\bm{v}_h(t_{n-1})-\bm{v}_h(t_n)},
+\end{equation*}
+\begin{equation*}
+\mathcal{E}_4^n=\frac{b\xk{\bm{v}_h(t_{n-1}),\,\bm{v}_h(t_{v})-\bm{v}_h(t_{n-1}),\,\bm{v}_h(t_n)}}{\exp{-\frac{t_n}{T}}},\quad
+R^n=\dfrac{u_h(t_n)-u_h(t_{n-1})}{\tau_n}-\partial_tu_h(t_n).
+\end{equation*}
+利用负模估计, 可得上述定义的相容误差满足如下估计. 
+\begin{lemma}\label{lemma:consistency}
+\begin{enumerate}
+\item 对于任意给定的$\varphi_h\in V_h$以及$n\geqslant 1$, 成立
+\begin{equation*}
+\mo{\xk{R^n,\,\varphi_h}} \lesssim \sigma^{-1}(t_n)\tau_n\norm{\nabla\varphi_h}.
+\end{equation*}
+\item 对于任意的$\bm{w}_h\in\dot{\bm{X}}_h$以及$n\geqslant 1$, 成立
+\begin{equation*}
+\mo{\xk{\mathcal{E}_1^n,\,\bm{w}_h}}\lesssim \sigma^{-1}(t_n)\tau_n\norm{\nabla\bm{w}_h},\quad \mo{\xk{\mathcal{E}_2^n,\,\bm{w}_h}}\lesssim \sigma^{-1}(t_n)\tau_n\norm{\nabla\bm{w}_h},
+\end{equation*}
+和
+\begin{equation*}
+\mo{{\mathcal{E}_3^n}}\lesssim \tau_n, \quad 
+\mo{{\mathcal{E}_4^n}}\lesssim \sigma^{-1}(t_n)\tau_n.
+\end{equation*}
+\end{enumerate}
+\end{lemma}
+\end{frame}
+
+\begin{frame}[allowframebreaks]
+\frametitle{全局误差}
+记
+\begin{equation*}
+\bm{e}_{\bm{v}}^n=\bm{v}_h(t_n)-\bm{v}_h^n, \quad
+e_{S}^n = S_h(t_n)-S_h^n,
+\end{equation*}
+\begin{equation*}
+e_u^n = u_h(t_n)-u_h^n = u_h(t_n)-\widebar{u}_h^n + \widebar{u}_h^n-u_h^n =: \theta^n + \eta^n,
+\end{equation*}
+其中 $\widebar{u}_h^n$ 满足
+\begin{equation}\label{eq:baru}
+\xk{\dfrac{\widebar{u}_h^n-\widebar{u}_h^{n-1}}{\tau_n},\, \varphi_h}+\xk{\nabla \widebar{u}_h^n,\,\nabla \varphi_h}+\xk{\bm{v}_h(t_n)\cdot\nabla \widebar{u}_h^n,\, \varphi_h}=0, \; \forall\varphi_h\in V_h,\quad
+\widebar{u}_h^0=P_h u^0.
+\end{equation}
+误差方程
+\begin{equation*}
+\begin{cases}
+\dfrac{\bm{e}_{\bm{v}}^n-\bm{e}_{\bm{v}}^{n-1}}{\tau_n} + A_h\bm{e}_{\bm{v}}^n = \mathcal{E}_1^n+\mathcal{E}_2^n + \mathcal{F}_1^n, & n\geqslant 1, \\
+\dfrac{e_S^n-e_S^{n-1}}{\tau_n}=\displaystyle-\frac{1}{T}e_S^n+\mathcal{E}_3^n+\mathcal{E}_4^n+\mathcal{F}_2^n, & n\geqslant 1, \\
+\bm{e}_{\bm{v}}^0=\bm{0},\quad e_S^0=0,
+\end{cases}
+\end{equation*}
+\begin{equation*}
+\begin{cases}
+\xk{\dfrac{\theta^n-\theta^{n-1}}{\tau_n},\, \varphi_h}+\xk{\nabla \theta^n,\,\nabla \varphi_h}+\xk{\bm{v}_h(t_n)\cdot\nabla \theta^n,\, \varphi_h} = \xk{R^n,\, \varphi_h},&\forall \varphi_h\in V_h,\\
+\theta^0=0,
+\end{cases}
+\end{equation*}
+\begin{equation*}\label{eq:error3}
+\begin{cases}
+\xk{\dfrac{\eta^n-\eta^{n-1}}{\tau_n},\, \varphi_h}+\xk{\nabla \eta^n,\,\nabla \varphi_h}+\xk{e_{\bm{v}}^n\cdot\nabla\widebar{u}_h^n,\, \varphi_h}+\xk{{\bm{v}}_h^n\cdot\nabla \eta^n,\, \varphi_h}=0, & \forall\varphi_h\in V_h, \\
+\eta^0=0,
+\end{cases}
+\end{equation*}
+其中, 
+\begin{equation*}
+\mathcal{F}_1^n=-{\frac{e_S^n}{\exp{-\frac{t_n}{T}}}}\mathbb{P}_h\xk{\bm{v}_h^{n-1}\cdot\nabla}\bm{v}_h^{n-1}
+\end{equation*}
+\begin{equation*}
+\mathcal{F}_2^n=\frac{b\xk{\bm{e}_{\bm{v}}^{n-1},\,\bm{v}_h(t_{n-1}),\, \bm{v}_h(t_{n})}}{\exp{-\frac{t_n}{T}}}+\frac{b\xk{\bm{v}_{{h}}^{n-1},\,\bm{e}_{\bm{v}}^{n-1},\, \bm{v}_h(t_{n})}}{\exp{-\frac{t_n}{T}}}+\frac{b\xk{\bm{v}_{h}^{n-1},\,\bm{v}_h^{n-1},\,\bm{e}_{\bm{v}}^n}}{\exp{-\frac{t_n}{T}}}.
+\end{equation*}
+
+由时间剖分\eqref{eq:timestep}, 有
+\begin{equation*}
+\tau_1 \sim \tau^{1/(1-\alpha)}\lesssim \tau^2,
+\end{equation*}
+\begin{equation*}
+\sum_{k=2}^{n}t_k^{-2}\tau_k^3 \lesssim \tau^2\sum_{k=2}^n\tau_kt_k^{2\alpha-2} \leqslant \tau^2\int_0^T t^{2\alpha-2}\,\d t \lesssim\tau^2.
+\end{equation*}
+\begin{lemma}
+对于任意的$n\geqslant 1$, 成立
+\begin{equation*}
+\norm{\bm{e}_{\bm{v}}^n}^2+\sum_{k=1}^n\tau_k\norm{\nabla\bm{e}_{\bm{v}}^k}^2\lesssim \tau^2+{\sum_{k=1}^{n}\tau_k\mo{e_S^k}^2}.
+\end{equation*}
+\end{lemma}
+为了估计$\eta^n$, 还需要范数 $\norm{\Delta_h\widebar{u}_h^n}$ 关于 $n$ 的一致有界.
+\begin{lemma}
+令$\widebar{u}_h^n$为差分方程 \eqref{eq:baru} 的解. 那么对于任意的$n\geqslant 1$, 当$\tau$充分小时, 成立
+\begin{equation*}
+\norm{{\Delta_h}\widebar{u}_h^n}^2+\sum_{k=1}^n \tau_k\norm{\xk{-\Delta_h}^{3/2}\widebar{u}_h^k}^2\lesssim \norm{{\Delta_h}\widebar{u}_h^0}^2.
+\end{equation*}
+\end{lemma}
+
+\begin{lemma}
+对于任意的$n\geqslant 1$, 当$\tau$充分小时, 成立
+\begin{equation*}
+\mo{e_S^n}^2\lesssim \tau^2,\quad \norm{\theta^n}^2+\sum_{k=1}^n\tau_k\norm{\nabla \theta^k}^2\lesssim  \tau^2,\quad \norm{\eta^n} \lesssim {\tau}.
+\end{equation*}
+\end{lemma}
+
+\begin{theorem}\label{thm:convergent}
+令$\xk{\bm{v}(t),\,S(t),\, u(t)}$和$\xk{\bm{v}_h^n,\,S_h^n,\,u_h^n}$分别为方程\eqref{eq:eq-sav}及其全离散格式\eqref{eq:scheme}的解, 且初值$\xk{\bm{v}^0,\,u^0}\in {\dot{\bm{X}}}\times {V}$. 那么对于任意的$n\geqslant 1$和充分小的$\tau$, 成立
+\begin{equation*}
+\norm{\bm{v}(t_n)-\bm{v}_h^n}\lesssim \tau+\sigma^{-\frac{1}{2}}(t_n)h^2,\quad \mo{S(t_n)-S_h^n}\lesssim \tau,\quad \norm{u(t_n)-u_h^n}\lesssim \tau + \sigma^{-\frac{1}{2}}(t_n)h^2.
+\end{equation*}
+\end{theorem}
+\end{frame}
+\subsection{数值实验}
+\begin{frame}
+\tableofcontents[currentsection,currentsubsection]
+\end{frame}
+
+\begin{frame}
+\frametitle{实验}
+令
+$\Omega=(0,\,1)\times (0,\,1)$, $T=10$, $\bm{X}_h\times Q_h$ 为 Taylor--Hood $\mathrm{P}^2$--$\mathrm{P}^1$ 有限元空间,
+$w=\sin^{\frac{5}{2}}{(\pi x)}\sin^{\frac{5}{2}}{(\pi y)}$, 初值
+\begin{equation*}
+\bm{v}^0=(\partial_y w, -\partial_x w)^T,\quad u^0=xy(1-x)(1-y),
+\end{equation*}
+满足
+\begin{equation*}
+\bm{v}^0\in\bm{H}^{2-\varepsilon}\cap\bm{H}_0^1\;\; \forall\varepsilon\in (0,\,1),\quad \nabla\cdot\bm{v}^0=0.
+\end{equation*}
+
+\begin{table}[htbp]
+\centering
+\caption{速度场时间误差及其收敛阶, 空间剖分$h=1/128$, $\alpha=0.8$.}\label{table:t1}
+\begin{tabular}{c|c|c|c|c}
+\hline
+$\tau$ & $1/128$ & $1/256$ & $1/512$ & $1/1024$  \\
+\hline
+误差 & 1.5563E-5 & 7.5910E-6 & 3.7489E-6 & 1.8629E-6 \\
+\hline
+收敛阶 & - & 1.0358 & 1.0179 & 1.0089 \\
+\hline
+\end{tabular}
+\end{table}
+\begin{table}[htbp]
+\centering
+\caption{速度场空间误差及其收敛阶, 时间剖分$\tau=1/5120$, $\alpha=0.8$.}\label{table:t2}
+\begin{tabular}{c|c|c|c|c}
+\hline
+$h$ & $1/16$ & $1/32$ & $1/64$ & $1/128$  \\
+\hline
+误差 & 5.5563E-5 & 1.3791E-5 & 3.4329E-6 & 8.5812E-7 \\
+\hline
+收敛阶 & - & 2.0104 & 2.0062 & 2.0002 \\
+\hline
+\end{tabular}
+\end{table}
+\end{frame}
+%\begin{frame}
+%\frametitle{实验}
+%\begin{table}[H]
+%\centering
+%\caption{浓度场时间误差及其收敛阶, 空间剖分$h=1/128$, $\alpha=0.8$.}\label{table:t7}
+%\begin{tabular}{c|c|c|c|c}
+%\hline
+%$\tau$ & $1/128$ & $1/256$ & $1/512$ & $1/1024$  \\
+%\hline
+%误差 & 1.2260E-6 & 5.5908E-7 & 2.6654E-7 &1.3008E-7 \\
+%\hline
+%收敛阶 & - & 1.1328 & 1.0687 & 1.0350 \\
+%\hline
+%\end{tabular}
+%\end{table}
+%\begin{table}[htbp]
+%\centering
+%\caption{浓度场空间误差及其收敛阶, 时间剖分$\tau=1/5120$, $\alpha=0.8$.}\label{table:t8}
+%\begin{tabular}{c|c|c|c|c}
+%\hline
+%$h$ & $1/16$ & $1/32$ & $1/64$ & $1/128$  \\
+%\hline
+%误差 & 8.4578E-7 & 2.0556E-7 & 5.0998E-8 &1.2742E-7 \\
+%\hline
+%收敛阶 & - & 2.0407 & 2.0101 & 2.0057 \\
+%\hline
+%\end{tabular}
+%\end{table}
+%%\Huge{\centerline{谢~谢!}}
+%\end{frame}
+\section{推广: 流体方程的其他SAV格式}
+\subsection{一阶低正则性积分子}
+\begin{frame}
+\tableofcontents[currentsection,currentsubsection]
+\end{frame}
+\begin{frame}
+\frametitle{流体方程的低正则性积分子}
+$n$维 Navier--Stokes 方程 
+\begin{equation*}
+\partial_t\bm{v}(t)+A\bm{v}(t)+\mathbb{P}\xk{\bm{v}\cdot\nabla}\bm{v}(t)=0,\quad \bm{v}(0)=\bm{v}^0.
+\end{equation*}
+常数变易公式
+%\begin{equation}\label{eq:constants}
+%\bm{v}(t)=\e^{-tA}\bm{v}^0-\int_0^t\e^{-(t-s)A}\mathbb{P}\xk{\bm{v}\cdot\nabla}\bm{v}(s)\,\d s.
+%\end{equation}
+\begin{equation*}
+\bm{v}(t_n)=\e^{-\tau A}\bm{v}(t_{n-1})-\int_{0}^{\tau}\e^{-(\tau-s)A}\mathbb{P}\xk{\bm{v}\cdot\nabla}\bm{v}(t_{n-1}+s)\,\d s, \quad n=1,\,2,\,\cdots,\, N,
+\end{equation*}
+%其中 $t_n=n\tau$, ($n=0,\,1,\,\cdots,\, N$), 为区间 $[0,T]$ 的以$\tau=T/N$为时间步长的均匀剖分节点.
+用$\e^{-sA}\bm{v}(t_{n-1})$来近似积分中的$\bm{v}(t_{n-1}+s)$, 
+然后对积分做左(右)矩形数值积分, 得
+\begin{equation*}
+\bm{v}(t_n)=\e^{-\tau A}\xk{\bm{v}(t_{n-1})-\tau\mathbb{P}\xk{\bm{v}(t_{n-1})\cdot\nabla}\bm{v}(t_{n-1})}-R_1^n,
+\end{equation*}
+\begin{equation*}
+\bm{v}(t_n)=\e^{-\tau A}\bm{v}(t_{n-1})-\tau\mathbb{P}\xk{\e^{-\tau A}\bm{v}(t_{n-1})\cdot\nabla}\e^{-\tau A}\bm{v}(t_{n-1})-R_2^n,
+\end{equation*}
+其中, 
+\begin{equation*}
+\norm{R_{1}^n},\;\norm{R_{2}^n} \lesssim \tau^2 \norm{\bm{v}}_{L^{\infty}\xk{0,T;\bm{W}^{2,p}}},
+\quad
+p=\begin{cases}
+2+\varepsilon,&n=2,\\
+\displaystyle\frac{12}{5}, & n=3,
+\end{cases}
+\quad \varepsilon>0.
+\end{equation*}
+\end{frame}
+\begin{frame}
+\frametitle{一阶低正则性积分子 SAV 格式}
+\begin{equation}\label{eq:lri-sav1}
+\begin{cases}
+\displaystyle{\bm{v}^{n}=\e^{-\tau A}\bm{v}^{n-1}}{}-\frac{\tau S^{n}}{\exp{-\frac{t_{n}}{T}}}\e^{-\tau A} \mathbb{P}\xk{\bm{v}^{n-1}\cdot\nabla}\bm{v}^{n-1}, &n\geqslant 1,\\
+\displaystyle\widebar{\partial}_{\tau}{S^{n}}=-\frac{S^{n}}{T}+\frac{1}{\exp{-\frac{t_{n}}{T}}} \xk{\e^{-\tau A} \mathbb{P}\xk{\bm{v}^{n-1}\cdot\nabla}\bm{v}^{n-1},\, \bm{v}^n},& n\geqslant 1, \\
+S^0=1.
+\end{cases}
+\end{equation}
+
+\begin{equation}\label{eq:lri-sav2}
+\begin{cases}
+\displaystyle{\bm{v}^{n}=\e^{-\tau A}\bm{v}^{n-1}}{}-\frac{\tau S^{n}}{\exp{-\frac{t_{n}}{T}}} \mathbb{P}\xk{\e^{-\tau A}\bm{v}^{n-1}\cdot\nabla}\e^{-\tau A}\bm{v}^{n-1}, &n\geqslant 1,\\
+\displaystyle\widebar{\partial}_{\tau}{S^{n}}=-\frac{S^{n}}{T}+\frac{1}{\exp{-\frac{t_{n}}{T}}} b\xk{{\e^{-\tau A}\bm{v}^{n-1}},\,\e^{-\tau A}\bm{v}^{n-1},\, \bm{v}^n},& n\geqslant 1, \\
+S^0=1.
+\end{cases}
+\end{equation}
+\end{frame}
+
+\subsection{二阶 Crank--Nicolson 格式}
+\begin{frame}
+\tableofcontents[currentsection,currentsubsection]
+\end{frame}
+\begin{frame}
+\frametitle{基本设定}
+考虑初值${\bm{v}^0}\in {\bm{H}^2\cap\dot{\bm{X}}}$的 Navier--Stokes 方程
+\begin{equation}\label{eq:NS}
+\begin{cases}
+\partial_t\bm{v}(t)+\xk{\bm{v}(t)\cdot\nabla}\bm{v}(t)-\Delta\bm{v}(t)+\nabla p = 0, & \text{ in } \Omega\times (0,T],  \\
+\nabla\cdot\bm{v}(t)=0, & \text{ in } \Omega\times (0,T],  \\
+\bm{v}(0)=\bm{v}^0.\tag{N-S}
+\end{cases}
+\end{equation}
+时间剖分的步长$\tau_n$满足
+\begin{equation}
+\begin{aligned}
+& \tau_1=\tau_2=T\xk{\frac{\tau}{T}}^{\frac{1}{1-\alpha}},\, \alpha\in \xk{\dfrac{3}{4},\, 1},\\
+&\tau_n\sim \tau\xk{\frac{t_{n-1}}{T}}^{\alpha},\;n\geqslant 3.
+\end{aligned}
+\end{equation}
+\end{frame}
+\begin{frame}[allowframebreaks]
+\frametitle{线性外插 Crank--Nicolson 格式}
+求解 $\xk{\bm{v}_h^n,\,p_h^n,\,S_h^n}\in \bm{X}_h\times Q_h\times\mathbb{R}$, 对于任意 $(\bm{w}_h,\,q_h)\in \bm{X}_h\times Q_h$, 使得, 当$n=1$, $2$时
+成立
+\begin{equation}\label{eq:ns-scheme1}
+\begin{cases}
+\xk{\dfrac{\bm{v}_h^n-\bm{v}_h^{n-1}}{\tau_n},\,\bm{w}_h}+\dfrac{{S}_h^{n}}{\exp{-\frac{{{t}}_{n}}{T}}}b\xk{{\bm{v}}_h^{n-1},\,{\bm{v}}_h^{n-1},\,\bm{w}_h}+\xk{\nabla{\bm{v}}_h^{n},\,\nabla\bm{w}_h}-\xk{\widebar{p}^n,\,\nabla\cdot\bm{w}_h}= 0,& \\
+-\xk{\nabla\cdot\widebar{\bm{v}}_h^{n},\,q_h}=0, & \\
+\dfrac{S_h^n-S_h^{n-1}}{\tau_n}=-\dfrac{1}{T}{S}_h^n + \dfrac{1}{\exp{-\frac{{{t}}_{n}}{T}}}b\xk{{\bm{v}}_h^{n-1},\,{\bm{v}}_h^{n-1},\,{\bm{v}}_h^n},\\
+\bm{v}_h^0=\mathbb{P}_h\bm{v}^0,\quad S_h^0=1,
+\end{cases}
+\end{equation}
+以及当$n\geqslant 3$时成立
+\begin{equation}\label{eq:ns-scheme2}
+\begin{cases}
+\xk{\dfrac{\bm{v}_h^n-\bm{v}_h^{n-1}}{\tau_n},\,\bm{w}_h}+\dfrac{\widebar{S}_h^{n}}{\exp{-\frac{{\widebar{t}}_{n}}{T}}}b\xk{\widetilde{\bm{v}}_h^{n},\,\widetilde{\bm{v}}_h^{n},\,\bm{w}_h}+\xk{\nabla\widebar{\bm{v}}_h^{n},\,\nabla\bm{w}_h}-\xk{\widebar{p}^n,\,\nabla\cdot\bm{w}_h}= 0,& \\
+-\xk{\nabla\cdot\widebar{\bm{v}}_h^{n},\,q_h}=0, & \\
+\dfrac{S_h^n-S_h^{n-1}}{\tau_n}=-\dfrac{1}{T}\widebar{S}_h^n + \dfrac{1}{\exp{-\frac{{\widebar{t}}_{n}}{T}}}b\xk{\widetilde{\bm{v}}_h^n,\,\widetilde{\bm{v}}_h^n,\,\widebar{\bm{v}}_h^n},
+\end{cases}
+\end{equation}
+这里, 
+\begin{equation*}
+\widetilde{\bm{v}}_h^{n}=
+\xk{1+\dfrac{r_n}{2}}\bm{v}_h^{n-1}-\dfrac{r_n}{2}\bm{v}_h^{n-2}, 
+\quad r_n = \dfrac{\tau_n}{\tau_{n-1}},\; n\geqslant 2,
+\quad
+\widebar{\bm{v}}_h^n = 
+\dfrac{\bm{v}_h^n+\bm{v}_h^{n-1}}{2}.
+\end{equation*}
+\begin{theorem}
+令$\bm{v}(t)$ 和 $\bm{v}_h^n$ 分别为 Navier--Stokes 方程 \eqref{eq:NS} 及其 Crank--Nicolson--SAV--FEM 格式\eqref{eq:ns-scheme1}--\eqref{eq:ns-scheme2} 的解, 那么
+\begin{equation*}
+\norm{\bm{v}(t)-\bm{v}_h^n}\lesssim \tau^2+h^2.
+\end{equation*}
+\end{theorem}
+~\\
+\Huge{\centerline{感谢各位老师的聆听!}}
+\end{frame}
+\end{document}

@@ -1,0 +1,12 @@
+\beamer@sectionintoc {1}{引言}{3}{0}{1}
+\beamer@subsectionintoc {1}{1}{模型与方程}{3}{0}{1}
+\beamer@subsectionintoc {1}{2}{已有工作}{6}{0}{1}
+\beamer@subsectionintoc {1}{3}{研究内容与方法}{12}{0}{1}
+\beamer@sectionintoc {2}{一阶 Euler--SAV--FEM 格式}{16}{0}{2}
+\beamer@subsectionintoc {2}{1}{预备知识}{16}{0}{2}
+\beamer@subsectionintoc {2}{2}{数值格式}{20}{0}{2}
+\beamer@subsectionintoc {2}{3}{稳定性和误差估计}{25}{0}{2}
+\beamer@subsectionintoc {2}{4}{数值实验}{33}{0}{2}
+\beamer@sectionintoc {3}{推广: 流体方程的其他SAV格式}{35}{0}{3}
+\beamer@subsectionintoc {3}{1}{一阶低正则性积分子}{35}{0}{3}
+\beamer@subsectionintoc {3}{2}{二阶 Crank--Nicolson 格式}{38}{0}{3}

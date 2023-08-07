@@ -1,0 +1,1379 @@
+% $ biblatex auxiliary file $
+% $ biblatex bbl format version 3.2 $
+% Do not modify the above lines!
+%
+% This is an auxiliary file used by the 'biblatex' package.
+% This file may safely be deleted. It will be recreated by
+% biber as required.
+%
+\begingroup
+\makeatletter
+\@ifundefined{ver@biblatex.sty}
+  {\@latex@error
+     {Missing 'biblatex' package}
+     {The bibliography requires the 'biblatex' package.}
+      \aftergroup\endinput}
+  {}
+\endgroup
+
+
+\refsection{0}
+  \datalist[entry]{nyt/global//global/global}
+    \entry{MR669634}{article}{}
+      \name{author}{3}{}{%
+        {{un=0,uniquepart=base,hash=f0e4e50e16745c479cc4552a22b4d56a}{%
+           family={Baker},
+           familyi={B\bibinitperiod},
+           given={Garth\bibnamedelima A.},
+           giveni={G\bibinitperiod\bibinitdelim A\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=df4c263579160207243f717f62c24ea6}{%
+           family={Dougalis},
+           familyi={D\bibinitperiod},
+           given={Vassilios\bibnamedelima A.},
+           giveni={V\bibinitperiod\bibinitdelim A\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=776b99dce2a921739466ac028ab1c693}{%
+           family={Karakashian},
+           familyi={K\bibinitperiod},
+           given={Ohannes\bibnamedelima A.},
+           giveni={O\bibinitperiod\bibinitdelim A\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{aa399af6e592d597e3a94b2bb49ac1be}
+      \strng{fullhash}{aa399af6e592d597e3a94b2bb49ac1be}
+      \strng{bibnamehash}{aa399af6e592d597e3a94b2bb49ac1be}
+      \strng{authorbibnamehash}{aa399af6e592d597e3a94b2bb49ac1be}
+      \strng{authornamehash}{aa399af6e592d597e3a94b2bb49ac1be}
+      \strng{authorfullhash}{aa399af6e592d597e3a94b2bb49ac1be}
+      \field{sortinit}{B}
+      \field{sortinithash}{d7095fff47cda75ca2589920aae98399}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{issn}{0025-5718}
+      \field{journaltitle}{MCOM}
+      \field{number}{160}
+      \field{title}{On a higher order accurate fully discrete {G}alerkin approximation to the {N}avier--{S}tokes equations}
+      \field{volume}{39}
+      \field{year}{1982}
+      \field{pages}{339\bibrangedash 375}
+      \range{pages}{37}
+      \verb{doi}
+      \verb 10.2307/2007319
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.2307/2007319
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.2307/2007319
+      \endverb
+    \endentry
+    \entry{MR3022255}{article}{}
+      \name{author}{3}{}{%
+        {{un=0,uniquepart=base,hash=f1035711dc87f9224c6018bc881d51a1}{%
+           family={Bermejo},
+           familyi={B\bibinitperiod},
+           given={R.},
+           giveni={R\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=5344e2a37768b79a6d319a713228b830}{%
+           family={Galán\bibnamedelimb del\bibnamedelima Sastre},
+           familyi={G\bibinitperiod\bibinitdelim d\bibinitperiod\bibinitdelim S\bibinitperiod},
+           given={P.},
+           giveni={P\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=9ada510e49d2e68d821688c2b3379c2f}{%
+           family={Saavedra},
+           familyi={S\bibinitperiod},
+           given={L.},
+           giveni={L\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{1575bb8443ac2f32f2ddefeb66a50767}
+      \strng{fullhash}{1575bb8443ac2f32f2ddefeb66a50767}
+      \strng{bibnamehash}{1575bb8443ac2f32f2ddefeb66a50767}
+      \strng{authorbibnamehash}{1575bb8443ac2f32f2ddefeb66a50767}
+      \strng{authornamehash}{1575bb8443ac2f32f2ddefeb66a50767}
+      \strng{authorfullhash}{1575bb8443ac2f32f2ddefeb66a50767}
+      \field{sortinit}{B}
+      \field{sortinithash}{d7095fff47cda75ca2589920aae98399}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{issn}{0036-1429}
+      \field{journaltitle}{SINUM}
+      \field{number}{6}
+      \field{title}{A second order in time modified {L}agrange--{G}alerkin finite element method for the incompressible {N}avier--{S}tokes equations}
+      \field{volume}{50}
+      \field{year}{2012}
+      \field{pages}{3084\bibrangedash 3109}
+      \range{pages}{26}
+      \verb{doi}
+      \verb 10.1137/11085548X
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1137/11085548X
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1137/11085548X
+      \endverb
+    \endentry
+    \entry{MR4030984}{article}{}
+      \name{author}{3}{}{%
+        {{un=0,uniquepart=base,hash=e1198fdf1d3e7d32a1bce4477ba18a5b}{%
+           family={DeCaria},
+           familyi={D\bibinitperiod},
+           given={Victor},
+           giveni={V\bibinitperiod},
+           givenun=0}}%
+        {{un=1,uniquepart=given,hash=00d8b7a7517c49ffe44e88c10bd02d4c}{%
+           family={Layton},
+           familyi={L\bibinitperiod},
+           given={William},
+           giveni={W\bibinitperiod},
+           givenun=1}}%
+        {{un=0,uniquepart=base,hash=ad93206b6b0d00917454a88e80b65039}{%
+           family={Zhao},
+           familyi={Z\bibinitperiod},
+           given={Haiyun},
+           giveni={H\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{07f56df1dac33f42ec4700136af6b1e4}
+      \strng{fullhash}{07f56df1dac33f42ec4700136af6b1e4}
+      \strng{bibnamehash}{07f56df1dac33f42ec4700136af6b1e4}
+      \strng{authorbibnamehash}{07f56df1dac33f42ec4700136af6b1e4}
+      \strng{authornamehash}{07f56df1dac33f42ec4700136af6b1e4}
+      \strng{authorfullhash}{07f56df1dac33f42ec4700136af6b1e4}
+      \field{sortinit}{D}
+      \field{sortinithash}{6f385f66841fb5e82009dc833c761848}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{issn}{1705-5105}
+      \field{journaltitle}{IJNAM}
+      \field{number}{2}
+      \field{title}{A time--accurate, adaptive discretization for fluid flow problems}
+      \field{volume}{17}
+      \field{year}{2020}
+      \field{pages}{254\bibrangedash 280}
+      \range{pages}{27}
+      \verb{urlraw}
+      \verb https://arxiv.org/abs/1810.06705
+      \endverb
+      \verb{url}
+      \verb https://arxiv.org/abs/1810.06705
+      \endverb
+    \endentry
+    \entry{MR3022220}{article}{}
+      \name{author}{3}{}{%
+        {{un=0,uniquepart=base,hash=d1b5a16a4b3e13948c87f47bad625094}{%
+           family={Ervin},
+           familyi={E\bibinitperiod},
+           given={Vincent\bibnamedelima J.},
+           giveni={V\bibinitperiod\bibinitdelim J\bibinitperiod},
+           givenun=0}}%
+        {{un=1,uniquepart=given,hash=35624c1010f3312ea95ac43728a72e1b}{%
+           family={Layton},
+           familyi={L\bibinitperiod},
+           given={William\bibnamedelima J.},
+           giveni={W\bibinitperiod\bibinitdelim J\bibinitperiod},
+           givenun=1}}%
+        {{un=0,uniquepart=base,hash=becec6bacf2a40f178dbb2b7c5547769}{%
+           family={Neda},
+           familyi={N\bibinitperiod},
+           given={Monika},
+           giveni={M\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{47fd7ec5927bd10eb5b70b1981a26294}
+      \strng{fullhash}{47fd7ec5927bd10eb5b70b1981a26294}
+      \strng{bibnamehash}{47fd7ec5927bd10eb5b70b1981a26294}
+      \strng{authorbibnamehash}{47fd7ec5927bd10eb5b70b1981a26294}
+      \strng{authornamehash}{47fd7ec5927bd10eb5b70b1981a26294}
+      \strng{authorfullhash}{47fd7ec5927bd10eb5b70b1981a26294}
+      \field{sortinit}{E}
+      \field{sortinithash}{8da8a182d344d5b9047633dfc0cc9131}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{issn}{0036-1429}
+      \field{journaltitle}{SINUM}
+      \field{number}{5}
+      \field{title}{Numerical analysis of filter--based stabilization for evolution equations}
+      \field{volume}{50}
+      \field{year}{2012}
+      \field{pages}{2307\bibrangedash 2335}
+      \range{pages}{29}
+      \verb{doi}
+      \verb 10.1137/100782048
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1137/100782048
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1137/100782048
+      \endverb
+    \endentry
+    \entry{MR4019040}{article}{}
+      \name{author}{4}{ul=2}{%
+        {{un=0,uniquepart=base,hash=7a446c920f3751f7d4ce8aa44aa6a86a}{%
+           family={Frutos},
+           familyi={F\bibinitperiod},
+           given={Javier},
+           giveni={J\bibinitperiod},
+           givenun=0,
+           prefix={de},
+           prefixi={d\bibinitperiod},
+           prefixun=0}}%
+        {{un=0,uniquepart=base,hash=ad96b84aef89ddfeb5f635e5d34f502a}{%
+           family={García--Archilla},
+           familyi={G\bibinithyphendelim \bibinithyphendelim A\bibinitperiod},
+           given={Bosco},
+           giveni={B\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=df1dd24cf267f12c16a8359b89b67681}{%
+           family={John},
+           familyi={J\bibinitperiod},
+           given={Volker},
+           giveni={V\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=b92957833e068100a4806c3108f15c22}{%
+           family={Novo},
+           familyi={N\bibinitperiod},
+           given={Julia},
+           giveni={J\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{c44c6ad5711ab598f45faf302918fd02}
+      \strng{fullhash}{5540eba2ce9eb27cd8d5bd1245eef091}
+      \strng{bibnamehash}{c44c6ad5711ab598f45faf302918fd02}
+      \strng{authorbibnamehash}{c44c6ad5711ab598f45faf302918fd02}
+      \strng{authornamehash}{c44c6ad5711ab598f45faf302918fd02}
+      \strng{authorfullhash}{5540eba2ce9eb27cd8d5bd1245eef091}
+      \field{sortinit}{F}
+      \field{sortinithash}{2638baaa20439f1b5a8f80c6c08a13b4}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{issn}{0272-4979}
+      \field{journaltitle}{IMAJNA}
+      \field{number}{4}
+      \field{title}{Error analysis of non inf--sup stable discretizations of the time-dependent {N}avier--{S}tokes equations with local projection stabilization}
+      \field{volume}{39}
+      \field{year}{2019}
+      \field{pages}{1747\bibrangedash 1786}
+      \range{pages}{40}
+      \verb{doi}
+      \verb 10.1093/imanum/dry044
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1093/imanum/dry044
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1093/imanum/dry044
+      \endverb
+    \endentry
+    \entry{MR2475954}{article}{}
+      \name{author}{3}{}{%
+        {{un=0,uniquepart=base,hash=7a446c920f3751f7d4ce8aa44aa6a86a}{%
+           family={Frutos},
+           familyi={F\bibinitperiod},
+           given={Javier},
+           giveni={J\bibinitperiod},
+           givenun=0,
+           prefix={de},
+           prefixi={d\bibinitperiod},
+           prefixun=0}}%
+        {{un=0,uniquepart=base,hash=01bd312faac6b95d467e4b9df74713b0}{%
+           family={García-Archilla},
+           familyi={G\bibinithyphendelim A\bibinitperiod},
+           given={Bosco},
+           giveni={B\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=b92957833e068100a4806c3108f15c22}{%
+           family={Novo},
+           familyi={N\bibinitperiod},
+           given={Julia},
+           giveni={J\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{593ec4aea8acf5ceed899b9bc5978b51}
+      \strng{fullhash}{593ec4aea8acf5ceed899b9bc5978b51}
+      \strng{bibnamehash}{593ec4aea8acf5ceed899b9bc5978b51}
+      \strng{authorbibnamehash}{593ec4aea8acf5ceed899b9bc5978b51}
+      \strng{authornamehash}{593ec4aea8acf5ceed899b9bc5978b51}
+      \strng{authorfullhash}{593ec4aea8acf5ceed899b9bc5978b51}
+      \field{sortinit}{F}
+      \field{sortinithash}{2638baaa20439f1b5a8f80c6c08a13b4}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{issn}{0036-1429}
+      \field{journaltitle}{SINUM}
+      \field{number}{1}
+      \field{title}{Postprocessing finite--element methods for the {N}avier--{S}tokes equations: the fully discrete case}
+      \field{volume}{47}
+      \field{year}{2009}
+      \field{pages}{596\bibrangedash 621}
+      \range{pages}{26}
+      \verb{doi}
+      \verb 10.1137/070707580
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1137/070707580
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1137/070707580
+      \endverb
+    \endentry
+    \entry{MR4524102}{article}{}
+      \name{author}{3}{}{%
+        {{un=0,uniquepart=base,hash=1460766c569096d572e11d06fbf05261}{%
+           family={Han},
+           familyi={H\bibinitperiod},
+           given={Yongbin},
+           giveni={Y\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=75f40d5d17c861932d9b2d93f4bb27b8}{%
+           family={Hou},
+           familyi={H\bibinitperiod},
+           given={Yanren},
+           giveni={Y\bibinitperiod},
+           givenun=0}}%
+        {{un=1,uniquepart=given,hash=c5f133678c8bdff0e050e19158f289ed}{%
+           family={Zhang},
+           familyi={Z\bibinitperiod},
+           given={Min},
+           giveni={M\bibinitperiod},
+           givenun=1}}%
+      }
+      \strng{namehash}{82d85c61641a5ca2e9b0adf521b97ee8}
+      \strng{fullhash}{82d85c61641a5ca2e9b0adf521b97ee8}
+      \strng{bibnamehash}{82d85c61641a5ca2e9b0adf521b97ee8}
+      \strng{authorbibnamehash}{82d85c61641a5ca2e9b0adf521b97ee8}
+      \strng{authornamehash}{82d85c61641a5ca2e9b0adf521b97ee8}
+      \strng{authorfullhash}{82d85c61641a5ca2e9b0adf521b97ee8}
+      \field{sortinit}{H}
+      \field{sortinithash}{23a3aa7c24e56cfa16945d55545109b5}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{issn}{0025-5718}
+      \field{journaltitle}{MCOM}
+      \field{number}{340}
+      \field{title}{Analysis of divergence--free {$H^1$} conforming {FEM} with {IMEX}--{SAV} scheme for the {N}avier--{S}tokes equations at high {R}eynolds number}
+      \field{volume}{92}
+      \field{year}{2023}
+      \field{pages}{557\bibrangedash 582}
+      \range{pages}{26}
+      \verb{doi}
+      \verb 10.1090/mcom/3790
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1090/mcom/3790
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1090/mcom/3790
+      \endverb
+    \endentry
+    \entry{MR2011345}{article}{}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=9aff6420ae39cc74f353756466d9d86a}{%
+           family={He},
+           familyi={H\bibinitperiod},
+           given={Yinnian},
+           giveni={Y\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{9aff6420ae39cc74f353756466d9d86a}
+      \strng{fullhash}{9aff6420ae39cc74f353756466d9d86a}
+      \strng{bibnamehash}{9aff6420ae39cc74f353756466d9d86a}
+      \strng{authorbibnamehash}{9aff6420ae39cc74f353756466d9d86a}
+      \strng{authornamehash}{9aff6420ae39cc74f353756466d9d86a}
+      \strng{authorfullhash}{9aff6420ae39cc74f353756466d9d86a}
+      \field{extraname}{1}
+      \field{sortinit}{H}
+      \field{sortinithash}{23a3aa7c24e56cfa16945d55545109b5}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{issn}{0272-4979}
+      \field{journaltitle}{IMAJNA}
+      \field{number}{4}
+      \field{title}{A fully discrete stabilized finite--element method for the time--dependent {N}avier--{S}tokes problem}
+      \field{volume}{23}
+      \field{year}{2003}
+      \field{pages}{665\bibrangedash 691}
+      \range{pages}{27}
+      \verb{doi}
+      \verb 10.1093/imanum/23.4.665
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1093/imanum/23.4.665
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1093/imanum/23.4.665
+      \endverb
+    \endentry
+    \entry{MR2371349}{article}{}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=9aff6420ae39cc74f353756466d9d86a}{%
+           family={He},
+           familyi={H\bibinitperiod},
+           given={Yinnian},
+           giveni={Y\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{9aff6420ae39cc74f353756466d9d86a}
+      \strng{fullhash}{9aff6420ae39cc74f353756466d9d86a}
+      \strng{bibnamehash}{9aff6420ae39cc74f353756466d9d86a}
+      \strng{authorbibnamehash}{9aff6420ae39cc74f353756466d9d86a}
+      \strng{authornamehash}{9aff6420ae39cc74f353756466d9d86a}
+      \strng{authorfullhash}{9aff6420ae39cc74f353756466d9d86a}
+      \field{extraname}{2}
+      \field{sortinit}{H}
+      \field{sortinithash}{23a3aa7c24e56cfa16945d55545109b5}
+      \field{extradate}{1}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{issn}{0749-159X}
+      \field{journaltitle}{Numer. Methods PDEs}
+      \field{number}{1}
+      \field{title}{Stability and error analysis for spectral {G}alerkin method for the {N}avier--{S}tokes equations with {$L^2$} initial data}
+      \field{volume}{24}
+      \field{year}{2008}
+      \field{pages}{79\bibrangedash 103}
+      \range{pages}{25}
+      \verb{doi}
+      \verb 10.1002/num.20234
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1002/num.20234
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1002/num.20234
+      \endverb
+    \endentry
+    \entry{MR2429876}{article}{}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=9aff6420ae39cc74f353756466d9d86a}{%
+           family={He},
+           familyi={H\bibinitperiod},
+           given={Yinnian},
+           giveni={Y\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{9aff6420ae39cc74f353756466d9d86a}
+      \strng{fullhash}{9aff6420ae39cc74f353756466d9d86a}
+      \strng{bibnamehash}{9aff6420ae39cc74f353756466d9d86a}
+      \strng{authorbibnamehash}{9aff6420ae39cc74f353756466d9d86a}
+      \strng{authornamehash}{9aff6420ae39cc74f353756466d9d86a}
+      \strng{authorfullhash}{9aff6420ae39cc74f353756466d9d86a}
+      \field{extraname}{3}
+      \field{sortinit}{H}
+      \field{sortinithash}{23a3aa7c24e56cfa16945d55545109b5}
+      \field{extradate}{2}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{MCOM}
+      \field{number}{264}
+      \field{title}{The {E}uler implicit/explicit scheme for the 2{D} time--dependent {N}avier--{S}tokes equations with smooth or non-smooth initial data}
+      \field{volume}{77}
+      \field{year}{2008}
+      \field{pages}{2097\bibrangedash 2124}
+      \range{pages}{28}
+    \endentry
+    \entry{MR2864664}{article}{}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=9aff6420ae39cc74f353756466d9d86a}{%
+           family={He},
+           familyi={H\bibinitperiod},
+           given={Yinnian},
+           giveni={Y\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{9aff6420ae39cc74f353756466d9d86a}
+      \strng{fullhash}{9aff6420ae39cc74f353756466d9d86a}
+      \strng{bibnamehash}{9aff6420ae39cc74f353756466d9d86a}
+      \strng{authorbibnamehash}{9aff6420ae39cc74f353756466d9d86a}
+      \strng{authornamehash}{9aff6420ae39cc74f353756466d9d86a}
+      \strng{authorfullhash}{9aff6420ae39cc74f353756466d9d86a}
+      \field{extraname}{4}
+      \field{sortinit}{H}
+      \field{sortinithash}{23a3aa7c24e56cfa16945d55545109b5}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{issn}{0749-159X}
+      \field{journaltitle}{Numer. Methods PDEs}
+      \field{number}{1}
+      \field{title}{The {C}rank--{N}icolson/{A}dams--{B}ashforth scheme for the time--dependent {N}avier--{S}tokes equations with nonsmooth initial data}
+      \field{volume}{28}
+      \field{year}{2012}
+      \field{pages}{155\bibrangedash 187}
+      \range{pages}{33}
+      \verb{doi}
+      \verb 10.1002/num.20613
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1002/num.20613
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1002/num.20613
+      \endverb
+    \endentry
+    \entry{MR2300299}{article}{}
+      \name{author}{2}{}{%
+        {{un=0,uniquepart=base,hash=9aff6420ae39cc74f353756466d9d86a}{%
+           family={He},
+           familyi={H\bibinitperiod},
+           given={Yinnian},
+           giveni={Y\bibinitperiod},
+           givenun=0}}%
+        {{un=1,uniquepart=given,hash=4781c42e169c246c010c5100fbd708e4}{%
+           family={Sun},
+           familyi={S\bibinitperiod},
+           given={Weiwei},
+           giveni={W\bibinitperiod},
+           givenun=1}}%
+      }
+      \strng{namehash}{a79a846467f4e52ed60ef09c68a83ff4}
+      \strng{fullhash}{a79a846467f4e52ed60ef09c68a83ff4}
+      \strng{bibnamehash}{a79a846467f4e52ed60ef09c68a83ff4}
+      \strng{authorbibnamehash}{a79a846467f4e52ed60ef09c68a83ff4}
+      \strng{authornamehash}{a79a846467f4e52ed60ef09c68a83ff4}
+      \strng{authorfullhash}{a79a846467f4e52ed60ef09c68a83ff4}
+      \field{sortinit}{H}
+      \field{sortinithash}{23a3aa7c24e56cfa16945d55545109b5}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{SINUM}
+      \field{number}{2}
+      \field{title}{Stability and convergence of the {C}rank--{N}icolson/{A}dams--{B}ashforth scheme for the time-dependent {N}avier--{S}tokes equations}
+      \field{volume}{45}
+      \field{year}{2007}
+      \field{pages}{837\bibrangedash 869}
+      \range{pages}{33}
+    \endentry
+    \entry{MR1043610}{article}{}
+      \name{author}{2}{}{%
+        {{un=0,uniquepart=base,hash=59d32bbc163bfe22f6bf0d97521ebbd9}{%
+           family={Heywood},
+           familyi={H\bibinitperiod},
+           given={John\bibnamedelima G.},
+           giveni={J\bibinitperiod\bibinitdelim G\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=83af81466939ff3fac5975243f8ca849}{%
+           family={Rannacher},
+           familyi={R\bibinitperiod},
+           given={Rolf},
+           giveni={R\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{084b647c04923f1f7b72d9ec51bee959}
+      \strng{fullhash}{084b647c04923f1f7b72d9ec51bee959}
+      \strng{bibnamehash}{084b647c04923f1f7b72d9ec51bee959}
+      \strng{authorbibnamehash}{084b647c04923f1f7b72d9ec51bee959}
+      \strng{authornamehash}{084b647c04923f1f7b72d9ec51bee959}
+      \strng{authorfullhash}{084b647c04923f1f7b72d9ec51bee959}
+      \field{sortinit}{H}
+      \field{sortinithash}{23a3aa7c24e56cfa16945d55545109b5}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{issn}{0036-1429}
+      \field{journaltitle}{SINUM}
+      \field{number}{2}
+      \field{title}{Finite--element approximation of the nonstationary {N}avier--{S}tokes problem. {P}art {IV}: error analysis for second--order time discretization}
+      \field{volume}{27}
+      \field{year}{1990}
+      \field{pages}{353\bibrangedash 384}
+      \range{pages}{32}
+      \verb{doi}
+      \verb 10.1137/0727022
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1137/0727022
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1137/0727022
+      \endverb
+    \endentry
+    \entry{MR1795301}{article}{}
+      \name{author}{2}{}{%
+        {{un=0,uniquepart=base,hash=eab03222e0cb7764194c57794a08ac33}{%
+           family={Hill},
+           familyi={H\bibinitperiod},
+           given={Adrian\bibnamedelima T.},
+           giveni={A\bibinitperiod\bibinitdelim T\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=38d3a14c4a1c5448089a687a815acd4e}{%
+           family={Süli},
+           familyi={S\bibinitperiod},
+           given={Endre},
+           giveni={E\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{4ffff6a153a66da74b0526cb95412be9}
+      \strng{fullhash}{4ffff6a153a66da74b0526cb95412be9}
+      \strng{bibnamehash}{4ffff6a153a66da74b0526cb95412be9}
+      \strng{authorbibnamehash}{4ffff6a153a66da74b0526cb95412be9}
+      \strng{authornamehash}{4ffff6a153a66da74b0526cb95412be9}
+      \strng{authorfullhash}{4ffff6a153a66da74b0526cb95412be9}
+      \field{sortinit}{H}
+      \field{sortinithash}{23a3aa7c24e56cfa16945d55545109b5}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{IMAJNA}
+      \field{number}{4}
+      \field{title}{Approximation of the global attractor for the incompressible {N}avier--{S}tokes equations}
+      \field{volume}{20}
+      \field{year}{2000}
+      \field{pages}{633\bibrangedash 667}
+      \range{pages}{35}
+    \endentry
+    \entry{MR3073187}{article}{}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=bc0993cb047baf9b5f4c373fee7e4242}{%
+           family={Ingram},
+           familyi={I\bibinitperiod},
+           given={Ross},
+           giveni={R\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{bc0993cb047baf9b5f4c373fee7e4242}
+      \strng{fullhash}{bc0993cb047baf9b5f4c373fee7e4242}
+      \strng{bibnamehash}{bc0993cb047baf9b5f4c373fee7e4242}
+      \strng{authorbibnamehash}{bc0993cb047baf9b5f4c373fee7e4242}
+      \strng{authornamehash}{bc0993cb047baf9b5f4c373fee7e4242}
+      \strng{authorfullhash}{bc0993cb047baf9b5f4c373fee7e4242}
+      \field{sortinit}{I}
+      \field{sortinithash}{8d291c51ee89b6cd86bf5379f0b151d8}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{issn}{0025-5718}
+      \field{journaltitle}{MCOM}
+      \field{number}{284}
+      \field{title}{A new linearly extrapolated {C}rank--{N}icolson time--stepping scheme for the {N}avier--{S}tokes equations}
+      \field{volume}{82}
+      \field{year}{2013}
+      \field{pages}{1953\bibrangedash 1973}
+      \range{pages}{21}
+      \verb{doi}
+      \verb 10.1090/S0025-5718-2013-02678-6
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1090/S0025-5718-2013-02678-6
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1090/S0025-5718-2013-02678-6
+      \endverb
+    \endentry
+    \entry{MR4471050}{article}{}
+      \name{author}{3}{}{%
+        {{un=1,uniquepart=given,hash=f7a01aad1d080c78e3ef72cbd04e124e}{%
+           family={Li},
+           familyi={L\bibinitperiod},
+           given={Buyang},
+           giveni={B\bibinitperiod},
+           givenun=1}}%
+        {{un=0,uniquepart=base,hash=e7b3bda0c2a8f97181e7d2869d6f5ae9}{%
+           family={Ma},
+           familyi={M\bibinitperiod},
+           given={Shu},
+           giveni={S\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=93758e6abe623ed854d686e6c952fffb}{%
+           family={Schratz},
+           familyi={S\bibinitperiod},
+           given={Katharina},
+           giveni={K\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{884cdb4ed356d516ecbf439355756374}
+      \strng{fullhash}{884cdb4ed356d516ecbf439355756374}
+      \strng{bibnamehash}{884cdb4ed356d516ecbf439355756374}
+      \strng{authorbibnamehash}{884cdb4ed356d516ecbf439355756374}
+      \strng{authornamehash}{884cdb4ed356d516ecbf439355756374}
+      \strng{authorfullhash}{884cdb4ed356d516ecbf439355756374}
+      \field{sortinit}{L}
+      \field{sortinithash}{7c47d417cecb1f4bd38d1825c427a61a}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{issn}{0036-1429}
+      \field{journaltitle}{SINUM}
+      \field{number}{4}
+      \field{title}{A semi--implicit exponential low--regularity integrator for the {N}avier--{S}tokes equations}
+      \field{volume}{60}
+      \field{year}{2022}
+      \field{pages}{2273\bibrangedash 2292}
+      \range{pages}{20}
+      \verb{doi}
+      \verb 10.1137/21M1437007
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1137/21M1437007
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1137/21M1437007
+      \endverb
+    \endentry
+    \entry{MR4504129}{article}{}
+      \name{author}{3}{}{%
+        {{un=1,uniquepart=given,hash=f7a01aad1d080c78e3ef72cbd04e124e}{%
+           family={Li},
+           familyi={L\bibinitperiod},
+           given={Buyang},
+           giveni={B\bibinitperiod},
+           givenun=1}}%
+        {{un=0,uniquepart=base,hash=e7b3bda0c2a8f97181e7d2869d6f5ae9}{%
+           family={Ma},
+           familyi={M\bibinitperiod},
+           given={Shu},
+           giveni={S\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=825de3ca9a921ff2f41ba302e2183173}{%
+           family={Ueda},
+           familyi={U\bibinitperiod},
+           given={Yuki},
+           giveni={Y\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{4fda3b2da6cc49d5b73b876e4e479ac0}
+      \strng{fullhash}{4fda3b2da6cc49d5b73b876e4e479ac0}
+      \strng{bibnamehash}{4fda3b2da6cc49d5b73b876e4e479ac0}
+      \strng{authorbibnamehash}{4fda3b2da6cc49d5b73b876e4e479ac0}
+      \strng{authornamehash}{4fda3b2da6cc49d5b73b876e4e479ac0}
+      \strng{authorfullhash}{4fda3b2da6cc49d5b73b876e4e479ac0}
+      \field{sortinit}{L}
+      \field{sortinithash}{7c47d417cecb1f4bd38d1825c427a61a}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{issn}{2822-7840}
+      \field{journaltitle}{ESAIM: M2AN}
+      \field{number}{6}
+      \field{title}{Analysis of fully discrete finite element methods for 2{D} {N}avier--{S}tokes equations with critical initial data}
+      \field{volume}{56}
+      \field{year}{2022}
+      \field{pages}{2105\bibrangedash 2139}
+      \range{pages}{35}
+      \verb{doi}
+      \verb 10.1051/m2an/2022073
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1051/m2an/2022073
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1051/m2an/2022073
+      \endverb
+    \endentry
+    \entry{MR4293957}{article}{}
+      \name{author}{3}{}{%
+        {{un=1,uniquepart=given,hash=f7a01aad1d080c78e3ef72cbd04e124e}{%
+           family={Li},
+           familyi={L\bibinitperiod},
+           given={Buyang},
+           giveni={B\bibinitperiod},
+           givenun=1}}%
+        {{un=0,uniquepart=base,hash=e7b3bda0c2a8f97181e7d2869d6f5ae9}{%
+           family={Ma},
+           familyi={M\bibinitperiod},
+           given={Shu},
+           giveni={S\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=bb5a7fa4e348c3886b78e4bc287f461d}{%
+           family={Wang},
+           familyi={W\bibinitperiod},
+           given={Na},
+           giveni={N\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{23244c5463689c20881a924f9b3371da}
+      \strng{fullhash}{23244c5463689c20881a924f9b3371da}
+      \strng{bibnamehash}{23244c5463689c20881a924f9b3371da}
+      \strng{authorbibnamehash}{23244c5463689c20881a924f9b3371da}
+      \strng{authornamehash}{23244c5463689c20881a924f9b3371da}
+      \strng{authorfullhash}{23244c5463689c20881a924f9b3371da}
+      \field{sortinit}{L}
+      \field{sortinithash}{7c47d417cecb1f4bd38d1825c427a61a}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{issn}{0885-7474}
+      \field{journaltitle}{JSC}
+      \field{number}{3}
+      \field{title}{Second--order convergence of the linearly extrapolated {C}rank--{N}icolson method for the {N}avier--{S}tokes equations with {$H^1$} initial data}
+      \field{volume}{88}
+      \field{year}{2021}
+      \field{pages}{Paper No. 70\bibrangessep 20}
+      \range{pages}{-1}
+      \verb{doi}
+      \verb 10.1007/s10915-021-01588-8
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1007/s10915-021-01588-8
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1007/s10915-021-01588-8
+      \endverb
+    \endentry
+    \entry{MR4146381}{article}{}
+      \name{author}{2}{}{%
+        {{un=1,uniquepart=given,hash=852cf7810e768fd04fb98c724c4500dc}{%
+           family={Li},
+           familyi={L\bibinitperiod},
+           given={Xiaoli},
+           giveni={X\bibinitperiod},
+           givenun=1}}%
+        {{un=0,uniquepart=base,hash=cf3b3136f22eaaf0292afb6a60e22bed}{%
+           family={Shen},
+           familyi={S\bibinitperiod},
+           given={Jie},
+           giveni={J\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{7d413f5e4ef310bca9105e86cce3f22b}
+      \strng{fullhash}{7d413f5e4ef310bca9105e86cce3f22b}
+      \strng{bibnamehash}{7d413f5e4ef310bca9105e86cce3f22b}
+      \strng{authorbibnamehash}{7d413f5e4ef310bca9105e86cce3f22b}
+      \strng{authornamehash}{7d413f5e4ef310bca9105e86cce3f22b}
+      \strng{authorfullhash}{7d413f5e4ef310bca9105e86cce3f22b}
+      \field{sortinit}{L}
+      \field{sortinithash}{7c47d417cecb1f4bd38d1825c427a61a}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{issn}{0036-1429}
+      \field{journaltitle}{SINUM}
+      \field{number}{5}
+      \field{title}{Error analysis of the {SAV}--{MAC} scheme for the {N}avier--{S}tokes equations}
+      \field{volume}{58}
+      \field{year}{2020}
+      \field{pages}{2465\bibrangedash 2491}
+      \range{pages}{27}
+      \verb{doi}
+      \verb 10.1137/19M1288267
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1137/19M1288267
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1137/19M1288267
+      \endverb
+    \endentry
+    \entry{MR4350535}{article}{}
+      \name{author}{3}{}{%
+        {{un=1,uniquepart=given,hash=852cf7810e768fd04fb98c724c4500dc}{%
+           family={Li},
+           familyi={L\bibinitperiod},
+           given={Xiaoli},
+           giveni={X\bibinitperiod},
+           givenun=1}}%
+        {{un=0,uniquepart=base,hash=cf3b3136f22eaaf0292afb6a60e22bed}{%
+           family={Shen},
+           familyi={S\bibinitperiod},
+           given={Jie},
+           giveni={J\bibinitperiod},
+           givenun=0}}%
+        {{un=1,uniquepart=given,hash=443793d659f013a395b329e460e3ca71}{%
+           family={Liu},
+           familyi={L\bibinitperiod},
+           given={Zhengguang},
+           giveni={Z\bibinitperiod},
+           givenun=1}}%
+      }
+      \strng{namehash}{98872554f2de83deb08eb183ac99044a}
+      \strng{fullhash}{98872554f2de83deb08eb183ac99044a}
+      \strng{bibnamehash}{98872554f2de83deb08eb183ac99044a}
+      \strng{authorbibnamehash}{98872554f2de83deb08eb183ac99044a}
+      \strng{authornamehash}{98872554f2de83deb08eb183ac99044a}
+      \strng{authorfullhash}{98872554f2de83deb08eb183ac99044a}
+      \field{sortinit}{L}
+      \field{sortinithash}{7c47d417cecb1f4bd38d1825c427a61a}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{issn}{0025-5718}
+      \field{journaltitle}{MCOM}
+      \field{number}{333}
+      \field{title}{New {SAV}--pressure correction methods for the {N}avier--{S}tokes equations: stability and error analysis}
+      \field{volume}{91}
+      \field{year}{2021}
+      \field{pages}{141\bibrangedash 167}
+      \range{pages}{27}
+      \verb{doi}
+      \verb 10.1090/mcom/3651
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1090/mcom/3651
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1090/mcom/3651
+      \endverb
+    \endentry
+    \entry{MR3933268}{article}{}
+      \name{author}{3}{}{%
+        {{un=0,uniquepart=base,hash=105f2e3697c5b552a7716645f9cdfc3d}{%
+           family={Lin},
+           familyi={L\bibinitperiod},
+           given={Lianlei},
+           giveni={L\bibinitperiod},
+           givenun=0}}%
+        {{un=1,uniquepart=given,hash=fb63169201b1404becb1e996ee50be69}{%
+           family={Yang},
+           familyi={Y\bibinitperiod},
+           given={Zhiguo},
+           giveni={Z\bibinitperiod},
+           givenun=1}}%
+        {{un=0,uniquepart=base,hash=d6b5383436f1edb60484cf9e375e5650}{%
+           family={Dong},
+           familyi={D\bibinitperiod},
+           given={Suchuan},
+           giveni={S\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{59d9cd15bb9d4aa498dbc18ed133de69}
+      \strng{fullhash}{59d9cd15bb9d4aa498dbc18ed133de69}
+      \strng{bibnamehash}{59d9cd15bb9d4aa498dbc18ed133de69}
+      \strng{authorbibnamehash}{59d9cd15bb9d4aa498dbc18ed133de69}
+      \strng{authornamehash}{59d9cd15bb9d4aa498dbc18ed133de69}
+      \strng{authorfullhash}{59d9cd15bb9d4aa498dbc18ed133de69}
+      \field{sortinit}{L}
+      \field{sortinithash}{7c47d417cecb1f4bd38d1825c427a61a}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{issn}{0021-9991}
+      \field{journaltitle}{JCP}
+      \field{title}{Numerical approximation of incompressible {N}avier--{S}tokes equations based on an auxiliary energy variable}
+      \field{volume}{388}
+      \field{year}{2019}
+      \field{pages}{1\bibrangedash 22}
+      \range{pages}{22}
+      \verb{doi}
+      \verb 10.1016/j.jcp.2019.03.012
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1016/j.jcp.2019.03.012
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1016/j.jcp.2019.03.012
+      \endverb
+    \endentry
+    \entry{MR4046460}{article}{}
+      \name{author}{3}{}{%
+        {{un=1,uniquepart=given,hash=82e64e25729d8b6cf96b903863aa1484}{%
+           family={Liu},
+           familyi={L\bibinitperiod},
+           given={Wenjia},
+           giveni={W\bibinitperiod},
+           givenun=1}}%
+        {{un=0,uniquepart=base,hash=75f40d5d17c861932d9b2d93f4bb27b8}{%
+           family={Hou},
+           familyi={H\bibinitperiod},
+           given={Yanren},
+           giveni={Y\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=7ff8d5e0880d3b474d2e5fc195214e88}{%
+           family={Xue},
+           familyi={X\bibinitperiod},
+           given={Dandan},
+           giveni={D\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{fa8b3dc4aa60cf4099d621e5f5edd58b}
+      \strng{fullhash}{fa8b3dc4aa60cf4099d621e5f5edd58b}
+      \strng{bibnamehash}{fa8b3dc4aa60cf4099d621e5f5edd58b}
+      \strng{authorbibnamehash}{fa8b3dc4aa60cf4099d621e5f5edd58b}
+      \strng{authornamehash}{fa8b3dc4aa60cf4099d621e5f5edd58b}
+      \strng{authorfullhash}{fa8b3dc4aa60cf4099d621e5f5edd58b}
+      \field{sortinit}{L}
+      \field{sortinithash}{7c47d417cecb1f4bd38d1825c427a61a}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{issn}{0168-9274}
+      \field{journaltitle}{ANM}
+      \field{title}{Numerical analysis of a 4th--order time parallel algorithm for the time--dependent {N}avier--{S}tokes equations}
+      \field{volume}{150}
+      \field{year}{2020}
+      \field{pages}{361\bibrangedash 383}
+      \range{pages}{23}
+      \verb{doi}
+      \verb 10.1016/j.apnum.2019.10.010
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1016/j.apnum.2019.10.010
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1016/j.apnum.2019.10.010
+      \endverb
+    \endentry
+    \entry{MR3482547}{article}{}
+      \name{author}{2}{}{%
+        {{un=0,uniquepart=base,hash=439c69941243c839cb235f9854009727}{%
+           family={Notsu},
+           familyi={N\bibinitperiod},
+           given={Hirofumi},
+           giveni={H\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=8142eb812504951fbf4a6a1fad8f1e70}{%
+           family={Tabata},
+           familyi={T\bibinitperiod},
+           given={Masahisa},
+           giveni={M\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{0a8bc857374fa8482e12516da78d2855}
+      \strng{fullhash}{0a8bc857374fa8482e12516da78d2855}
+      \strng{bibnamehash}{0a8bc857374fa8482e12516da78d2855}
+      \strng{authorbibnamehash}{0a8bc857374fa8482e12516da78d2855}
+      \strng{authornamehash}{0a8bc857374fa8482e12516da78d2855}
+      \strng{authorfullhash}{0a8bc857374fa8482e12516da78d2855}
+      \field{sortinit}{N}
+      \field{sortinithash}{22369a73d5f88983a108b63f07f37084}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{issn}{2822-7840}
+      \field{journaltitle}{ESAIM: M2AN}
+      \field{number}{2}
+      \field{title}{Error estimates of a stabilized {L}agrange--{G}alerkin scheme for the {N}avier--{S}tokes equations}
+      \field{volume}{50}
+      \field{year}{2016}
+      \field{pages}{361\bibrangedash 380}
+      \range{pages}{20}
+      \verb{doi}
+      \verb 10.1051/m2an/2015047
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1051/m2an/2015047
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1051/m2an/2015047
+      \endverb
+    \endentry
+    \entry{MR1149084}{article}{}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=cf3b3136f22eaaf0292afb6a60e22bed}{%
+           family={Shen},
+           familyi={S\bibinitperiod},
+           given={Jie},
+           giveni={J\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{cf3b3136f22eaaf0292afb6a60e22bed}
+      \strng{fullhash}{cf3b3136f22eaaf0292afb6a60e22bed}
+      \strng{bibnamehash}{cf3b3136f22eaaf0292afb6a60e22bed}
+      \strng{authorbibnamehash}{cf3b3136f22eaaf0292afb6a60e22bed}
+      \strng{authornamehash}{cf3b3136f22eaaf0292afb6a60e22bed}
+      \strng{authorfullhash}{cf3b3136f22eaaf0292afb6a60e22bed}
+      \field{extraname}{1}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{issn}{0036-1429}
+      \field{journaltitle}{SINUM}
+      \field{number}{1}
+      \field{title}{On error estimates of projection methods for {N}avier--{S}tokes equations: first--order schemes}
+      \field{volume}{29}
+      \field{year}{1992}
+      \field{pages}{57\bibrangedash 77}
+      \range{pages}{21}
+      \verb{doi}
+      \verb 10.1137/0729004
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1137/0729004
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1137/0729004
+      \endverb
+    \endentry
+    \entry{MR1348047}{article}{}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=cf3b3136f22eaaf0292afb6a60e22bed}{%
+           family={Shen},
+           familyi={S\bibinitperiod},
+           given={Jie},
+           giveni={J\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{cf3b3136f22eaaf0292afb6a60e22bed}
+      \strng{fullhash}{cf3b3136f22eaaf0292afb6a60e22bed}
+      \strng{bibnamehash}{cf3b3136f22eaaf0292afb6a60e22bed}
+      \strng{authorbibnamehash}{cf3b3136f22eaaf0292afb6a60e22bed}
+      \strng{authornamehash}{cf3b3136f22eaaf0292afb6a60e22bed}
+      \strng{authorfullhash}{cf3b3136f22eaaf0292afb6a60e22bed}
+      \field{extraname}{2}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{issn}{0025-5718}
+      \field{journaltitle}{MCOM}
+      \field{number}{215}
+      \field{title}{On error estimates of the projection methods for the {N}avier--{S}tokes equations: second--order schemes}
+      \field{volume}{65}
+      \field{year}{1996}
+      \field{pages}{1039\bibrangedash 1065}
+      \range{pages}{27}
+      \verb{doi}
+      \verb 10.1090/S0025-5718-96-00750-8
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1090/S0025-5718-96-00750-8
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1090/S0025-5718-96-00750-8
+      \endverb
+    \endentry
+    \entry{MR3989239}{article}{}
+      \name{author}{3}{}{%
+        {{un=0,uniquepart=base,hash=cf3b3136f22eaaf0292afb6a60e22bed}{%
+           family={Shen},
+           familyi={S\bibinitperiod},
+           given={Jie},
+           giveni={J\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=ffd0b0c3743e938ccac63525d574f0a0}{%
+           family={Xu},
+           familyi={X\bibinitperiod},
+           given={Jie},
+           giveni={J\bibinitperiod},
+           givenun=0}}%
+        {{un=1,uniquepart=given,hash=7dd0231f029ceb54c3a9803b00f44685}{%
+           family={Yang},
+           familyi={Y\bibinitperiod},
+           given={Jiang},
+           giveni={J\bibinitperiod},
+           givenun=1}}%
+      }
+      \strng{namehash}{e2c656584437a6d73a68e3624dbd66e1}
+      \strng{fullhash}{e2c656584437a6d73a68e3624dbd66e1}
+      \strng{bibnamehash}{e2c656584437a6d73a68e3624dbd66e1}
+      \strng{authorbibnamehash}{e2c656584437a6d73a68e3624dbd66e1}
+      \strng{authornamehash}{e2c656584437a6d73a68e3624dbd66e1}
+      \strng{authorfullhash}{e2c656584437a6d73a68e3624dbd66e1}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{SIAM Rev.}
+      \field{number}{3}
+      \field{title}{A new class of efficient and robust energy stable schemes for gradient flows}
+      \field{volume}{61}
+      \field{year}{2019}
+      \field{pages}{474\bibrangedash 506}
+      \range{pages}{33}
+    \endentry
+    \entry{MR2740480}{article}{}
+      \name{author}{3}{}{%
+        {{un=1,uniquepart=given,hash=5755b48125dc1547882c527115492e8f}{%
+           family={Sun},
+           familyi={S\bibinitperiod},
+           given={Haiyan},
+           giveni={H\bibinitperiod},
+           givenun=1}}%
+        {{un=0,uniquepart=base,hash=9aff6420ae39cc74f353756466d9d86a}{%
+           family={He},
+           familyi={H\bibinitperiod},
+           given={Yinnian},
+           giveni={Y\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=ebfbcdfa682044ef21cc1ab54b017361}{%
+           family={Feng},
+           familyi={F\bibinitperiod},
+           given={Xinlong},
+           giveni={X\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{96655f5aef56f0fc67d4f8f9994a17d8}
+      \strng{fullhash}{96655f5aef56f0fc67d4f8f9994a17d8}
+      \strng{bibnamehash}{96655f5aef56f0fc67d4f8f9994a17d8}
+      \strng{authorbibnamehash}{96655f5aef56f0fc67d4f8f9994a17d8}
+      \strng{authornamehash}{96655f5aef56f0fc67d4f8f9994a17d8}
+      \strng{authorfullhash}{96655f5aef56f0fc67d4f8f9994a17d8}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{issn}{1705-5105}
+      \field{journaltitle}{IJNAM}
+      \field{number}{1}
+      \field{title}{On error estimates of the pressure--correction projection methods for the time--dependent {N}avier--{S}tokes equations}
+      \field{volume}{8}
+      \field{year}{2011}
+      \field{pages}{70\bibrangedash 85}
+      \range{pages}{16}
+    \endentry
+    \entry{MR2060828}{article}{}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=51f55447c0aae3673ae0732620fe72ce}{%
+           family={Tone},
+           familyi={T\bibinitperiod},
+           given={Florentina},
+           giveni={F\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{51f55447c0aae3673ae0732620fe72ce}
+      \strng{fullhash}{51f55447c0aae3673ae0732620fe72ce}
+      \strng{bibnamehash}{51f55447c0aae3673ae0732620fe72ce}
+      \strng{authorbibnamehash}{51f55447c0aae3673ae0732620fe72ce}
+      \strng{authornamehash}{51f55447c0aae3673ae0732620fe72ce}
+      \strng{authorfullhash}{51f55447c0aae3673ae0732620fe72ce}
+      \field{sortinit}{T}
+      \field{sortinithash}{9af77f0292593c26bde9a56e688eaee9}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{issn}{0168-9274}
+      \field{journaltitle}{ANM}
+      \field{number}{1}
+      \field{title}{Error analysis for a second order scheme for the {N}avier--{S}tokes equations}
+      \field{volume}{50}
+      \field{year}{2004}
+      \field{pages}{93\bibrangedash 119}
+      \range{pages}{27}
+      \verb{doi}
+      \verb 10.1016/j.apnum.2003.12.003
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1016/j.apnum.2003.12.003
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1016/j.apnum.2003.12.003
+      \endverb
+    \endentry
+    \entry{MR4342664}{article}{}
+      \name{author}{2}{}{%
+        {{un=1,uniquepart=given,hash=55926e2ed0c54f92266d978954a4cdc3}{%
+           family={Zhang},
+           familyi={Z\bibinitperiod},
+           given={Tong},
+           giveni={T\bibinitperiod},
+           givenun=1}}%
+        {{un=0,uniquepart=base,hash=0bc2c79997acc84915d4753ec4bd54da}{%
+           family={Yuan},
+           familyi={Y\bibinitperiod},
+           given={JinYun},
+           giveni={J\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{29a7fd4f3cd9289496fdcbbd70e26ff2}
+      \strng{fullhash}{29a7fd4f3cd9289496fdcbbd70e26ff2}
+      \strng{bibnamehash}{29a7fd4f3cd9289496fdcbbd70e26ff2}
+      \strng{authorbibnamehash}{29a7fd4f3cd9289496fdcbbd70e26ff2}
+      \strng{authornamehash}{29a7fd4f3cd9289496fdcbbd70e26ff2}
+      \strng{authorfullhash}{29a7fd4f3cd9289496fdcbbd70e26ff2}
+      \field{sortinit}{Z}
+      \field{sortinithash}{96892c0b0a36bb8557c40c49813d48b3}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{issn}{0885-7474}
+      \field{journaltitle}{JSC}
+      \field{number}{1}
+      \field{title}{Unconditional stability and optimal error estimates of {E}uler implicit/explicit--{SAV} scheme for the {N}avier--{S}tokes equations}
+      \field{volume}{90}
+      \field{year}{2022}
+      \field{pages}{Paper No. 1\bibrangessep 20}
+      \range{pages}{-1}
+      \verb{doi}
+      \verb 10.1007/s10915-021-01681-y
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1007/s10915-021-01681-y
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1007/s10915-021-01681-y
+      \endverb
+    \endentry
+    \entry{MR3403723}{article}{}
+      \name{author}{3}{}{%
+        {{un=1,uniquepart=given,hash=55926e2ed0c54f92266d978954a4cdc3}{%
+           family={Zhang},
+           familyi={Z\bibinitperiod},
+           given={Tong},
+           giveni={T\bibinitperiod},
+           givenun=1}}%
+        {{un=0,uniquepart=base,hash=0bc2c79997acc84915d4753ec4bd54da}{%
+           family={Yuan},
+           familyi={Y\bibinitperiod},
+           given={JinYun},
+           giveni={J\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=5643fdd41a31326042195e721fef7a9d}{%
+           family={Si},
+           familyi={S\bibinitperiod},
+           given={ZhiYong},
+           giveni={Z\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{b7034a850b42a492efee1bf5e82da201}
+      \strng{fullhash}{b7034a850b42a492efee1bf5e82da201}
+      \strng{bibnamehash}{b7034a850b42a492efee1bf5e82da201}
+      \strng{authorbibnamehash}{b7034a850b42a492efee1bf5e82da201}
+      \strng{authornamehash}{b7034a850b42a492efee1bf5e82da201}
+      \strng{authorfullhash}{b7034a850b42a492efee1bf5e82da201}
+      \field{sortinit}{Z}
+      \field{sortinithash}{96892c0b0a36bb8557c40c49813d48b3}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Numer. Methods Partial Differential Equations}
+      \field{number}{6}
+      \field{title}{Decoupled two-grid finite element method for the time-dependent natural convection problem {I}: {S}patial discretization}
+      \field{volume}{31}
+      \field{year}{2015}
+      \field{pages}{2135\bibrangedash 2168}
+      \range{pages}{34}
+    \endentry
+  \enddatalist
+\endrefsection
+\endinput
+
