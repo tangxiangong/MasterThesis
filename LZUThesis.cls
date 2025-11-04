@@ -479,17 +479,31 @@
     }
 }
 
+% Fix cleveref compatibility with LaTeX2e 2024-11-01 and ctex
+% See: https://github.com/CTeX-org/ctex-kit/issues/725
+% Solution: Reset \p@counter to empty for affected counters
+% This disables ctex's \labelformat modifications for these counters
+% allowing cleveref to work correctly
+\makeatletter
+\def\p@chapter{}
+\def\p@section{}
+\def\p@subsection{}
+\def\p@subsubsection{}
+\def\p@equation{}
+\def\p@figure{}
+\def\p@table{}
+\makeatother
 
 \RequirePackage[nameinlink]{cleveref}
+
+% Use Chinese numerals for chapter references (using ctex's \zhnumber)
 \crefformat{equation}{#2式(#1)#3}
 \crefformat{figure}{#2图#1#3}
 \crefformat{table}{#2表#1#3}
-\crefformat{chapter}{#2第#1章#3}
+\crefformat{chapter}{#2第\zhnumber{#1}章#3}
 \crefformat{section}{#2#1节#3}
 \crefformat{subsection}{#2#1小节#3}
 \crefformat{subsubsection}{#2#1小节#3}
-
-
 
 %\AtBeginDocument{\addtocontents{toc}{\protect\thispagestyle{frontmatterstyle}}}
 
@@ -560,9 +574,9 @@
 % 表：表名置于表的上方，五号字，宋体，居中（英文用Times New Roman体10.5磅），单倍行距，段前6磅，段后6磅，表序与表名之间空1个汉字符。
 % 图和表下方的注释为五号字，宋体，居左（英文用Times New Roman体10.5磅），单倍行距。
 
-\renewcommand{\theequation}{\thechapter.\@arabic \c@equation}
-\renewcommand{\thefigure}{\thechapter.\@arabic \c@figure}
-\renewcommand{\thetable}{\thechapter.\@arabic  \c@table}
+\renewcommand{\theequation}{\arabic{chapter}.\arabic{equation}}
+\renewcommand{\thefigure}{\arabic{chapter}.\arabic{figure}}
+\renewcommand{\thetable}{\arabic{chapter}.\arabic{table}}
 %\renewcommand{\thealgorithm}{\thechapter.\arabic {algorithm}}
 % 图序与图名之间空2个汉字符。2020年新规定 【2020】77号 文件
 \DeclareCaptionLabelSeparator{qquad}{\qquad}  %两个汉字符

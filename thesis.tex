@@ -159,10 +159,10 @@
 
 %英文摘要
 \EnAbstract{
-In this paper, we talk about the numerical analysis for the Fokker--Planck equation of two-dimensional  Brownian particles in an incompressible viscous fluid, \textit{i.e.}, a convection-diffusion equation where the velocity is governed by the Navier--Stokes equation. 
-With the help of the grids locally refined in temporal direction, discrete Gronwall inequality and discrete Ladyzhenskaya inequality, we obtain the almost unconditionally  stability and convergence results of Euler SAV finite element scheme for the Navier--Stokes--Fokker--Planck equation with non--smooth initial data. 
+In this paper, we talk about the numerical analysis for the Fokker--Planck equation of two-dimensional  Brownian particles in an incompressible viscous fluid, \textit{i.e.}, a convection-diffusion equation where the velocity is governed by the Navier--Stokes equation.
+With the help of the grids locally refined in temporal direction, discrete Gronwall inequality and discrete Ladyzhenskaya inequality, we obtain the almost unconditionally  stability and convergence results of Euler SAV finite element scheme for the Navier--Stokes--Fokker--Planck equation with non--smooth initial data.
 And the numerical experiments are also provided to support the theoretical results.
-Last but not least, in the outlook part, we construct two kinds SAV schemes with low-regularity exponential integrators, and then analyze their consistency. 
+Last but not least, in the outlook part, we construct two kinds SAV schemes with low-regularity exponential integrators, and then analyze their consistency.
 However, the complete stability and convergence analysis needs to be given later.
 }{SAV, variable--step Euler scheme, Navier--Stokes--Fokker--Planck equations, $\bm{H}^1$ initial data.}
 %
@@ -174,18 +174,18 @@ However, the complete stability and convergence analysis needs to be given later
 %文章主体
 \mainmatter
 \chapter{引言}
-%近些年来, 静态介质下的布朗运动或反常扩散收到人们的广泛关注.  
+%近些年来, 静态介质下的布朗运动或反常扩散收到人们的广泛关注.
 %
-%本文主要讨论二维情形不可压粘性流体中布朗粒子所对应的Fokker--Planck方程的数值算法. 
-设$\bm{x}(t)\in\mathbb{R}^2$为处于不可压牛顿流体中的布朗粒子在$t$时刻的位置, 则其满足如下Langevin方程\cite{MR2053912}: 
+%本文主要讨论二维情形不可压粘性流体中布朗粒子所对应的Fokker--Planck方程的数值算法.
+设$\bm{x}(t)\in\mathbb{R}^2$为处于不可压牛顿流体中的布朗粒子在$t$时刻的位置, 则其满足如下Langevin方程\cite{MR2053912}:
 \begin{equation*}
 \d\bm{x}(t)=\bm{v}(\bm{x}(t),\,t)\d t + \d\bm {B}(t),
 \end{equation*}
 其中$\bm{v}(t)=\bm{v}\xk{\cdot,\,t}:\mathbb{R}^2\times\mathbb{R}_{+}\to\mathbb{R}^2$为流体的速度场, 与压强$p:\mathbb{R}^2\times\mathbb{R}_{+}\to\mathbb{R}$满足如下 Navier--Stokes (N--S, 在本文中, 如无特殊说明, 专指二维不可压) 方程:
 \begin{equation*}
-\partial_t\bm{v}(t)+\xk{\bm{v}(t)\cdot\nabla}\bm{v}(t)-\Delta\bm{v}(t)+\nabla p = 0, \quad \nabla\cdot\bm{v}(t)=0, 
+\partial_t\bm{v}(t)+\xk{\bm{v}(t)\cdot\nabla}\bm{v}(t)-\Delta\bm{v}(t)+\nabla p = 0, \quad \nabla\cdot\bm{v}(t)=0,
 \end{equation*}
-$\bm{B}(t)$是均值为零, 协方差$\mathbb{E}\zk{\bm{B}(t)\bm{B}^{T}(s)}=2\min\dk{t,\,s} I$的布朗运动, $I$为单位矩阵.  
+$\bm{B}(t)$是均值为零, 协方差$\mathbb{E}\zk{\bm{B}(t)\bm{B}^{T}(s)}=2\min\dk{t,\,s} I$的布朗运动, $I$为单位矩阵.
 记$u(t)=u(\cdot,t)$为$\bm{x}(t)$的概率密度函数, 那么由\cite{MR3884968}可知, $u$是下列Fokker--Planck 方程的解:
 \begin{equation*}
 \partial_t u(t)+\nabla\cdot\xk{\bm{v}u}(t)-\Delta u(t)=0.
@@ -198,7 +198,7 @@ $\bm{B}(t)$是均值为零, 协方差$\mathbb{E}\zk{\bm{B}(t)\bm{B}^{T}(s)}=2\mi
 \partial_t u(t)+\bm{v}(t)\cdot\nabla u(t)-\Delta u(t)=0. &
 \end{cases}
 \end{equation*}
-给定有界开区域$\Omega\in\mathbb{R}^2$, 有限时间$T>0$, 齐次Dirichlet边界条件和初值条件, 我们就得到了本文要讨论的N--S方程与Fokker--Planck 方程相耦合的方程组: 
+给定有界开区域$\Omega\in\mathbb{R}^2$, 有限时间$T>0$, 齐次Dirichlet边界条件和初值条件, 我们就得到了本文要讨论的N--S方程与Fokker--Planck 方程相耦合的方程组:
 \begin{equation}\label{eq:eq}
 \begin{cases}
 \partial_t\bm{v}(t)+\xk{\bm{v}(t)\cdot\nabla}\bm{v}(t)-\Delta\bm{v}(t)+\nabla p = 0, & \text{ in } \Omega\times (0,T],  \\
@@ -213,38 +213,38 @@ $\bm{B}(t)$是均值为零, 协方差$\mathbb{E}\zk{\bm{B}(t)\bm{B}^{T}(s)}=2\mi
 
 %对于二维N--S方程, 其 Cauchy 问题和初边值问题的解的存在唯一性分别在
 
-作为理解和预测不可压流体动力学的基本数学方程, N--S方程的解析解的表达式很难具体求出来, 因此其数值算法研究在科学计算和数值分析领域有着很重要的地位. 
-因为 N--S 方程的初值影响着其解的正则性, 而解的正则性在分析数值格式的误差或者收敛阶的过程中起着至关重要的作用, 所以, 下面就对不同初值情况下已有的 N--S 方程的数值算法做一下简单介绍. 
+作为理解和预测不可压流体动力学的基本数学方程, N--S方程的解析解的表达式很难具体求出来, 因此其数值算法研究在科学计算和数值分析领域有着很重要的地位.
+因为 N--S 方程的初值影响着其解的正则性, 而解的正则性在分析数值格式的误差或者收敛阶的过程中起着至关重要的作用, 所以, 下面就对不同初值情况下已有的 N--S 方程的数值算法做一下简单介绍.
 
-当 N--S 方程的初值充分光滑时, 也就是说, 初值属于$\bm{H}^2$或者更高, 一系列高精度数值格式及其收敛阶被学者们得到: 
-Crank--Nicolson 格式 \cite{MR1043610}, 
-显隐型 Crank--Nicolson/Adams--Bashforth 格式 \cite{MR2060828, MR2300299}, 
-半隐线性外插型 Crank--Nicolson 格式 \cite{MR2740480,MR3073187,MR3758694}, 
+当 N--S 方程的初值充分光滑时, 也就是说, 初值属于$\bm{H}^2$或者更高, 一系列高精度数值格式及其收敛阶被学者们得到:
+Crank--Nicolson 格式 \cite{MR1043610},
+显隐型 Crank--Nicolson/Adams--Bashforth 格式 \cite{MR2060828, MR2300299},
+半隐线性外插型 Crank--Nicolson 格式 \cite{MR2740480,MR3073187,MR3758694},
 稳定化型 Crank--Nicolson 格式 \cite{MR3022220},
 Euler 和 BDF 型格式 \cite{MR2104427,MR2475954,MR3022255,MR3264334,MR4019040,MR4030984},
-投影法 \cite{MR1149084, MR1159045, MR1348047}, 指数型低正则性积分子 \cite{MR4471050}. 
-当然还有很多没有提到的其他类型的数值格式, 例如 \cite{MR669634,MR2921321,MR2973741,MR3482547,MR4046460}等, 这里就不做更多介绍了, 感兴趣的可自行查阅. 
+投影法 \cite{MR1149084, MR1159045, MR1348047}, 指数型低正则性积分子 \cite{MR4471050}.
+当然还有很多没有提到的其他类型的数值格式, 例如 \cite{MR669634,MR2921321,MR2973741,MR3482547,MR4046460}等, 这里就不做更多介绍了, 感兴趣的可自行查阅.
 
-然而, 在初值属于$\bm{H}^1$时, 相对应的结果就很少了, 据作者所知的有: 
-\cite{MR1795301} 证明了空间有限元半离散具有2阶精度; 
-在$\tau\mo{\ln{h}}\leqslant c$ 条件下($\tau$为时间步长, $h$为空间三角剖分的最大直径, 下同), \cite{MR2011345}和\cite{MR2429876}分别得到了半隐型和显隐型 Euler 有限元全离散格式时间方向的1阶误差估计; 在同样的步长条件下, \cite{MR2864664} 证明了显隐型 Crank--Nicolson/Adams--Bashforth 有限元方法的时间1.5阶收敛; 利用局部加密的时间剖分, \cite{MR4293957} 给出了线性外插型 Crank--Nicolson 有限元格式的最优误差估计. 
+然而, 在初值属于$\bm{H}^1$时, 相对应的结果就很少了, 据作者所知的有:
+\cite{MR1795301} 证明了空间有限元半离散具有2阶精度;
+在$\tau\mo{\ln{h}}\leqslant c$ 条件下($\tau$为时间步长, $h$为空间三角剖分的最大直径, 下同), \cite{MR2011345}和\cite{MR2429876}分别得到了半隐型和显隐型 Euler 有限元全离散格式时间方向的1阶误差估计; 在同样的步长条件下, \cite{MR2864664} 证明了显隐型 Crank--Nicolson/Adams--Bashforth 有限元方法的时间1.5阶收敛; 利用局部加密的时间剖分, \cite{MR4293957} 给出了线性外插型 Crank--Nicolson 有限元格式的最优误差估计.
 
-对于 N--S 方程来说, 我们知道, $\bm{L}^2$的螺线子空间是其适定性成立的临界空间 \cite{MR3916784}. 此情形下, 同样是在文献\cite{MR2429876}中, 作者得到了在$\tau h^{-2}\leqslant c$条件下显隐型Euler有限元格式的最优误差估计; 此外, 针对于谱 Galerkin 方法, 在$\tau\lambda_{M}\leqslant c$这个条件下($\lambda_M$为离散Stokes算子的最大特征值), \cite{MR2371349} 给出了半隐型 Euler 格式的误差估计, 其时间方向仅有 0.5 的收敛阶; 最近, 利用对偶论证和局部加密的网格, \cite{MR4504129} 得到了半隐型 Euler 有限元全离散格式的时空均1阶收敛的误差结果. 
+对于 N--S 方程来说, 我们知道, $\bm{L}^2$的螺线子空间是其适定性成立的临界空间 \cite{MR3916784}. 此情形下, 同样是在文献\cite{MR2429876}中, 作者得到了在$\tau h^{-2}\leqslant c$条件下显隐型Euler有限元格式的最优误差估计; 此外, 针对于谱 Galerkin 方法, 在$\tau\lambda_{M}\leqslant c$这个条件下($\lambda_M$为离散Stokes算子的最大特征值), \cite{MR2371349} 给出了半隐型 Euler 格式的误差估计, 其时间方向仅有 0.5 的收敛阶; 最近, 利用对偶论证和局部加密的网格, \cite{MR4504129} 得到了半隐型 Euler 有限元全离散格式的时空均1阶收敛的误差结果.
 
-近些年来, 针对梯度流问题或 Hamilton 系统, \cite{MR3723659,MR3857892,MR3989239}等构建了一类无条件能量稳定的时间半离散格式, 称为 SAV (scalar auxiliary variable) 格式. 
-该格式在保证能量无条件稳定的同时也保证了最后离散生成的代数系统是线性的, 所以相较于隐格式来说, 其计算复杂度大幅度降低, 因此深受欢迎. 
-与梯度流问题类似, 不可压 N--S 方程同样具有能量稳定性, 其 SAV 格式在 \cite{MR3933268} 中首次给出来. 
-紧接着, SAV-MAC 格式 \cite{MR4146381} 和 SAV 压力校正方法 \cite{MR4350535} 被相继提出来. 
+近些年来, 针对梯度流问题或 Hamilton 系统, \cite{MR3723659,MR3857892,MR3989239}等构建了一类无条件能量稳定的时间半离散格式, 称为 SAV (scalar auxiliary variable) 格式.
+该格式在保证能量无条件稳定的同时也保证了最后离散生成的代数系统是线性的, 所以相较于隐格式来说, 其计算复杂度大幅度降低, 因此深受欢迎.
+与梯度流问题类似, 不可压 N--S 方程同样具有能量稳定性, 其 SAV 格式在 \cite{MR3933268} 中首次给出来.
+紧接着, SAV-MAC 格式 \cite{MR4146381} 和 SAV 压力校正方法 \cite{MR4350535} 被相继提出来.
 此外, \cite{MR4342664} 给出了$\bm{H}^2$ 初值条件下 Euler SAV 有限元全离散格式的无条件能量稳定性和误差估计结果; 在适当的条件下, \cite{MR4524102} 证明了 Euler SAV $\bm{H}^1$ 协调有限元全离散格式在高 Reynolds 数情况下的稳定性和收敛性. 这里需要指出来的是, 这些论文中使用的标量型辅助变量并不尽相同.
 
 本文主要考虑的问题为非光滑初值下 Navier--Stokes--Fokker--Planck 方程的 Euler--SAV--FEM 格式的稳定性和收敛性.
-剩余部分的结构如下: 在\cref{2}, 我们介绍了一些函数空间的基本定义和(证明了)一些后续讨论要用到的不等式, 例如离散 Ladyzhenskaya不等式(\cref{lemma:sobolev}), 同时还回顾了Navier--Stokes--Fokker--Planck方程的一些正则性结果和相应的有限元Galerkin逼近结论. 
-Navier--Stokes--Fokker--Planck 方程的一阶 Euler--SAV--FEM 格式\eqref{eq:full-scheme} 的构造及其稳定性分析和收敛性的结果都是\cref{3}的内容. 
+剩余部分的结构如下: 在\cref{2}, 我们介绍了一些函数空间的基本定义和(证明了)一些后续讨论要用到的不等式, 例如离散 Ladyzhenskaya不等式(\cref{lemma:sobolev}), 同时还回顾了Navier--Stokes--Fokker--Planck方程的一些正则性结果和相应的有限元Galerkin逼近结论.
+Navier--Stokes--Fokker--Planck 方程的一阶 Euler--SAV--FEM 格式\eqref{eq:full-scheme} 的构造及其稳定性分析和收敛性的结果都是\cref{3}的内容.
 而收敛性的证明则被放在了\cref{4}.
-而\cref{5}的内容是对上述流体方程的一阶SAV格式的推广, 给出了$\bm{H}^2$初值条件下 N--S 方程二阶线性外插 Crank--Nicolson格式的误差估计. 
+而\cref{5}的内容是对上述流体方程的一阶SAV格式的推广, 给出了$\bm{H}^2$初值条件下 N--S 方程二阶线性外插 Crank--Nicolson格式的误差估计.
 通过\cref{6}的数值实验, 验证了本文给出的数值格式的有效性和前述理论结果的正确性.
-最后, 在\nameref{7}中, 提出了几个后续可做的与本文中讨论类似的问题, 比如说, 针对于 N--S 方程, 又构建了两类带有低正则性积分子的SAV格式, 并且给出了其中一种格式的相容误差估计. 
-在本文中, $c$均代指正常数, 虽在不同地方的具体数值不同, 但总与时间剖分$\tau$, 空间剖分$h$以及时间层数无关; 表达式 $a \lesssim b$ 的含义是存在一个正常数$c$使得$a\leqslant cb$. 
+最后, 在\nameref{7}中, 提出了几个后续可做的与本文中讨论类似的问题, 比如说, 针对于 N--S 方程, 又构建了两类带有低正则性积分子的SAV格式, 并且给出了其中一种格式的相容误差估计.
+在本文中, $c$均代指正常数, 虽在不同地方的具体数值不同, 但总与时间剖分$\tau$, 空间剖分$h$以及时间层数无关; 表达式 $a \lesssim b$ 的含义是存在一个正常数$c$使得$a\leqslant cb$.
 
 \chapter{预备知识}\label{2}
 本章给出本文所涉及到的一些基本函数空间、基本不等式、后续证明所需的一些引理以及关于Navier--Stokes--Fokker--Planck方程的正则性结论以及相关空间半离散的逼近性质.
@@ -257,33 +257,33 @@ Navier--Stokes--Fokker--Planck 方程的一阶 Euler--SAV--FEM 格式\eqref{eq:f
 \begin{equation*}
 \int_{\Omega}\mo{u(\bm{x})}^p \,\d\bm{x} \quad \xk{\int_{\Omega}\mo{\bm{v}(\bm{x})}^p\,\d\bm{x} }
 \end{equation*}
-是有限的; 
+是有限的;
 \item ($p=\infty$) 函数$u$ ($\bm{v}$) 是本性有界的, 即
 \begin{equation*}
-\mathrm{ess}\,\sup_{\bm{x}\in\Omega}\mo{u(\bm{x})} < \infty \quad 
+\mathrm{ess}\,\sup_{\bm{x}\in\Omega}\mo{u(\bm{x})} < \infty \quad
 \xk{\mathrm{ess}\,\sup_{\bm{x}\in\Omega}\mo{\bm{v}(\bm{x})} < \infty}.
 \end{equation*}
 \end{enumerate}
 所有$L^p$ ($\bm{L}^p$)可积的函数关于范数
 \begin{equation*}
-\norm{u}_{L^p} = 
+\norm{u}_{L^p} =
 \begin{cases}
 \displaystyle\xk{\int_{\Omega}\mo{u(\bm{x})}^p\,\d\bm{x}}^{1/p}, & 1\leqslant p<\infty,  \\
 \displaystyle\mathrm{ess}\,\sup_{{x}\in\Omega}\mo{\bm{v}(\bm{x})}, & p=\infty,
 \end{cases}
 \end{equation*}
 \begin{equation*}
-\xk{\norm{\bm{v}}_{\bm{L}^p} = 
+\xk{\norm{\bm{v}}_{\bm{L}^p} =
 \begin{cases}
 \displaystyle\xk{\int_{\Omega}\mo{\bm{v}(\bm{x})}^p\,\d\bm{x}}^{1/p}, & 1\leqslant p<\infty,  \\
 \displaystyle\mathrm{ess}\,\sup_{\bm{x}\in\Omega}\mo{\bm{v}(\bm{x})}, & p=\infty,
 \end{cases}},
 \end{equation*}
-构成线性赋范空间. 
-特别地, 当$p=2$时, 其还是一个内积空间, 这里, 无论是标量$L^2$函数空间还是向量$\bm{L}^2$函数空间, 其上的内积和范数均统一写作$\xk{\cdot,\,\cdot}$ 和$\norm{\cdot}$. 
+构成线性赋范空间.
+特别地, 当$p=2$时, 其还是一个内积空间, 这里, 无论是标量$L^2$函数空间还是向量$\bm{L}^2$函数空间, 其上的内积和范数均统一写作$\xk{\cdot,\,\cdot}$ 和$\norm{\cdot}$.
 \end{definition}
 
-借由弱导数, 可定义如下通常所用的Sobolev空间. 
+借由弱导数, 可定义如下通常所用的Sobolev空间.
 \begin{definition}
 对于非负整数$k$和正实数p $(1\leqslant p\leqslant\infty)$, 定义$\Omega$上的标量 (向量) Sobolev 空间
 \begin{equation*}
@@ -309,15 +309,15 @@ W^{k,p} = \dk{u\in L^p:\;\partial^{\alpha} u\in L^p,\; 0\leqslant\mo{\alpha}\leq
 \displaystyle \max_{0\leqslant\mo{\alpha}\leqslant k}\norm{\bm{v}}_{\bm{L}^{\infty}}, & p=\infty,
 \end{cases}}.
 \end{equation*}
-特别地, 当$p=2$时, 
+特别地, 当$p=2$时,
 \begin{equation*}
 H^k = W^{k,2}\quad \xk{\bm{H}^k=\bm{W}^{k,2}},
 \end{equation*}
-并且记$H_0^1$ $(\bm{H}_0^1)$ 为$H^k$ $(\bm{H}^k)$ 中在边界$\partial\Omega$上迹为0的函数组成的子空间. 
+并且记$H_0^1$ $(\bm{H}_0^1)$ 为$H^k$ $(\bm{H}^k)$ 中在边界$\partial\Omega$上迹为0的函数组成的子空间.
 此外, 记$H^{-1}$ ($\bm{H}^{-1}$) 为 $H_0^1$ ($\bm{H}_0^1$) 的对偶空间.
 \end{definition}
 
-设$X$为任意一个范数为$\norm{\cdot}_{X}$的 Banach空间, $I\in\mathbb{R}$为实轴上的一个有(无)界区间, 那么 Bochner 空间的定义如下. 
+设$X$为任意一个范数为$\norm{\cdot}_{X}$的 Banach空间, $I\in\mathbb{R}$为实轴上的一个有(无)界区间, 那么 Bochner 空间的定义如下.
 \begin{definition}
 设$f:I\to X$是一个$X$值函数, 我们说$f$是$L^p(I;X)$的, 如果
 \begin{equation*}
@@ -347,7 +347,7 @@ ab\leqslant \frac{a^p}{p}+\frac{b^q}{q}.
 \end{equation*}
 \end{lemma}
 
-如果$\Omega$为$\mathbb{R}^2$上的凸多边形区域, 那么我们有如下不等式. 
+如果$\Omega$为$\mathbb{R}^2$上的凸多边形区域, 那么我们有如下不等式.
 \begin{lemma}[Ladyzhenskaya 不等式 \cite{MR2424078}]
 \begin{align}
 \norm{v}_{L^4}\lesssim \norm{v}^{1/2}\norm{\nabla v}^{1/2}, \quad & \forall v\in H_0^1\label{eq:vl4}, \\
@@ -379,7 +379,7 @@ a_m + \sum_{n=n_0}^m b_n\tau_n \leqslant B\exp{\sum_{n=n_0}^{m-1}d_n\tau_n},\qua
 \end{lemma}
 \section{Navier--Stokes--Fokker--Planck方程的相关结论}
 \subsection{基本记号与假设}
-假设有界开区域$\Omega\subset \mathbb{R}^2$足够光滑, 满足 
+假设有界开区域$\Omega\subset \mathbb{R}^2$足够光滑, 满足
 \begin{enumerate}
 \item 对于任意给定的$\bm{L}^2$函数$\bm{g}$, 稳态Stokes方程
 \begin{equation*}
@@ -400,16 +400,16 @@ a_m + \sum_{n=n_0}^m b_n\tau_n \leqslant B\exp{\sum_{n=n_0}^{m-1}d_n\tau_n},\qua
 \end{enumerate}
 根据\cite{MR0404849,MR0609732,MR650052,MR851383}, 如果$\Omega$是一个凸多边形区域或者边界$\partial\Omega\in C^2$, 则上述假设成立. 于是在本文中, 我们直接取$\Omega$为有界凸多边形区域.
 
-下面, 我们引入与 Navier--Stokes--Fokker--Planck 方程 \eqref{eq:eq} 中的速度场$\bm{v}$, 压强场$p$, 浓度场$u$ 相关的函数空间. 
+下面, 我们引入与 Navier--Stokes--Fokker--Planck 方程 \eqref{eq:eq} 中的速度场$\bm{v}$, 压强场$p$, 浓度场$u$ 相关的函数空间.
 记
 \begin{equation*}
-\bm{X}=\bm{H}_0^1, \quad V = H_0^1, 
+\bm{X}=\bm{H}_0^1, \quad V = H_0^1,
 \end{equation*}
 临界空间
 \begin{equation*}
 \bm{H}=\dk{\bm{v}\in \bm{L}^2:\;\nabla\cdot\bm{v}=0 \,\text{ in }\, \Omega,\; \bm{v}\cdot\bm{n} = 0 \,\text{ on }\, \partial\Omega},
 \end{equation*}
-其中$\bm{n}$表示边界$\partial\Omega$的单位外法向量, 
+其中$\bm{n}$表示边界$\partial\Omega$的单位外法向量,
 \begin{equation*}
 Q = L_0^2=\dk{q\in L^2(\Omega):\; \int_{\Omega}q\,\d\bm{x}=0},
 \end{equation*}
@@ -457,7 +457,7 @@ b\xk{\bm{u},\,\bm{v},\,\bm{w}}=\xk{\xk{\bm{u}\cdot\nabla}\bm{v},\,\bm{w}}+\frac{
 c\xk{\bm{u},v,w} = \xk{\bm{u}\cdot\nabla v,\, w}.
 \end{equation*}
 
-借助上述记号，Navier--Stokes--Fokker--Planck 方程 \eqref{eq:eq} 的弱形式为: 
+借助上述记号，Navier--Stokes--Fokker--Planck 方程 \eqref{eq:eq} 的弱形式为:
 求解$\xk{\bm{v},\,p,\,u}\in \bm{X}\times Q\times V$, 使成立
 \begin{equation}\label{eq:weak}
 \begin{cases}
@@ -479,12 +479,12 @@ c\xk{\bm{u},v,w} = \xk{\bm{u}\cdot\nabla v,\, w}.
 设$\bm{X}_h\times Q_h\times V_h$为$\bm{X}\times Q\times V$的有限元子空间, 其中$h$为形状正则且拟一致三角剖分的尺寸, $V_h\subset H_0^1$是由定义在三角剖分上的连续分片线性多项式所构成的有限元空间, 混合有限元空间$\bm{X}_h\times Q_h$ 满足如下性质:
 \begin{enumerate}
 \item 对于任意的$\bm{v}_h\in \bm{X}_h$, 成立 $\nabla\cdot\bm{v}_h\in Q_h$;
-\item Fortin算子: 存在一个线性算子$\Pi_h:\bm{X}\to\bm{X}_h$, 使得 
+\item Fortin算子: 存在一个线性算子$\Pi_h:\bm{X}\to\bm{X}_h$, 使得
 对于任意$\bm{v}\in \bm{X}$, 成立
 \begin{equation*}
 \nabla\cdot\Pi_h\bm{v} = P_{Q_h}\nabla\cdot\bm{v},
 \end{equation*}
-其中$P_{Q_h}: L_0^2\to Q_h$ 为$L^2$正交投影; 
+其中$P_{Q_h}: L_0^2\to Q_h$ 为$L^2$正交投影;
 对于任意$\bm{v}\in \bm{H}^2\cap\bm{X}$, 成立
 \begin{equation*}
 \begin{aligned}
@@ -505,7 +505,7 @@ c\xk{\bm{u},v,w} = \xk{\bm{u}\cdot\nabla v,\, w}.
 \end{equation*}
 离散Stokes算子$A_h:\dot{\bm{X}}_h\to\dot{\bm{X}}_h$,
 \begin{equation*}
-\xk{A_h\bm{v}_h,\,\bm{v}_h} = \xk{\nabla\bm{v}_h,\,\nabla\bm{v}_h}, \quad\forall \bm{v}_h,\,\bm{v}_h\in\dot{\bm{X}}_h, 
+\xk{A_h\bm{v}_h,\,\bm{v}_h} = \xk{\nabla\bm{v}_h,\,\nabla\bm{v}_h}, \quad\forall \bm{v}_h,\,\bm{v}_h\in\dot{\bm{X}}_h,
 \end{equation*}
 离散 Laplace 算子$\Delta_h:V_h\to V_h$,
 \begin{equation*}
@@ -553,9 +553,9 @@ c\xk{\bm{u},v,w} = \xk{\bm{u}\cdot\nabla v,\, w}.
 \begin{equation*}
 \mo{b\xk{{\bm{u}_h,\,}\bm{v}_h,\,\bm{w}_h}}+\mo{b\xk{{\bm{v}_h,\,}\bm{u}_h,\,\bm{w}_h}}\lesssim \norm{\bm{u}_h}\norm{\bm{v}_h}_{\bm{H}^1}^{1/2}\norm{A_h\bm{v}_h}^{1/2}\norm{\bm{w}_h}_{\bm{H}^1}.
 \end{equation*}
-\item 
+\item
 \begin{equation*}
-b\xk{\bm{u},\,\bm{v},\bm{w}}=-b\xk{\bm{u},\bm{w},\bm{v}},\quad b\xk{\bm{u},\,\bm{v},\bm{v}}=0,  \quad\forall\bm{u}\in\bm{H},\;\forall\bm{v},\,\bm{w}\in\bm{X}, 
+b\xk{\bm{u},\,\bm{v},\bm{w}}=-b\xk{\bm{u},\bm{w},\bm{v}},\quad b\xk{\bm{u},\,\bm{v},\bm{v}}=0,  \quad\forall\bm{u}\in\bm{H},\;\forall\bm{v},\,\bm{w}\in\bm{X},
 \end{equation*}
 \item
 \begin{equation*}
@@ -564,7 +564,7 @@ b\xk{\bm{u},\,\bm{v},\bm{w}}\lesssim
 \norm{\bm{u}}_{\bm{H}^1}\norm{\bm{v}}_{\bm{H}^1}\norm{\bm{w}}_{\bm{H}^1}, &\\
 \norm{\bm{u}}^{\frac{1}{2}}\norm{\bm{u}}^{\frac{1}{2}}_{\bm{H}^1}\norm{\bm{v}}^{\frac{1}{2}}\norm{\bm{v}}^{\frac{1}{2}}_{\bm{H}^1}\norm{\bm{w}}_{\bm{H}^1},
 \end{cases}
-\quad\forall\bm{u},\,\bm{v},\,\bm{w}\in\bm{X}.	
+\quad\forall\bm{u},\,\bm{v},\,\bm{w}\in\bm{X}.
 \end{equation*}
 \end{enumerate}
 \end{lemma}
@@ -590,8 +590,8 @@ b\xk{\bm{u},\,\bm{v},\bm{w}}\lesssim
 \norm{v}_{H^2}\lesssim \norm{\Delta_hv_h}.
 \end{equation}
 方程两边和测试函数$\varphi_h\in V_h$做内积, 得
-$\xk{\nabla\xk{v-v_h},\,\nabla\varphi_h}=0$. 
-由此可以看出, $v_h$是$v$的Ritz投影. 又因为在拟一致剖分下, Ritz投影是$W^{1,p}$稳定的 \cite{MR645661}, 即 
+$\xk{\nabla\xk{v-v_h},\,\nabla\varphi_h}=0$.
+由此可以看出, $v_h$是$v$的Ritz投影. 又因为在拟一致剖分下, Ritz投影是$W^{1,p}$稳定的 \cite{MR645661}, 即
 \begin{equation}\label{eq:w1p}
 \norm{v_h}_{W^{1,p}}\lesssim \norm{v}_{W^{1,p}}, \quad 2\leqslant p\leqslant \infty.
 \end{equation}
@@ -602,7 +602,7 @@ $\xk{\nabla\xk{v-v_h},\,\nabla\varphi_h}=0$.
 下面还需要证明$\norm{\nabla v}\lesssim \norm{\nabla v_h}$. 实际上, 在方程\eqref{eq:poissoneq}两边作用于测试函数$v$, 有
 \begin{equation*}
 \begin{aligned}
-\norm{\nabla v}^2 =-\xk{\Delta_h v_h,\,P_h v} 
+\norm{\nabla v}^2 =-\xk{\Delta_h v_h,\,P_h v}
 =\xk{\nabla v_h,\, \nabla P_hv}\leqslant \norm{\nabla v_h}\norm{\nabla P_hv}\lesssim \norm{\nabla v_h}\norm{\nabla v},
 \end{aligned}
 \end{equation*}
@@ -620,7 +620,7 @@ $\xk{\nabla\xk{v-v_h},\,\nabla\varphi_h}=0$.
 由分部积分, 得
 \begin{equation*}
 %\begin{aligned}
-c\xk{\bm{u},\,{v},\, v} 
+c\xk{\bm{u},\,{v},\, v}
 =\int_{\Omega}\xk{u_1\partial_{x_1}v+u_2\partial_{x_2}v}v\,\d\bm{x}=-\frac{1}{2}\int_{\Omega}v^2\xk{\nabla\cdot \bm{u}}\,\d\bm{x}=0.
 %\end{aligned}
 \end{equation*}
@@ -638,11 +638,11 @@ c\xk{\bm{u},\,{v},\, v}
 \end{proof}
 
 \subsection{正则性结果}
-文献\cite{MR3403723}讨论了 Navier--Stokes--Fokker--Planck 方程 \eqref{eq:eq} 的有限元Galerkin 逼近 \eqref{eq:fem-abstract} 的正则性和收敛性, 这里重新叙述一下主要结果. 
+文献\cite{MR3403723}讨论了 Navier--Stokes--Fokker--Planck 方程 \eqref{eq:eq} 的有限元Galerkin 逼近 \eqref{eq:fem-abstract} 的正则性和收敛性, 这里重新叙述一下主要结果.
 \begin{theorem}\label{thm:regularity}
 设$\xk{\bm{v}_h(t),\,p_h(t),\,u_h(t)}$ 为有限元半离散 \eqref{eq:fem-abstract} 的解, 记 $\sigma(t)=\min\dk{t,\, 1}$, 则有如下结果成立.
 \begin{enumerate}
-\item 当初值$\xk{\bm{v}^0,\,u^0}\in \xk{\bm{H}^2\cap\dot{\bm{X}}\cap\bm{L}^{\infty}}\times \xk{H^2\cap V\cap L^{\infty}}$时, 
+\item 当初值$\xk{\bm{v}^0,\,u^0}\in \xk{\bm{H}^2\cap\dot{\bm{X}}\cap\bm{L}^{\infty}}\times \xk{H^2\cap V\cap L^{\infty}}$时,
 \begin{equation*}
 \norm{\bm{v}_h}_{\bm{H}^2}^2+\norm{u_h}_{H^2}^2 + \norm{p_h}^2 \lesssim 1,
 \end{equation*}
@@ -662,9 +662,9 @@ c\xk{\bm{u},\,{v},\, v}
 \int_0^t \sigma^{r+2}(s)\xk{\norm{\partial_{sss}\bm{v}_h(s)}_{\bm{H}^{r-1}}^2+\norm{\partial_{sss}u_h(s)}_{H^{r-1}}^2}\,\d s \lesssim 1, \quad r=0,\, 1,
 \end{equation*}
 \begin{equation*}
-\int_0^t \sigma^3(s)\xk{\norm{A_h\partial_{ss}\bm{v}_h(s)}^2+\norm{\Delta_h\partial_{ss}u_h(s)}^2}\,\d s \lesssim 1, \quad \sigma^2(t)\norm{\partial_t p_h(t)}^2\lesssim 1. 
+\int_0^t \sigma^3(s)\xk{\norm{A_h\partial_{ss}\bm{v}_h(s)}^2+\norm{\Delta_h\partial_{ss}u_h(s)}^2}\,\d s \lesssim 1, \quad \sigma^2(t)\norm{\partial_t p_h(t)}^2\lesssim 1.
 \end{equation*}
-\item 当初值$\xk{\bm{v}^0,\,u^0}\in \xk{\dot{\bm{X}}\cap\bm{L}^{\infty}}\times \xk{V\cap L^{\infty}}$时, 
+\item 当初值$\xk{\bm{v}^0,\,u^0}\in \xk{\dot{\bm{X}}\cap\bm{L}^{\infty}}\times \xk{V\cap L^{\infty}}$时,
 \begin{equation*}
 \norm{\bm{v}_h(t)}_{\bm{H}^1}^2+\norm{u_h(t)}_{H^1}^2\lesssim 1,
 \end{equation*}
@@ -686,7 +686,7 @@ c\xk{\bm{u},\,{v},\, v}
 \end{enumerate}
 \end{theorem}
 \begin{theorem}\label{thm:fem-error}
-令$\xk{\bm{v},\,p,\,u}$和$\xk{\bm{v}_h,\,p_h,\,u_h}$分别为方程 \eqref{eq:eq} 及其有限元 Galerkin 逼近 \eqref{eq:fem} 的解. 
+令$\xk{\bm{v},\,p,\,u}$和$\xk{\bm{v}_h,\,p_h,\,u_h}$分别为方程 \eqref{eq:eq} 及其有限元 Galerkin 逼近 \eqref{eq:fem} 的解.
 那么我们有如下误差估计.
 \begin{enumerate}
 \item 当初值$\xk{\bm{v}^0,\,u^0}\in \xk{\bm{H}^2\cap\dot{\bm{X}}\cap\bm{L}^{\infty}}\times \xk{H^2\cap V\cap L^{\infty}}$时,
@@ -703,14 +703,14 @@ c\xk{\bm{u},\,{v},\, v}
 \begin{equation*}
 \sigma^{1/2}(t)\xk{\norm{\bm{v}(t)-\bm{v}_h(t)}_{\bm{H}^1}+\norm{u(t)-u_h(t)}_{H^1}}+\sigma(t)\norm{p(t)-p_h(t)}\lesssim h.
 \end{equation*}
-\end{enumerate} 
+\end{enumerate}
 \end{theorem}
 \chapter{非光滑初值下Navier--Stokes--Fokker--Planck方程的 Euler--SAV--FEM 方法}\label{3}
-本章主要讨论非光滑初值下, 即 $\xk{\bm{v}^0,\,u^0}\in \xk{\dot{\bm{X}}\cap\bm{L}^{\infty}}\times \xk{V\cap L^{\infty}}$时, 方程 \eqref{eq:eq} 的 一阶 Euler--SAV--FEM 方法的稳定性和收敛性分析. 
-本章的具体结构为: 
-首先在 \cref{3-1}, 构造出了Navier--Stokes--Fokker--Planck方程 \eqref{eq:eq} 的一阶 Euler--SAV--FEM 格式\eqref{eq:full-scheme}, 这里由于存在非光滑初值带来的解在0时刻附近的弱奇异性, 我们采用了局部加密的时间网格剖分来试图消除掉其对收敛阶的影响. 
-然后, 在 \cref{3-2}, 我们得到了数值格式\eqref{eq:full-scheme}的无条件能量稳定性(\cref{them:energe-stable}) 以及在一些范数意义下的稳定性(\cref{them:stable}). 
-最后, 在 \cref{3-3}, 我们直接给出了该格式的误差估计结果(\cref{thm:convergent}), 而其详细的证明过程被放在了\cref{4}中. 
+本章主要讨论非光滑初值下, 即 $\xk{\bm{v}^0,\,u^0}\in \xk{\dot{\bm{X}}\cap\bm{L}^{\infty}}\times \xk{V\cap L^{\infty}}$时, 方程 \eqref{eq:eq} 的 一阶 Euler--SAV--FEM 方法的稳定性和收敛性分析.
+本章的具体结构为:
+首先在 \cref{3-1}, 构造出了Navier--Stokes--Fokker--Planck方程 \eqref{eq:eq} 的一阶 Euler--SAV--FEM 格式\eqref{eq:full-scheme}, 这里由于存在非光滑初值带来的解在0时刻附近的弱奇异性, 我们采用了局部加密的时间网格剖分来试图消除掉其对收敛阶的影响.
+然后, 在 \cref{3-2}, 我们得到了数值格式\eqref{eq:full-scheme}的无条件能量稳定性(\cref{them:energe-stable}) 以及在一些范数意义下的稳定性(\cref{them:stable}).
+最后, 在 \cref{3-3}, 我们直接给出了该格式的误差估计结果(\cref{thm:convergent}), 而其详细的证明过程被放在了\cref{4}中.
 \section{SAV 格式的构造}\label{3-1}
 记标量型辅助变量
 \begin{equation}\label{eq:Rt}
@@ -746,7 +746,7 @@ u_h(0)=P_hu^0.
 \begin{equation*}
 S_h(t)=\exp{-\frac{t}{T}}.
 \end{equation*}
-因此, 该有限元格式与不引入$S_h(t)$的\cref{eq:fem-abstract} 同解. 
+因此, 该有限元格式与不引入$S_h(t)$的\cref{eq:fem-abstract} 同解.
 类似地, 上述格式的抽象形式为: 求解 $\xk{\bm{v}_h(t),\,S_h(t),\, u_h(t)}\in \dot{\bm{X}}_h\times\mathbb{R}\times V_h$, 使其满足如下方程
 \begin{equation}\label{eq:abstract-sav-fem}
 \begin{cases}
@@ -764,14 +764,14 @@ S_h'(t)=-\dfrac{1}{T}S_h(t)+\dfrac{1}{\exp{-\frac{t}{T}}}b\xk{\bm{v}_h,\,\bm{v}_
 &\tau_n\sim \tau\xk{\frac{t_{n-1}}{T}}^{\alpha},\;n\geqslant 2,
 \end{aligned}\tag{TS}
 \end{equation}
-其中$\tau=\max\limits_{1\leqslant n\leqslant N}\tau_n$, $\alpha\in\xk{1/2,\,1}$. 
+其中$\tau=\max\limits_{1\leqslant n\leqslant N}\tau_n$, $\alpha\in\xk{1/2,\,1}$.
 对于满足上述的步长, 由 \cite{MR4293957,MR4504129} 可知, 存在一个正常数$M$, 使得
 \begin{equation*}
 \tau_n\leqslant M\tau_{n-1},\;n\geqslant 2.
 \end{equation*}
 对于任意序列$\dk{\bm{v}_h^n}_{n=0}^N$, 记
 \begin{equation*}
-\widebar{\partial}_{\tau}\bm{v}_h^n = 
+\widebar{\partial}_{\tau}\bm{v}_h^n =
 \displaystyle\frac{1}{\tau_n}\xk{\bm{v}_h^n-\bm{v}_h^{n-1}}.
 \end{equation*}
 于是, Navier--Stokes--Fokker--Planck 方程的 一阶 Euler--SAV--FEM 格式为: 求解$\xk{\bm{v}_h^n,\, p_h^n,\,S_h^n,\, u_h^n}\in \bm{X}_h\times Q_h\times\mathbb{R}\times V_h$, $n=1$, $\cdots$, $N$, 使对任意的 $(\bm{w}_h,\,q_h,\,\varphi_h)\in \bm{X}_h\times Q_h\times V_h$, 成立
@@ -799,14 +799,14 @@ u_h^0=P_hu^0.
 \end{cases}
 \end{equation}
 \section{稳定性分析}\label{3-2}
-首先, 我们关于流体的动能有如下能量的无条件稳定结果. 
+首先, 我们关于流体的动能有如下能量的无条件稳定结果.
 \begin{theorem}\label{them:energe-stable}
 数值格式\eqref{eq:full-scheme}在
 \begin{equation*}
 E^n-E^{n-1}\leqslant -2\tau_n\norm{\nabla\bm{v}_h^n}^2
 \end{equation*}
 的意义下是无条件能量稳定的, 其中
-\[E^n=\norm{\bm{v}_h^n}^2+\mo{S_h^n}^2,\] 
+\[E^n=\norm{\bm{v}_h^n}^2+\mo{S_h^n}^2,\]
 并且对于任意的$n\geqslant 1$满足
 \begin{equation*}
 \norm{\bm{v}_h^n}^2+\mo{S_h^n}^2+2\sum_{k=1}^n\tau_k\norm{\nabla\bm{v}_h^k}^2\leqslant \norm{\bm{v}_h^0}^2+1.
@@ -914,12 +914,12 @@ E^n-E^{n-1}\leqslant -2\tau_n\norm{\nabla\bm{v}_h^n}^2
 \end{aligned}
 \end{equation}
 这里
-\[\norm{\xk{-\Delta_h}^{1/2}v_h}=\norm{\nabla v_h},\quad \forall v_h\in V_h.\] 
+\[\norm{\xk{-\Delta_h}^{1/2}v_h}=\norm{\nabla v_h},\quad \forall v_h\in V_h.\]
 对于等号右边, 我们有
 \begin{equation*}
 \begin{aligned}
 &-2\tau_n\xk{\bm{v}_h^n\cdot\nabla u_h^n,\,(-\Delta_h)^{r} u_h^n}\\
-\leqslant&\; 
+\leqslant&\;
 \begin{cases}
 2\tau_n\norm{\bm{v}_h^n}_{\bm{L}^{\infty}}\norm{\nabla u_h^n}\norm{u_h^n},& r=0,\\
 2\tau_n\norm{\bm{v}_h^n}_{\bm{L}^{\infty}}\norm{\nabla u_h^n}\norm{\Delta_hu_h^n}, & r=1,\\
@@ -933,7 +933,7 @@ E^n-E^{n-1}\leqslant -2\tau_n\norm{\nabla\bm{v}_h^n}^2
 \begin{equation*}
 \norm{\bm{v}_h}_{\bm{L}^{\infty}}\lesssim \norm{\bm{v}_h}^{1/2}\norm{A_h\bm{v}_h}^{1/2},\quad \forall\bm{v}_h\in\dot{\bm{X}}_h,
 \end{equation*}
-以及结论\cref{eq:s1} 和\cref{eq:s2} 中范数$\norm{\bm{v}_h^n}$和$\norm{A_h\bm{v}_h^n}$关于$n$的一致有界性. 
+以及结论\cref{eq:s1} 和\cref{eq:s2} 中范数$\norm{\bm{v}_h^n}$和$\norm{A_h\bm{v}_h^n}$关于$n$的一致有界性.
 将上式代入\cref{eq:temp7}中, 求和得
 \begin{equation*}
 \begin{aligned}
@@ -941,11 +941,11 @@ E^n-E^{n-1}\leqslant -2\tau_n\norm{\nabla\bm{v}_h^n}^2
 &\leqslant c\tau_n\norm{\xk{-\Delta_h}^{r/2}u_h^n}^2+c\sum_{k=1}^{n-1}\tau_k\norm{\xk{-\Delta_h}^{r/2}u_h^k}^2 + \norm{\xk{-\Delta_h}^{r/2}u_h^0}^2.
 \end{aligned}
 \end{equation*}
-利用离散 Gronwall 不等式可得最终结论. 
+利用离散 Gronwall 不等式可得最终结论.
 \QED
 \end{proof}
 \section{误差估计}\label{3-3}
-因为误差估计的证明比较冗长, 所以这里我们就只展示结果, 详细的证明过程就放在了下一章节中. 
+因为误差估计的证明比较冗长, 所以这里我们就只展示结果, 详细的证明过程就放在了下一章节中.
 \begin{theorem}\label{thm:convergent}
 令$\xk{\bm{v}(t),\,S(t),\, u(t)}$和$\xk{\bm{v}_h^n,\,S_h^n,\,u_h^n}$分别为 Navier--Stokes--Fokker--Planck 方程\eqref{eq:eq-sav}及其全离散格式\eqref{eq:full-scheme}的解, 且初值$\xk{\bm{v}^0,\,u^0}\in \xk{\dot{\bm{X}}\cap\bm{L}^{\infty}}\times \xk{V\cap L^{\infty}}$. 那么对于任意的$n\geqslant 1$和充分小的$\tau$, 成立
 \begin{equation*}
@@ -954,25 +954,25 @@ E^n-E^{n-1}\leqslant -2\tau_n\norm{\nabla\bm{v}_h^n}^2
 \end{theorem}
 
 \chapter{\cref{thm:convergent} 的证明}\label{4}
-在本章节, 我们对收敛性结果(\cref{thm:convergent})给出详细的证明. 
-该证明主要分成两步, 第一步先讨论了数值格式\eqref{eq:full-scheme}的相容误差(\cref{4-1}), 第二步利用前面得到的相容误差估计以及一些离散Sobolev插值不等式, 例如离散 Ladyzhenskaya不等式(\cref{lemma:sobolev}), 得到了全局误差的估计(\cref{4-2}). 
-在相容误差的具体估计过程中, 我们使用了负模估计方法, 借助于该方法以及我们所用的特殊的时间网格剖分, 就可以消除掉解在0时刻附近的弱奇异性对收敛阶的负面影响. 
-此外, 在估计浓度场的全局误差过程中, 我们通过引入一个辅助方程将这部分误差分解成了两部分, 达到了降低分析难度的目的. 
+在本章节, 我们对收敛性结果(\cref{thm:convergent})给出详细的证明.
+该证明主要分成两步, 第一步先讨论了数值格式\eqref{eq:full-scheme}的相容误差(\cref{4-1}), 第二步利用前面得到的相容误差估计以及一些离散Sobolev插值不等式, 例如离散 Ladyzhenskaya不等式(\cref{lemma:sobolev}), 得到了全局误差的估计(\cref{4-2}).
+在相容误差的具体估计过程中, 我们使用了负模估计方法, 借助于该方法以及我们所用的特殊的时间网格剖分, 就可以消除掉解在0时刻附近的弱奇异性对收敛阶的负面影响.
+此外, 在估计浓度场的全局误差过程中, 我们通过引入一个辅助方程将这部分误差分解成了两部分, 达到了降低分析难度的目的.
 \section{相容误差}\label{4-1}
-由数值格式\eqref{eq:full-abs}以及原方程的等价形式\eqref{eq:eq-sav}, 可得 $n\geqslant 1$时, 
+由数值格式\eqref{eq:full-abs}以及原方程的等价形式\eqref{eq:eq-sav}, 可得 $n\geqslant 1$时,
 \begin{equation*}
 \begin{cases}
 \widebar{\partial}_{\tau}\bm{v}_h(t_n)+\displaystyle\frac{S_h(t_n)}{\exp{-\frac{t_n}{T}}}\mathbb{P}_h\xk{\bm{v}_h(t_{n-1})\cdot\nabla}\bm{v}_h(t_{n-1})+A_h\bm{v}_h(t_n)=\mathcal{E}_1^n+\mathcal{E}_2^n, & \\
 \displaystyle\widebar{\partial}_{\tau}S_h(t_n)=-\frac{1}{T}S_h(t_n)+\frac{b\xk{\bm{v}_h(t_{n-1}),\,\bm{v}_h(t_{n-1}),\,\bm{v}_h(t_n)}}{\exp{-\frac{t_n}{T}}}+\mathcal{E}_{3}^n+\mathcal{E}_{4}^n, & \\
-{\widebar{\partial}_{\tau}u_h(t_n)}-\Delta_h{u_h(t_n)}+{\bm{v}_h(t_n)\cdot\nabla u_h(t_n)}=R^n, & 
+{\widebar{\partial}_{\tau}u_h(t_n)}-\Delta_h{u_h(t_n)}+{\bm{v}_h(t_n)\cdot\nabla u_h(t_n)}=R^n, &
 \end{cases}
 \end{equation*}
-其中, 
+其中,
 \begin{equation*}
-R^n=\widebar{\partial}_{\tau}{u}_h(t_n)-\partial_t{u}_h(t_n), 
+R^n=\widebar{\partial}_{\tau}{u}_h(t_n)-\partial_t{u}_h(t_n),
 \end{equation*}
 \begin{equation*}
-\mathcal{E}_1^n=\widebar{\partial}_{\tau}\bm{v}_h(t_n)-\partial_t \bm{v}_h(t_n), 
+\mathcal{E}_1^n=\widebar{\partial}_{\tau}\bm{v}_h(t_n)-\partial_t \bm{v}_h(t_n),
 \end{equation*}
 %\begin{equation}
 \begin{align*}
@@ -981,7 +981,7 @@ R^n=\widebar{\partial}_{\tau}{u}_h(t_n)-\partial_t{u}_h(t_n),
 &=:\mathcal{E}^n_{2,1}+\mathcal{E}_{2,2}^n,
 \end{align*}
 \begin{align*}
-\mathcal{E}_3^n=\widebar{\partial}_{\tau}S_h(t_n)-\partial_tS_h(t_n), 
+\mathcal{E}_3^n=\widebar{\partial}_{\tau}S_h(t_n)-\partial_tS_h(t_n),
 \end{align*}
 以及
 \begin{align*}
@@ -989,7 +989,7 @@ R^n=\widebar{\partial}_{\tau}{u}_h(t_n)-\partial_t{u}_h(t_n),
 &=\frac{b\xk{\bm{v}_h(t_{n-1}),\,\bm{v}_h(t_{n}),\,\bm{v}_h(t_n)}-b\xk{\bm{v}_h(t_{n-1}),\,\bm{v}_h(t_{n-1}),\,\bm{v}_h(t_n)}}{\exp{-\frac{t_n}{T}}}\\
 &=\frac{b\xk{\bm{v}_h(t_{n-1}),\,\bm{v}_h(t_{n})-\bm{v}_h(t_{n-1}),\,\bm{v}_h(t_n)}}{\exp{-\frac{t_n}{T}}}.
 \end{align*}
-上述定义的相容误差满足如下估计. 
+上述定义的相容误差满足如下估计.
 \begin{lemma}\label{lemma:consistency}
 (1). 对于任意给定的$\varphi_h\in V_h$以及$n\geqslant 1$, 成立
 \begin{equation*}
@@ -1001,7 +1001,7 @@ R^n=\widebar{\partial}_{\tau}{u}_h(t_n)-\partial_t{u}_h(t_n),
 \end{equation*}
 和
 \begin{equation*}
-\mo{{\mathcal{E}_3^n}}\lesssim \tau_n, \quad 
+\mo{{\mathcal{E}_3^n}}\lesssim \tau_n, \quad
 \mo{{\mathcal{E}_4^n}}\lesssim \sigma^{-1}(t_n)\tau_n.
 \end{equation*}
 \end{lemma}
@@ -1024,8 +1024,8 @@ R^n=\widebar{\partial}_{\tau}{u}_h(t_n)-\partial_t{u}_h(t_n),
 对弱形式(\cref{eq:fem})中的最后一个方程等号两端关于时间$t$求导, 得
 \begin{equation*}
 \xk{\partial_{tt}{u}_h,\,\varphi_h}+c\xk{\partial_t\bm{v}_h,\,{u}_h,\,\varphi_h}+c\xk{\bm{v}_h,\,\partial_t{u}_h,\,\varphi_h}+\xk{\nabla\partial_t{u}_h,\,\nabla\varphi_h}=0.
-\end{equation*} 
-所以, 对于任意的$\varphi_h\in V_h$, 
+\end{equation*}
+所以, 对于任意的$\varphi_h\in V_h$,
 \begin{equation*}
 \begin{aligned}
 &\mo{\xk{\partial_{tt}{u}_h(t),\,\varphi_h}} \\
@@ -1038,7 +1038,7 @@ R^n=\widebar{\partial}_{\tau}{u}_h(t_n)-\partial_t{u}_h(t_n),
 \begin{equation*}
 \mo{\xk{\partial_{tt}{u}_h,\,\varphi_h}}\lesssim \norm{\partial_t{u}_h}_{{H}^1}\norm{\nabla\varphi_h} \lesssim \sigma^{-1}(t)\norm{\nabla\varphi_h}.
 \end{equation*}
-因此, 对于任意的$\varphi_h\in V_h$和$n\geqslant 2$, 
+因此, 对于任意的$\varphi_h\in V_h$和$n\geqslant 2$,
 \begin{align*}
 \mo{\xk{R^n,\,\varphi_h}}&=\mo{\int_{t_{n-1}}^{t_n}\frac{s-t_{n-1}}{\tau_n}\xk{\partial_{ss}{u}_h(s),\,\varphi_h}\,\d s} \\
 &\leqslant \int_{t_{n-1}}^{t_n}\mo{\xk{\partial_{ss}{u}_h(s),\,\varphi_h}}\,\d s\\
@@ -1073,8 +1073,8 @@ R^n=\widebar{\partial}_{\tau}{u}_h(t_n)-\partial_t{u}_h(t_n),
 对弱形式 (\cref{eq:fem}) 中第一个方程等号两端关于时间$t$求导, 得
 \begin{equation*}
 \xk{\partial_{tt}\bm{v}_h,\,\bm{w}_h}+b\xk{\partial_t\bm{v}_h,\,\bm{v}_h,\,\bm{w}_h}+b\xk{\bm{v}_h,\,\partial_t\bm{v}_h,\,\bm{w}_h}+\xk{\nabla\partial_t\bm{v}_h,\,\nabla\bm{w}_h}=0,
-\end{equation*} 
-所以, 对于任意的$\bm{w}_h\in\dot{\bm{X}}_h$, 
+\end{equation*}
+所以, 对于任意的$\bm{w}_h\in\dot{\bm{X}}_h$,
 \begin{equation*}
 \begin{aligned}
 &\mo{\xk{\partial_{tt}\bm{v}_h(t),\,\bm{w}_h}} \\
@@ -1087,7 +1087,7 @@ R^n=\widebar{\partial}_{\tau}{u}_h(t_n)-\partial_t{u}_h(t_n),
 \begin{equation*}
 \mo{\xk{\partial_{tt}\bm{v}_h,\,\bm{w}_h}}\lesssim \norm{\partial_t\bm{v}_h}_{\bm{H}^1}\norm{\nabla\bm{w}_h} \lesssim \sigma^{-1}(t)\norm{\nabla\bm{w}_h}.
 \end{equation*}
-因此, 对于任意的$\bm{w}_h\in\dot{\bm{X}}_h$和$n\geqslant 2$, 
+因此, 对于任意的$\bm{w}_h\in\dot{\bm{X}}_h$和$n\geqslant 2$,
 \begin{align*}
 \mo{\xk{\mathcal{E}_1^n,\,\bm{w}_h}}&=\mo{\int_{t_{n-1}}^{t_n}\frac{s-t_{n-1}}{\tau_n}\xk{\partial_{ss}\bm{v}_h(s),\,\bm{w}_h}\,\d s} \\
 &\leqslant \int_{t_{n-1}}^{t_n}\mo{\xk{\partial_{ss}\bm{v}_h(s),\,\bm{w}_h}}\,\d s\\
@@ -1115,7 +1115,7 @@ R^n=\widebar{\partial}_{\tau}{u}_h(t_n)-\partial_t{u}_h(t_n),
 &\lesssim \sigma^{-1}(t_{n-1})\tau_n.
 \end{aligned}
 \end{equation*}
-所以, 
+所以,
 \begin{equation*}
 \mo{\xk{\mathcal{E}^n_2,\,\bm{v}_h}}\lesssim \sigma^{-1}(t_{n-1})\tau_n\norm{\nabla\bm{w}_h}.
 \end{equation*}
@@ -1165,7 +1165,7 @@ e_u^n = u_h(t_n)-u_h^n = u_h(t_n)-\widebar{u}_h^n + \widebar{u}_h^n-u_h^n =: \th
 \eta^0=0,
 \end{cases}
 \end{equation}
-其中, 
+其中,
 \begin{align*}
 \mathcal{F}_1^n&=-\frac{1}{\exp{-\frac{t_n}{T}}}\xk{{S_h(t_n)}\mathbb{P}_h\xk{\bm{v}_h(t_{n-1})\cdot\nabla}\bm{v}_h(t_{n-1})-{S_h^n}\mathbb{P}_h\xk{\bm{v}_h^{n-1}\cdot\nabla}\bm{v}_h^{n-1}}\\
 &=-\xk{\mathbb{P}_h\xk{\bm{v}_h(t_{n-1})\cdot\nabla}\bm{v}_h(t_{n-1})-\mathbb{P}_h\xk{\bm{v}_h^{n-1}\cdot\nabla}\bm{v}_h^{n-1}}\\
@@ -1194,7 +1194,7 @@ e_u^n = u_h(t_n)-u_h^n = u_h(t_n)-\widebar{u}_h^n + \widebar{u}_h^n-u_h^n =: \th
 \end{equation}
 和
 \begin{equation}
-\xk{\mathcal{E}_2^n,\,\bm{e}_{\bm{v}}^n}\leqslant ct_n^{-1}\tau_n\norm{\nabla\bm{e}_{\bm{v}}^n}\leqslant ct_n^{-2}\tau_n^2+\frac{1}{16}\norm{\nabla\bm{e}_{\bm{v}}^n}^2. 
+\xk{\mathcal{E}_2^n,\,\bm{e}_{\bm{v}}^n}\leqslant ct_n^{-1}\tau_n\norm{\nabla\bm{e}_{\bm{v}}^n}\leqslant ct_n^{-2}\tau_n^2+\frac{1}{16}\norm{\nabla\bm{e}_{\bm{v}}^n}^2.
 \end{equation}
 再者, 对于任意的$n\geqslant 1$,
 \begin{equation}
@@ -1226,7 +1226,7 @@ e_u^n = u_h(t_n)-u_h^n = u_h(t_n)-\widebar{u}_h^n + \widebar{u}_h^n-u_h^n =: \th
 &\leqslant c\tau_0\norm{\bm{e}_{\bm{v}}^0}^2+ c\tau_1\mo{e_S^1}^2+ct_1^{-2}\tau_1^3.
 \end{aligned}
 \end{equation*}
-又因为当$n\geqslant 2$时, $\tau_n\leqslant M\tau_{n-1}$, 
+又因为当$n\geqslant 2$时, $\tau_n\leqslant M\tau_{n-1}$,
 所以
 \begin{equation*}
 \begin{aligned}
@@ -1258,18 +1258,18 @@ e_u^n = u_h(t_n)-u_h^n = u_h(t_n)-\widebar{u}_h^n + \widebar{u}_h^n-u_h^n =: \th
 \begin{equation}\label{eq:temp4}
 \mo{e_S^n}^2-\mo{e_S^{n-1}}^2+\mo{e_S^n-e_S^{n-1}}^2=2\tau_n\xk{\mathcal{E}_3^n+\mathcal{E}_4^n+\mathcal{F}_2^n}e_S^n.
 \end{equation}
-根据\cref{lemma:consistency}, 
+根据\cref{lemma:consistency},
 \begin{equation*}
 \mathcal{E}_3^ne_S^n \leqslant ce_S^n\tau_n\leqslant c\tau_n^2+\frac{\mo{e_S^n}^2}{12},
 \end{equation*}
 \begin{equation*}
 \mathcal{E}_4^ne_S^n \leqslant ce_S^nt_n^{-1}\tau_n\leqslant ct_{n}^{-2}\tau_n^2+\frac{\mo{e_S^n}^2}{12}.
 \end{equation*}
-根据定义, 
+根据定义,
 \begin{equation*}
 {\mathcal{F}_{2}^n}e_S^n\leqslant c\xk{\norm{\nabla\bm{e}_{\bm{v}}^n}+\norm{\nabla\bm{e}_{\bm{v}}^{n-1}}}\mo{e_S^n}\leqslant c\xk{\norm{\nabla\bm{e}_{\bm{v}}^n}^2+\norm{\nabla\bm{e}_{\bm{v}}^{n-1}}^2}+\frac{\mo{e_S^n}^2}{12}.
 \end{equation*}
-将上述估计式代入\eqref{eq:temp4}中, 再根据\cref{lemma:eun}, 有 
+将上述估计式代入\eqref{eq:temp4}中, 再根据\cref{lemma:eun}, 有
 \begin{equation*}
 \mo{e_S^n}^2-\mo{e_S^{n-1}}^2\leqslant\frac{\tau_n}{2}\mo{e_S^n}^2+c\tau_n\xk{\norm{\nabla\bm{e}_{\bm{v}}^n}^2+\norm{\nabla\bm{e}_{\bm{v}}^{n-1}}^2}.
 \end{equation*}
@@ -1293,7 +1293,7 @@ e_u^n = u_h(t_n)-u_h^n = u_h(t_n)-\widebar{u}_h^n + \widebar{u}_h^n-u_h^n =: \th
 \end{equation*}
 \end{lemma}
 \begin{proof}
-在误差方程\eqref{eq:error2}中取$\varphi_h=2\tau_n\theta^n$, 
+在误差方程\eqref{eq:error2}中取$\varphi_h=2\tau_n\theta^n$,
 \begin{equation*}
 \begin{aligned}
 &\norm{\theta^n}^2-\norm{\theta^{n-1}}^2+\norm{\theta^{n}-\theta^{n-1}}^2+2\tau_n\norm{\nabla \theta^n}^2 \\
@@ -1306,7 +1306,7 @@ e_u^n = u_h(t_n)-u_h^n = u_h(t_n)-\widebar{u}_h^n + \widebar{u}_h^n-u_h^n =: \th
 \begin{equation*}
 \norm{\bm{v}_h}_{\bm{L}^{\infty}}\lesssim \norm{\bm{v}_h}^{1/2}\norm{A_h\bm{v}_h}^{1/2},\quad \forall\bm{v}_h\in\dot{\bm{X}}_h,
 \end{equation*}
-以及\cref{thm:regularity} 和\cref{lemma:consistency} 的相关结论. 
+以及\cref{thm:regularity} 和\cref{lemma:consistency} 的相关结论.
 对上式关于$n$求和可得
 \begin{equation*}
 \norm{\theta^n}^2+\frac{1}{2}\sum_{k=1}^n\tau_k\norm{\nabla \theta^k}^2\leqslant c\tau_n\norm{\theta^n}+c\sum_{k=1}^{n-1}\tau_k\norm{\theta^k}^2+c\tau^2.
@@ -1320,7 +1320,7 @@ e_u^n = u_h(t_n)-u_h^n = u_h(t_n)-\widebar{u}_h^n + \widebar{u}_h^n-u_h^n =: \th
 \norm{e_h^n}^2+\sum_{k=1}^n\tau_k\norm{\nabla e_h^k}^2\lesssim \tau^2.
 \end{equation*}
 \end{proof}
-截止目前, 我们已经估计了误差$\bm{e}_{\bm{v}}^n$, $e_S^n$ 以及 $\theta^n$, 还剩下一个$\eta^n$没有讨论. 为了估计$\eta^n$, 我们还需要知道差分方程\eqref{eq:baru}的解的相关范数的有界性, 即下述引理. 
+截止目前, 我们已经估计了误差$\bm{e}_{\bm{v}}^n$, $e_S^n$ 以及 $\theta^n$, 还剩下一个$\eta^n$没有讨论. 为了估计$\eta^n$, 我们还需要知道差分方程\eqref{eq:baru}的解的相关范数的有界性, 即下述引理.
 \begin{lemma}
 令$\widebar{u}_h^n$为差分方程\eqref{eq:baru} 的解. 那么对于任意的$n\geqslant 1$, 当$\tau$充分小时, 成立
 \begin{equation*}
@@ -1351,7 +1351,7 @@ e_u^n = u_h(t_n)-u_h^n = u_h(t_n)-\widebar{u}_h^n + \widebar{u}_h^n-u_h^n =: \th
 &\leqslant c\tau_nt_n^{-1/2}\norm{{\Delta_h}\widebar{u}_h^n}^2+c\sum_{k=1}^{n-1}\tau_kt_k^{-1/2}\norm{{\Delta_h}\widebar{u}_h^k}^2 + \norm{\xk{\Delta_h}^{r/2}\widebar{u}_h^0}^2.
 \end{aligned}
 \end{equation*}
-利用离散 Gronwall 不等式可得最终结论. 
+利用离散 Gronwall 不等式可得最终结论.
 \end{proof}
 由上述引理, 我们可得关于$\eta^n$ 的估计.
 \begin{lemma}
@@ -1377,7 +1377,7 @@ e_u^n = u_h(t_n)-u_h^n = u_h(t_n)-\widebar{u}_h^n + \widebar{u}_h^n-u_h^n =: \th
 \end{equation*}
 \QED
 \end{proof}
-综合\cref{thm:fem-error} 以及上述几个引理的结果, 我们就可以得到最终的结论\cref{thm:convergent}. 
+综合\cref{thm:fem-error} 以及上述几个引理的结果, 我们就可以得到最终的结论\cref{thm:convergent}.
 \chapter{光滑初值下 Navier--Stokes 方程的 Crank--Nicolson--SAV--FEM 格式}\label{5}
 本章主要讨论光滑初值下的, 即${\bm{v}^0}\in {\bm{H}^2\cap\dot{\bm{X}}\cap\bm{L}^{\infty}}$时, N--S 方程
 \begin{equation}
@@ -1395,7 +1395,7 @@ e_u^n = u_h(t_n)-u_h^n = u_h(t_n)-\widebar{u}_h^n + \widebar{u}_h^n-u_h^n =: \th
 &\tau_n\sim \tau\xk{\frac{t_{n-1}}{T}}^{\alpha},\;n\geqslant 3.
 \end{aligned}
 \end{equation}
-那么方程\label{eq:NS}的二阶 Crank--Nicolson--SAV--FEM 格式为: 求解 $\xk{\bm{v}_h^n,\,p_h^n,\,S_h^n}\in \bm{X}_h\times Q_h\times\mathbb{R}$, 对于任意 $(\bm{w}_h,\,q_h)\in \bm{X}_h\times Q_h$, 使得, 当$n=1$, $2$时
+那么方程\eqref{eq:NS}的二阶 Crank--Nicolson--SAV--FEM 格式为: 求解 $\xk{\bm{v}_h^n,\,p_h^n,\,S_h^n}\in \bm{X}_h\times Q_h\times\mathbb{R}$, 对于任意 $(\bm{w}_h,\,q_h)\in \bm{X}_h\times Q_h$, 使得, 当$n=1$, $2$时
 成立
 \begin{equation}\label{eq:ns-scheme1}
 \begin{cases}
@@ -1416,21 +1416,21 @@ e_u^n = u_h(t_n)-u_h^n = u_h(t_n)-\widebar{u}_h^n + \widebar{u}_h^n-u_h^n =: \th
 这里,
 \begin{equation*}
 \widetilde{\bm{v}}_h^{n}=
-\xk{1+\dfrac{r_n}{2}}\bm{v}_h^{n-1}-\dfrac{r_n}{2}\bm{v}_h^{n-2}, 
+\xk{1+\dfrac{r_n}{2}}\bm{v}_h^{n-1}-\dfrac{r_n}{2}\bm{v}_h^{n-2},
 \quad r_n = \dfrac{\tau_n}{\tau_{n-1}},\; n\geqslant 2,
 \end{equation*}
 \begin{equation*}
-\widebar{\bm{v}}_h^n = 
+\widebar{\bm{v}}_h^n =
 \dfrac{\bm{v}_h^n+\bm{v}_h^{n-1}}{2},
 \quad
-\widebar{p}_h^n = 
+\widebar{p}_h^n =
 \dfrac{p_h^n+p_h^{n-1}}{2}.
 \end{equation*}
 \begin{equation*}
-\widebar{S}_h^n = 
+\widebar{S}_h^n =
 \dfrac{S_h^n+S_h^{n-1}}{2},
 \quad
-\widebar{t}_n = 
+\widebar{t}_n =
 \dfrac{t_n+t_{n-1}}{2}.
 \end{equation*}
 写成抽象方程的形式为: 求解$\xk{\bm{v}_h^n,\,S_h^n}\in\dot{\bm{X}}_h\times Q_h$, 使得当$n=1$, 2时成立
@@ -1450,7 +1450,7 @@ e_u^n = u_h(t_n)-u_h^n = u_h(t_n)-\widebar{u}_h^n + \widebar{u}_h^n-u_h^n =: \th
 下面我们简单叙述一下该格式的(无条件能量)稳定性.
 \section{稳定性}
 \begin{theorem}
-数值格式\eqref{eq:ns-scheme1}--\eqref{eq:ns-scheme2}是无条件能量稳定的, 
+数值格式\eqref{eq:ns-scheme1}--\eqref{eq:ns-scheme2}是无条件能量稳定的,
 即对于任意的$n\geqslant 1$, 成立
 \begin{equation*}
 E^n\leqslant E^{n-1} \leqslant \norm{\bm{v}_h^0}+1.
@@ -1508,33 +1508,33 @@ $n\geqslant 3$时,
 \begin{equation*}
 \begin{cases}
 \widebar{\partial}_{\tau}\bm{v}_h(t_n)+\displaystyle\frac{S_h(t_n)}{\exp{-\frac{t_n}{T}}}\mathbb{P}_h\xk{\bm{v}_h(t_{n-1})\cdot\nabla}\bm{v}_h(t_{n-1})+A_h\bm{v}_h(t_n)=\mathcal{E}_1^n+\mathcal{E}_2^n, & \\
-\displaystyle\widebar{\partial}_{\tau}S_h(t_n)=-\frac{1}{T}S_h(t_n)+\frac{b\xk{\bm{v}_h(t_{n-1}),\,\bm{v}_h(t_{n-1}),\,\bm{v}_h(t_n)}}{\exp{-\frac{t_n}{T}}}+\mathcal{E}_{3}^n+\mathcal{E}_{4}^n, & 
+\displaystyle\widebar{\partial}_{\tau}S_h(t_n)=-\frac{1}{T}S_h(t_n)+\frac{b\xk{\bm{v}_h(t_{n-1}),\,\bm{v}_h(t_{n-1}),\,\bm{v}_h(t_n)}}{\exp{-\frac{t_n}{T}}}+\mathcal{E}_{3}^n+\mathcal{E}_{4}^n, &
 \end{cases}
 \end{equation*}
-\item $n\geqslant 3$时, 
+\item $n\geqslant 3$时,
 \begin{equation*}
 \begin{cases}
 \widebar{\partial}_{\tau}\bm{v}_h(t_n)+\displaystyle\frac{\widebar{S}_h(t_n)}{\exp{-\frac{\widebar{t}_n}{T}}}\mathbb{P}_h\xk{\widetilde{\bm{v}}_h(t_{n})\cdot\nabla}\widetilde{\bm{v}}_h(t_{n})+A_h\widebar{\bm{v}}_h(t_n)=\mathcal{E}_1^n+\mathcal{E}_2^n+\mathcal{E}_5^n, & \\
-\displaystyle\widebar{\partial}_{\tau}{S}_h(t_n)=-\frac{1}{T}\widebar{S}_h(t_n)+\frac{b\xk{\widetilde{\bm{v}}_h(t_{n}),\,\widetilde{\bm{v}}_h(t_{n}),\,\widebar{\bm{v}}_h(t_n)}}{\exp{-\frac{\widebar{t}_n}{T}}}+\mathcal{E}_{3}^n+\mathcal{E}_{4}^n+\mathcal{E}_6^n, & 
+\displaystyle\widebar{\partial}_{\tau}{S}_h(t_n)=-\frac{1}{T}\widebar{S}_h(t_n)+\frac{b\xk{\widetilde{\bm{v}}_h(t_{n}),\,\widetilde{\bm{v}}_h(t_{n}),\,\widebar{\bm{v}}_h(t_n)}}{\exp{-\frac{\widebar{t}_n}{T}}}+\mathcal{E}_{3}^n+\mathcal{E}_{4}^n+\mathcal{E}_6^n, &
 \end{cases}
 \end{equation*}
 \end{enumerate}
-其中, 
+其中,
 \begin{equation*}
 \widetilde{\bm{v}}_h(t_n)=
-\xk{1+\dfrac{r_n}{2}}\bm{v}_h(t_{n-1})-\dfrac{r_n}{2}\bm{v}_h(t_{n-2}), 
+\xk{1+\dfrac{r_n}{2}}\bm{v}_h(t_{n-1})-\dfrac{r_n}{2}\bm{v}_h(t_{n-2}),
 \end{equation*}
 \begin{equation*}
-\widebar{\bm{v}}_h(t_n) = 
+\widebar{\bm{v}}_h(t_n) =
 \dfrac{\bm{v}_h(t_n)+\bm{v}_h(t_{n-1})}{2},\quad
-\widebar{S}_h(t_n) = 
+\widebar{S}_h(t_n) =
 \dfrac{S_h(t_n)+S_h(t_{n-1})}{2}.
 \end{equation*}
 根据数值格式 \eqref{eq:ns-scheme-a1}--\eqref{eq:ns-scheme-a2}, 我们可得相容误差$\mathcal{E}_1^n$, $\mathcal{E}_2^n$, $\mathcal{E}_3^n$, $\mathcal{E}_4^n$, $\mathcal{E}_5^n$ 和 $\mathcal{E}_6^n$ 的具体表达式如下:
 \begin{enumerate}
 \item $n=1,\,2$时,
 \begin{equation*}
-\mathcal{E}_1^n=\widebar{\partial}_{\tau}\bm{v}_h(t_n)-\partial_t \bm{v}_h(t_n), 
+\mathcal{E}_1^n=\widebar{\partial}_{\tau}\bm{v}_h(t_n)-\partial_t \bm{v}_h(t_n),
 \end{equation*}
 %\begin{equation}
 \begin{align*}
@@ -1543,7 +1543,7 @@ $n\geqslant 3$时,
 &=:\mathcal{E}^n_{2,1}+\mathcal{E}_{2,2}^n,
 \end{align*}
 \begin{align*}
-\mathcal{E}_3^n=\widebar{\partial}_{\tau}S_h(t_n)-\partial_tS_h(t_n), 
+\mathcal{E}_3^n=\widebar{\partial}_{\tau}S_h(t_n)-\partial_tS_h(t_n),
 \end{align*}
 以及
 \begin{align*}
@@ -1553,7 +1553,7 @@ $n\geqslant 3$时,
 \end{align*}
 \item $n\geqslant 3$时,
 \begin{equation*}
-\mathcal{E}_1^n=\widebar{\partial}_{\tau}\bm{v}_h(t_n)-\partial_t \bm{v}_h(\widebar{t}_n), 
+\mathcal{E}_1^n=\widebar{\partial}_{\tau}\bm{v}_h(t_n)-\partial_t \bm{v}_h(\widebar{t}_n),
 \end{equation*}
 %\begin{equation}
 \begin{align*}
@@ -1562,7 +1562,7 @@ $n\geqslant 3$时,
 &=:\mathcal{E}^n_{2,1}+\mathcal{E}_{2,2}^n,
 \end{align*}
 \begin{align*}
-\mathcal{E}_3^n=\widebar{\partial}_{\tau}S_h(t_n)-\partial_tS_h(\bar{t}_n), 
+\mathcal{E}_3^n=\widebar{\partial}_{\tau}S_h(t_n)-\partial_tS_h(\bar{t}_n),
 \end{align*}
 \begin{align*}
 \mathcal{E}_4^n&=\frac{b\xk{\bm{v}_h(\bar{t}_{n}),\,\bm{v}_h(\bar{t}_{n}),\,\bm{v}_h(\bar{t}_n)}-b\xk{\widetilde{\bm{v}}_h(t_{n}),\,\widetilde{\bm{v}}_h(t_{n}),\,\widebar{\bm{v}}_h(t_n)}}{\exp{-\frac{\bar{t}_n}{T}}} \\
@@ -1577,28 +1577,28 @@ $n\geqslant 3$时,
 \mathcal{E}_6^n = \frac{{S}_h(\bar{t}_n)}{T}-\frac{{\widebar{S}_h(t_n)}}{T}.
 \end{equation*}
 \end{enumerate}
-上述定义的相容误差满足如下估计. 
+上述定义的相容误差满足如下估计.
 \begin{lemma}\label{lemma:ns-consistency}
-对于任意的$\bm{w}_h\in\dot{\bm{X}}_h$, 有下述估计. 
+对于任意的$\bm{w}_h\in\dot{\bm{X}}_h$, 有下述估计.
 \begin{enumerate}
-\item 
+\item
 \begin{equation*}
 \mo{\xk{\mathcal{E}_1^1,\,\bm{w}_h}}\lesssim \norm{\nabla\bm{w}_h},
-\quad 
+\quad
 \mo{\xk{\mathcal{E}_2^1,\,\bm{w}_h}}\lesssim \norm{\nabla\bm{w}_h},
-\quad 
-\mo{\mathcal{E}_3^1}\lesssim \tau_1,\quad 
+\quad
+\mo{\mathcal{E}_3^1}\lesssim \tau_1,\quad
 \mo{\mathcal{E}_4^1}\lesssim 1,
 \end{equation*}
 和
 \begin{equation*}
 \mo{\xk{\mathcal{E}_1^2,\,\bm{w}_h}},\,
 \mo{\xk{\mathcal{E}_2^2,\,\bm{w}_h}}\lesssim \sigma^{-1/2}(t_2)\tau_2\norm{\nabla\bm{w}_h},
-\; 
+\;
 \mo{\mathcal{E}_3^1}\lesssim \tau_2,\;
 \mo{\mathcal{E}_4^1}\lesssim \sigma^{-1/2}(t_2)\tau_2.
 \end{equation*}
-\item $n\geqslant 3$时, 
+\item $n\geqslant 3$时,
 \begin{equation*}
 \mo{\xk{\mathcal{E}_1^n,\,\bm{w}_h}},\,
 \mo{\xk{\mathcal{E}_2^n,\,\bm{w}_h}},\,\mo{\xk{\mathcal{E}_5^n,\,\bm{w}_h}}\lesssim \sigma^{-3/2}(t_n)\tau_n^2\norm{\nabla\bm{w}_h},
@@ -1643,8 +1643,8 @@ $n\geqslant 3$时,
 对弱形式 (\cref{eq:fem}) 中第一个方程等号两端关于时间$t$求导, 得
 \begin{equation*}
 \xk{\partial_{tt}\bm{v}_h,\,\bm{w}_h}+b\xk{\partial_t\bm{v}_h,\,\bm{v}_h,\,\bm{w}_h}+b\xk{\bm{v}_h,\,\partial_t\bm{v}_h,\,\bm{w}_h}+\xk{\nabla\partial_t\bm{v}_h,\,\nabla\bm{w}_h}=0,
-\end{equation*} 
-所以, 对于任意的$\bm{w}_h\in\dot{\bm{X}}_h$, 
+\end{equation*}
+所以, 对于任意的$\bm{w}_h\in\dot{\bm{X}}_h$,
 \begin{equation*}
 \begin{aligned}
 &\mo{\xk{\partial_{tt}\bm{v}_h(t),\,\bm{w}_h}} \\
@@ -1657,7 +1657,7 @@ $n\geqslant 3$时,
 \begin{equation*}
 \mo{\xk{\partial_{tt}\bm{v}_h,\,\bm{w}_h}}\lesssim \sigma^{-1/2}(t)\norm{\nabla\bm{w}_h}.
 \end{equation*}
-因此, 对于任意的$\bm{w}_h\in\dot{\bm{X}}_h$和$n=2$, 
+因此, 对于任意的$\bm{w}_h\in\dot{\bm{X}}_h$和$n=2$,
 \begin{align*}
 \mo{\xk{\mathcal{E}_1^n,\,\bm{w}_h}}&=\mo{\int_{t_{n-1}}^{t_n}\frac{s-t_{n-1}}{\tau_n}\xk{\partial_{ss}\bm{v}_h(s),\,\bm{w}_h}\,\d s} \\
 &\leqslant \int_{t_{n-1}}^{t_n}\mo{\xk{\partial_{ss}\bm{v}_h(s),\,\bm{w}_h}}\,\d s\\
@@ -1685,7 +1685,7 @@ $n\geqslant 3$时,
 &\lesssim \sigma^{-1/2}(t_{n-1})\tau_n.
 \end{aligned}
 \end{equation*}
-所以, 
+所以,
 \begin{equation*}
 \mo{\xk{\mathcal{E}^n_2,\,\bm{w}_h}}\lesssim \sigma^{-1/2}(t_{n-1})\tau_n\norm{\nabla\bm{w}_h}.
 \end{equation*}
@@ -1710,10 +1710,10 @@ $n\geqslant 3$时,
 \begin{equation*}
 \begin{aligned}
 &\xk{\partial_{ttt}\bm{v}_h,\,\bm{w}_h}+b\xk{\partial_{tt}\bm{v}_h,\,\bm{v}_h,\,\bm{w}_h}+2b\xk{\partial_{t}\bm{v}_h,\,\partial_{t}\bm{v}_h,\,\bm{w}_h}\\
-&+b\xk{\bm{v}_h,\,\partial_{tt}\bm{v}_h,\,\bm{w}_h}+\xk{\nabla\partial_{tt}\bm{v}_h,\,\nabla\bm{w}_h}=0,	
+&+b\xk{\bm{v}_h,\,\partial_{tt}\bm{v}_h,\,\bm{w}_h}+\xk{\nabla\partial_{tt}\bm{v}_h,\,\nabla\bm{w}_h}=0,
 \end{aligned}
-\end{equation*} 
-所以, 对于任意的$\bm{w}_h\in\dot{\bm{X}}_h$, 
+\end{equation*}
+所以, 对于任意的$\bm{w}_h\in\dot{\bm{X}}_h$,
 \begin{equation*}
 \begin{aligned}
 &\mo{\xk{\partial_{ttt}\bm{v}_h(t),\,\bm{w}_h}} \\
@@ -1727,7 +1727,7 @@ $n\geqslant 3$时,
 \begin{equation*}
 \mo{\xk{\partial_{ttt}\bm{v}_h,\,\bm{w}_h}}\lesssim \sigma^{-3/2}(t)\norm{\nabla\bm{w}_h}.
 \end{equation*}
-因此, 对于任意的$\bm{w}_h\in\dot{\bm{X}}_h$和$n\geqslant 3$, 
+因此, 对于任意的$\bm{w}_h\in\dot{\bm{X}}_h$和$n\geqslant 3$,
 \begin{align*}
 \mo{\xk{\mathcal{E}_1^n,\,\bm{w}_h}}&=\frac{\tau_n^2}{48}\mo{\xk{\partial_{ttt}u_h(\xi_1)+\partial_{ttt}u_h(\xi_2),\,\bm{w}_h}}\\
 &\lesssim \tau_n^2\max_{t\in [t_{n-1},\,t_n]}\mo{\xk{\partial_{ttt}\bm{v}_h(t),\,\bm{w}_h}} \\
@@ -1765,14 +1765,14 @@ $n\geqslant 3$时,
 &\lesssim \sigma^{-3/2}(t_{n-2})\tau_n^2.
 \end{aligned}
 \end{equation*}
-所以, 
+所以,
 \begin{equation*}
 \mo{\xk{\mathcal{E}^n_2,\,\bm{v}_h}}\lesssim \sigma^{-3/2}(t_{n-2})\tau_n^2\norm{\nabla\bm{w}_h},
 \end{equation*}
 \begin{equation*}
 \mo{\mathcal{E}_4^n}\lesssim \sigma^{-3/2}(t_{n-2})\tau_n^2.
 \end{equation*}
-再有, 
+再有,
 \begin{equation*}
 \begin{aligned}
 \mo{\xk{\mathcal{E}_5^n,\,\bm{w}_h}} &= \mo{\xk{A_h\bm{v}_h(\bar{t}_n)-A_h\widebar{\bm{v}}_h(t_n),\,\bm{w}_h}}\\
@@ -1783,7 +1783,7 @@ $n\geqslant 3$时,
 &\lesssim \sigma^{-3/2}(t_{n-1})\tau_n^2\norm{\nabla\bm{w}_h}.
 \end{aligned}
 \end{equation*}
-最后, 对于光滑函数$S_h$来说, 
+最后, 对于光滑函数$S_h$来说,
 \begin{equation*}
 \mo{{\mathcal{E}_3^n}}\lesssim \max_{t\in [t_{n-1},\,t_n]}\mo{S_h'''(t)}\tau_n^2\lesssim \tau_n^2,
 \end{equation*}
@@ -1810,17 +1810,17 @@ e_{S}^n = S_h(t_n)-S_h^n,
 \bm{e}_{\bm{v}}^0=\bm{0},\quad e_S^0=0.
 \end{cases}
 \end{equation}
-\item $n\geqslant 3$时, 
+\item $n\geqslant 3$时,
 \begin{equation}\label{eq:ns-error2}
 \begin{cases}
 \widebar{\partial}_{\tau}\bm{e}_{\bm{v}}^n + A_h\widebar{\bm{e}}_{\bm{v}}^n = \mathcal{E}_1^n+\mathcal{E}_2^n + \mathcal{E}_5^n+\mathcal{F}_1^n, & \\
-\widebar{\partial}_{\tau}e_S^n=\displaystyle-\frac{1}{T}\widebar{e}_S^n+\mathcal{E}_3^n+\mathcal{E}_4^n+\mathcal{E}_6^n+\mathcal{F}_2^n, & 
+\widebar{\partial}_{\tau}e_S^n=\displaystyle-\frac{1}{T}\widebar{e}_S^n+\mathcal{E}_3^n+\mathcal{E}_4^n+\mathcal{E}_6^n+\mathcal{F}_2^n, &
 \end{cases}
 \end{equation}
 \end{enumerate}
-其中, 
+其中,
 \begin{equation*}
-\widebar{\bm{e}}_{\bm{v}}^n=\frac{{\bm{e}}_{\bm{v}}^n+\widebar{\bm{e}}_{\bm{v}}^{n-1}}{2},\quad 
+\widebar{\bm{e}}_{\bm{v}}^n=\frac{{\bm{e}}_{\bm{v}}^n+\widebar{\bm{e}}_{\bm{v}}^{n-1}}{2},\quad
 \widebar{e}_S^n = \frac{{e}_S^n+{e}_S^{n-1}}{2}.
 \end{equation*}
 而$\mathcal{F}^n_1$和$\mathcal{F}^n_2$的具体表达式为
@@ -1836,7 +1836,7 @@ e_{S}^n = S_h(t_n)-S_h^n,
 \mathcal{F}_2^n&=\frac{1}{\exp{-\frac{t_n}{T}}}\xk{b\xk{\bm{v}_h(t_{n-1}),\,\bm{v}_h(t_{n-1}),\,\bm{v}_h(t_{n})}-b\xk{\bm{v}_h^{n-1},\,\bm{v}_h^{n-1},\,\bm{v}_h^{n}}}\\
 &= \frac{b\xk{\bm{e}_{\bm{v}}^{n-1},\,\bm{v}_h(t_{n-1}),\, \bm{v}_h(t_{n})}}{\exp{-\frac{t_n}{T}}}+\frac{b\xk{\bm{v}_{{h}}^{n-1},\,\bm{e}_{\bm{v}}^{n-1},\, \bm{v}_h(t_{n})}}{\exp{-\frac{t_n}{T}}}+\frac{b\xk{\bm{v}_{h}^{n-1},\,\bm{v}_h^{n-1},\,\bm{e}_{\bm{v}}^n}}{\exp{-\frac{t_n}{T}}}.
 \end{align*}
-\item $n\geqslant 3$时, 
+\item $n\geqslant 3$时,
 \begin{align*}
 \mathcal{F}_1^n&=-\frac{1}{\exp{-\frac{\bar{t}_n}{T}}}\xk{{\bar{S}_h(t_n)}\mathbb{P}_h\xk{\widetilde{\bm{v}}_h(t_{n})\cdot\nabla}\widetilde{\bm{v}}_h(t_{n})-{\widebar{S}_h^n}\mathbb{P}_h\xk{\widetilde{\bm{v}}_h^{n}\cdot\nabla}\widetilde{\bm{v}}_h^{n}}\\
 &=-\frac{\widebar{S}(t_n)}{\exp{-\frac{\bar{t}_n}{T}}}\xk{\mathbb{P}_h\xk{\widetilde{\bm{v}}_h(t_{n})\cdot\nabla}\widetilde{\bm{v}}_h(t_{n})-\mathbb{P}_h\xk{\widetilde{\bm{v}}_h^{n}\cdot\nabla}\widetilde{\bm{v}}_h^{n}}\\
@@ -1847,7 +1847,7 @@ e_{S}^n = S_h(t_n)-S_h^n,
 \mathcal{F}_2^n&=\frac{1}{\exp{-\frac{\bar{t}_n}{T}}}\xk{b\xk{\widetilde{\bm{v}}_h(t_{n}),\,\widetilde{\bm{v}}_h(t_{n}),\,\widebar{\bm{v}}_h(t_{n})}-b\xk{\widetilde{\bm{v}}_h^{n},\,\widetilde{\bm{v}}_h^{n},\,\widebar{\bm{v}}_h^{n}}}\\
 &= \frac{b\xk{\widetilde{\bm{e}}_{\bm{v}}^{n},\,\widetilde{\bm{v}}_h(t_{n}),\, \widebar{\bm{v}}_h(t_{n})}}{\exp{-\frac{\bar{t}_n}{T}}}+\frac{b\xk{\widetilde{\bm{v}}_{{h}}^{n},\,\widetilde{\bm{e}}_{\bm{v}}^{n},\, \widebar{\bm{v}}_h(t_{n})}}{\exp{-\frac{\bar{t}_n}{T}}}+\frac{b\xk{\widetilde{\bm{v}}_{h}^{n},\,\widetilde{\bm{v}}_h^{n},\,\widebar{\bm{e}}_{\bm{v}}^n}}{\exp{-\frac{\bar{t}_n}{T}}},
 \end{align*}
-这里, 
+这里,
 \begin{equation*}
 \widetilde{\bm{e}}_{\bm{v}}^n=\xk{1+\frac{r_n}{2}}{\bm{e}}_{\bm{v}}^{n-1}-\frac{r_n}{2}{\bm{e}}_{\bm{v}}^{n-2}.
 \end{equation*}
@@ -1883,7 +1883,7 @@ e_{S}^n = S_h(t_n)-S_h^n,
 \xk{\mathcal{E}_1^1,\,\bm{e}_{\bm{v}}^1}\leqslant c\norm{\nabla\bm{e}_{\bm{v}}^1}\leqslant c+\frac{1}{16}\norm{\nabla\bm{e}_{\bm{v}}^1}^2,
 \end{equation}
 \begin{equation}\label{eq:ns-temp4}
-\xk{\mathcal{E}_2^1,\,\bm{e}_{\bm{v}}^1}\leqslant c\norm{\nabla\bm{e}_{\bm{v}}^1}\leqslant c+\frac{1}{16}\norm{\nabla\bm{e}_{\bm{v}}^1}^2, 
+\xk{\mathcal{E}_2^1,\,\bm{e}_{\bm{v}}^1}\leqslant c\norm{\nabla\bm{e}_{\bm{v}}^1}\leqslant c+\frac{1}{16}\norm{\nabla\bm{e}_{\bm{v}}^1}^2,
 \end{equation}
 和
 \begin{equation}\label{eq:ns-temp5}
@@ -1892,7 +1892,7 @@ e_{S}^n = S_h(t_n)-S_h^n,
 \begin{equation}\label{eq:ns-temp6}
 \xk{\mathcal{E}_2^2,\,\bm{e}_{\bm{v}}^2}\leqslant ct_n^{-1/2}\tau_2\norm{\nabla\bm{e}_{\bm{v}}^2}\leqslant ct_2^{-1}\tau_2^2+\frac{1}{8}\norm{\nabla\bm{e}_{\bm{v}}^2}^2.
 \end{equation}
-此外, 对于$n=1$, $2$, 
+此外, 对于$n=1$, $2$,
 \begin{equation}
 \begin{aligned}
 \xk{\mathcal{F}_{1,1}^n,\,\bm{e}_{\bm{v}}^n}&\leqslant {\mo{b\xk{{\bm{e}_{\bm{v}}^{n-1}},\,\bm{v}_h(t_{n-1}),\, \bm{e}_{\bm{v}}^n}}+\mo{b\xk{{\bm{v}_h^{n-1}},\,\bm{e}_{\bm{v}}^{n-1},\,\bm{e}_{\bm{v}}^n}}} \\
@@ -1932,7 +1932,7 @@ e_{S}^n = S_h(t_n)-S_h^n,
 \end{aligned}
 \end{equation*}
 
-在误差方程\eqref{eq:ns-error2}的第一个式子等号两端同时和$2\tau_n\widebar{\bm{e}}_{\bm{v}}^n$做内积可得, $n\geqslant 3$时, 成立 
+在误差方程\eqref{eq:ns-error2}的第一个式子等号两端同时和$2\tau_n\widebar{\bm{e}}_{\bm{v}}^n$做内积可得, $n\geqslant 3$时, 成立
 \begin{equation}\label{eq:ns-temp8}
 \norm{{\bm{e}}_{\bm{v}}^n}^2-\norm{{\bm{e}}_{\bm{v}}^{n-1}}^2+2\tau_n\norm{\nabla\widebar{\bm{e}}_{\bm{v}}^n}^2=2\tau_n\xk{\mathcal{E}_1^n+\mathcal{E}_2^n + \mathcal{E}_5^n+\mathcal{F}_1^n,\widetilde{\bm{e}}_{\bm{v}}^n}.
 \end{equation}
@@ -1972,17 +1972,17 @@ e_{S}^n = S_h(t_n)-S_h^n,
 \begin{equation*}
 \sum_{k=3}^{n}t_k^{-3}\tau_k^5 \lesssim \tau^4\sum_{k=2}^n\tau_kt_k^{4\alpha-3} \leqslant \tau^4\int_0^T t^{4\alpha-3}\,\d t \lesssim\tau^4,
 \end{equation*}
-成立可结束证明. 
+成立可结束证明.
 \QED
 \end{proof}
-类似地, 我们还可以得到关于$e_S^n$的估计. 
+类似地, 我们还可以得到关于$e_S^n$的估计.
 \begin{lemma}
 对于任意的$n\geqslant 1$, 当最大时间步长$\tau$充分小时, 成立
 \begin{equation*}
 \mo{e_S^n}^2\lesssim \tau^4.
 \end{equation*}
 \end{lemma}
-联合上述两个估计, 我们可得最终的收敛性结果. 
+联合上述两个估计, 我们可得最终的收敛性结果.
 \begin{theorem}
 令$\bm{v}(t)$ 和 $\bm{v}_h^n$ 分别为流体方程 (N--S) 及其 Crank--Nicolson--SAV--FEM 格式\eqref{eq:ns-scheme1}--\eqref{eq:ns-scheme2} 的解, 那么
 \begin{equation*}
@@ -1994,18 +1994,18 @@ e_{S}^n = S_h(t_n)-S_h^n,
 %\begin{equation}\label{eq:temp4}
 %\mo{e_S^n}^2-\mo{e_S^{n-1}}^2+\mo{e_S^n-e_S^{n-1}}^2=2\tau_n\xk{\mathcal{E}_3^n+\mathcal{E}_4^n+\mathcal{F}_2^n}e_S^n.
 %\end{equation}
-%根据\cref{lemma:consistency}, 
+%根据\cref{lemma:consistency},
 %\begin{equation*}
 %\mathcal{E}_3^ne_S^n \leqslant ce_S^n\tau_n\leqslant c\tau_n^2+\frac{\mo{e_S^n}^2}{12},
 %\end{equation*}
 %\begin{equation*}
 %\mathcal{E}_4^ne_S^n \leqslant ce_S^nt_n^{-1}\tau_n\leqslant ct_{n}^{-2}\tau_n^2+\frac{\mo{e_S^n}^2}{12}.
 %\end{equation*}
-%根据定义, 
+%根据定义,
 %\begin{equation*}
 %{\mathcal{F}_{2}^n}e_S^n\leqslant c\xk{\norm{\nabla\bm{e}_{\bm{v}}^n}+\norm{\nabla\bm{e}_{\bm{v}}^{n-1}}}\mo{e_S^n}\leqslant c\xk{\norm{\nabla\bm{e}_{\bm{v}}^n}^2+\norm{\nabla\bm{e}_{\bm{v}}^{n-1}}^2}+\frac{\mo{e_S^n}^2}{12}.
 %\end{equation*}
-%将上述估计式代入\eqref{eq:temp4}中, 再根据\cref{lemma:eun}, 有 
+%将上述估计式代入\eqref{eq:temp4}中, 再根据\cref{lemma:eun}, 有
 %\begin{equation*}
 %\mo{e_S^n}^2-\mo{e_S^{n-1}}^2\leqslant\frac{\tau_n}{2}\mo{e_S^n}^2+c\tau_n\xk{\norm{\nabla\bm{e}_{\bm{v}}^n}^2+\norm{\nabla\bm{e}_{\bm{v}}^{n-1}}^2}.
 %\end{equation*}
@@ -2024,15 +2024,15 @@ e_{S}^n = S_h(t_n)-S_h^n,
 %\end{proof}
 
 \chapter{数值实验}\label{6}
-在本章中, 我们利用一些数值实验例子来验证前文中得到的理论结果. 
-在所有实验中, $\Omega=(0,\,1)\times (0,\,1)$, $T=10$, 有限元子空间$\bm{X}_h\times Q_h$ 取得是Taylor--Hood $\mathrm{P}^2$--$\mathrm{P}^1$ 有限元空间, 时间步长$\tau_n =(t_{n-1}/T)^{\alpha}\tau$, $n\geqslant 2$. 
+在本章中, 我们利用一些数值实验例子来验证前文中得到的理论结果.
+在所有实验中, $\Omega=(0,\,1)\times (0,\,1)$, $T=10$, 有限元子空间$\bm{X}_h\times Q_h$ 取得是Taylor--Hood $\mathrm{P}^2$--$\mathrm{P}^1$ 有限元空间, 时间步长$\tau_n =(t_{n-1}/T)^{\alpha}\tau$, $n\geqslant 2$.
 所有计算都是使用的 Python 函数库 \href{https://fenicsproject.org}{FEniCSx} \cite{AlnaesEtal2014,BasixJoss,ScroggsEtal2022}中实现的相关函数.
 
 我们首先来验证我们满足条件\eqref{eq:timestep}的局部加密时间剖分的计算复杂度是与一致剖分的计算复杂度同阶的. 因为这意味着在与相同数量级的计算量下, 此非一致剖分所得到的数值结果是要比相对应的一致剖分更加精确更加稳定的.
 \begin{expamle}
- 取$T=0.1,\,0.5,\,1,\,5,\,10,\,50,\,100$, $\alpha=0.6,\,0.7,\,0.9$, 以及$\tau=1/64,\,1/128$, $1/256$, 从\cref{table:number} 可以看出, 当$\alpha=0.6$时, 其时间总剖分数$N$与以最大步长$\tau$做一致剖分的总剖分数$T/\tau$的比值$N\tau/T$总是小于2.6的; 当$\alpha=0.7$时, $N\tau/T<3.5$; 当$\alpha=0.9$时, $N\tau/T<10.3$. 
-此结果表明, 我们所采取的非一致剖分的时间层数与相对应的一致剖分的时间层数是只差了一个常数倍的, 并且这个常数倍相对于总层数是比较小的, 这也就验证了满足条件\eqref{eq:timestep}的局部加密时间剖分的计算量是与一致剖分的计算量差不多的. 
-此外, \cref{figure1} -- \cref{figure4} 刻画了在不同的总时间$T$、不同的最大步长$\tau$和不同的参数$\alpha$下, 时间剖分步长$\tau_n$和时间剖分节点$t_n$是怎样随时间层数$n$所演变的. 
+ 取$T=0.1,\,0.5,\,1,\,5,\,10,\,50,\,100$, $\alpha=0.6,\,0.7,\,0.9$, 以及$\tau=1/64,\,1/128$, $1/256$, 从\cref{table:number} 可以看出, 当$\alpha=0.6$时, 其时间总剖分数$N$与以最大步长$\tau$做一致剖分的总剖分数$T/\tau$的比值$N\tau/T$总是小于2.6的; 当$\alpha=0.7$时, $N\tau/T<3.5$; 当$\alpha=0.9$时, $N\tau/T<10.3$.
+此结果表明, 我们所采取的非一致剖分的时间层数与相对应的一致剖分的时间层数是只差了一个常数倍的, 并且这个常数倍相对于总层数是比较小的, 这也就验证了满足条件\eqref{eq:timestep}的局部加密时间剖分的计算量是与一致剖分的计算量差不多的.
+此外, \cref{figure1} -- \cref{figure4} 刻画了在不同的总时间$T$、不同的最大步长$\tau$和不同的参数$\alpha$下, 时间剖分步长$\tau_n$和时间剖分节点$t_n$是怎样随时间层数$n$所演变的.
 \begin{sidewaystable}[htbp]
 \centering
 \caption{不同时长、不同剖分和不同参数下的时间剖分总步数$N$.}
@@ -2081,10 +2081,10 @@ $\alpha$ & \diagbox{$\tau$}{$N$}{$T$} & $0.1$ & $0.5$ & $1$ & $5$ & $10$ & $50$ 
 \end{figure}
 \end{expamle}
 
-下面, 我们来讨论数值格式\eqref{eq:full-scheme}的无条件能量稳定性以及误差. 
+下面, 我们来讨论数值格式\eqref{eq:full-scheme}的无条件能量稳定性以及误差.
 在衡量误差的时候, 因为有些情况下精确解并不知道, 所以此时一般将剖分特别细的数值解作为精确解的代替, 记为 $(\bm{v}_{h,\text{ref}}^n,\, u_{h,\text{ref}}^n)$,  这些数值解对应的剖分为$\tau=1/10240$, $h=1/256$.
 
-\begin{expamle} 
+\begin{expamle}
 令$w=\sin^{\frac{5}{2}}{(\pi x)}\sin^{\frac{5}{2}}{(\pi y)}$, 初值
 \begin{equation*}
 \bm{v}^0=(\partial_y w, -\partial_x w)^T,
@@ -2093,9 +2093,9 @@ $\alpha$ & \diagbox{$\tau$}{$N$}{$T$} & $0.1$ & $0.5$ & $1$ & $5$ & $10$ & $50$ 
 \begin{equation*}
 \bm{v}^0\in\bm{H}^{2-\varepsilon}\cap\bm{H}_0^1\;\; \forall\varepsilon\in (0,\,1),\quad \nabla\cdot\bm{v}^0=0.
 \end{equation*}
-此时, 速度场的修正动能$E^n=\norm{\bm{v}_h^n}^2+\mo{S_h^n}^2$随时间$t_n$的演化如\cref{figure5} 和 \cref{figure8}所示, 我们可以看出来, 这些数值解是满足\cref{them:energe-stable} 中的能量耗散的结果的. 
-误差$\norm{\bm{v}_{h,\text{ref}}^N-\bm{v}_h^N}$及其所对应的收敛阶在\cref{table:t1} 和\cref{table:t2}  中给出. 
-从表中数据看, 数值实验是与理论结果(\cref{thm:convergent})吻合的. 
+此时, 速度场的修正动能$E^n=\norm{\bm{v}_h^n}^2+\mo{S_h^n}^2$随时间$t_n$的演化如\cref{figure5} 和 \cref{figure8}所示, 我们可以看出来, 这些数值解是满足\cref{them:energe-stable} 中的能量耗散的结果的.
+误差$\norm{\bm{v}_{h,\text{ref}}^N-\bm{v}_h^N}$及其所对应的收敛阶在\cref{table:t1} 和\cref{table:t2}  中给出.
+从表中数据看, 数值实验是与理论结果(\cref{thm:convergent})吻合的.
 \begin{figure}
 \centering
 \includegraphics[scale=0.6]{f8.eps}
@@ -2136,7 +2136,7 @@ $h$ & $1/16$ & $1/32$ & $1/64$ & $1/128$  \\
 \end{table}
 \end{expamle}
 
-通过进一步的数值实验我们发现, 当初值的正则性低于 $\bm{H}^1$ 时, 数值实验得到的时空收敛阶依然可以达到1阶和2阶. 
+通过进一步的数值实验我们发现, 当初值的正则性低于 $\bm{H}^1$ 时, 数值实验得到的时空收敛阶依然可以达到1阶和2阶.
 这可能意味着\cref{thm:convergent} 中关于初值的条件可以适当降低. 详情可见下一个例子.
 \begin{expamle}
 令$w=\sin^{\frac{3}{2}}{(\pi x)}\sin^{\frac{3}{2}}{(\pi y)}$, 初值
@@ -2148,7 +2148,7 @@ $h$ & $1/16$ & $1/32$ & $1/64$ & $1/128$  \\
 \bm{v}^0\in \bm{H}^{1-\varepsilon}\;\; \forall\varepsilon\in (0,\,1),\quad \nabla\cdot\bm{v}^0=0 \text{ in } \Omega,\quad \bm{v}^0=0 \text{ on } \partial\Omega.
 \end{equation*}
 此时, 其修正能量同样是耗散的, 如\cref{figure6} 和\cref{figure7} 所示.
-而误差$\norm{\bm{v}_{h,\text{ref}}^N-\bm{v}_h^N}$及其所对应的收敛阶在\cref{table:t3} 和\cref{table:t4} 中给出. 
+而误差$\norm{\bm{v}_{h,\text{ref}}^N-\bm{v}_h^N}$及其所对应的收敛阶在\cref{table:t3} 和\cref{table:t4} 中给出.
 \begin{figure}
 \centering
 \includegraphics[scale=0.6]{f6.eps}
@@ -2251,26 +2251,26 @@ $h$ & $1/16$ & $1/32$ & $1/64$ & $1/128$  \\
 \chapter{总结与展望}\label{7}
 \section{小结}
 本文主要考虑了非光滑初值条件下二维不可压 Navier--Stokes--Fokker--Planck 方程的 Euler--SAV--FEM 格式的误差估计.
-本文利用了局部加密网格的方法来试图消除掉解析解在时间$t\to 0$时的弱奇异性对收敛阶的负面影响. 
+本文利用了局部加密网格的方法来试图消除掉解析解在时间$t\to 0$时的弱奇异性对收敛阶的负面影响.
 这个方法在和时间分数阶偏微分方程这一类带有弱奇异积分核的积分微分方程相关的数值格式中较为常见, 比如说 \cite{MR3639581,MR4090355} 中使用的梯度网格.
 对于耦合方程数值格式的误差分析, 关键在于怎么去估计耦合项—对流项所对应的三线性型. 这里采用的是和 N--S 方程中非线性项所对应的三线性型类似的估计方法, 即靠一个 Poisson 型的辅助方程得到相应的离散 Ladyzhenskaya 不等式, 进而利用这个不等式去估计三线性型.
 \section{未来工作以及展望}
 \subsection{非光滑初值和高Reynolds数下 N--S 方程 SAV 格式的稳定性和误差分析}
 对于 N--S 方程的 SAV 格式, 还有许多可以做的问题, 这里就简单列举几个.
 \begin{enumerate}
-\item Reynolds 数对稳定性和收敛性的影响. 
+\item Reynolds 数对稳定性和收敛性的影响.
 \item $\bm{{H}}^1$初值下线性外插型 Crank--Nicolson SAV格式.
 \item $\bm{{H}}^1$初值下线性外插型 BDF2 SAV 格式
 \begin{equation*}
 \begin{cases}
 \widebar{\partial}_{\tau}^B\bm{v}^n+\xk{\widehat{\bm{v}}^{n}\cdot\nabla}\widehat{\bm{v}}^{n}-\Delta{\bm{v}}^{n}+\nabla {p}^n = 0,\quad \nabla\cdot{\bm{v}}^{n}=0,\\
-\widebar{\partial}_{\tau}S^n=-\dfrac{1}{T}{S}^n + \dfrac{1}{\exp{-\frac{{{t}}_{n}}{T}}}b\xk{\widehat{\bm{v}}^n,\,\widehat{\bm{v}}^n,\,{\bm{v}}^n}, 
+\widebar{\partial}_{\tau}S^n=-\dfrac{1}{T}{S}^n + \dfrac{1}{\exp{-\frac{{{t}}_{n}}{T}}}b\xk{\widehat{\bm{v}}^n,\,\widehat{\bm{v}}^n,\,{\bm{v}}^n},
 \end{cases}
 \quad   n\geqslant 1,
 \end{equation*}
 这里,
 \begin{equation*}
-\widebar{\partial}_{\tau}^B\bm{v}^n = 
+\widebar{\partial}_{\tau}^B\bm{v}^n =
 \begin{cases}
 \displaystyle\frac{1}{\tau_n}\xk{\bm{v}^n-\bm{v}^{n-1}}, & n=1,\,2, \\
 \displaystyle\frac{1}{\tau_n}\zk{\frac{1+2r_n}{1+r_n}\bm{v}^n-(1+r_n)\bm{v}^{n-1}+\frac{r_n^2}{1+r_n}\bm{v}^{n-2}}, & n\geqslant 3,
@@ -2305,38 +2305,38 @@ n\geqslant 3.
 \item $\bm{{L}}^2$初值下 Euler SAV 格式.
 \end{enumerate}
 \subsection{流体中的布朗非高斯聚合物扩散模型}
-在上文中, 我们讨论了流体中的布朗粒子所对应的 Fokker--Planck 方程\eqref{eq:eq}及其数值算法. 实际上在自然界中, 尤其是在复杂环境中, 粒子的扩散方式大多不是布朗运动, 比如说\cite{richardson1926atmospheric,scher1975anomalous,szymanski2009elucidating,jeon2012anomalous}等文献中发现的形形色色的反常(即非布朗)扩散现象. 
-最近几年, 在复杂生物系统和高分子材料中, 有一类被称为布朗非高斯型的反常扩散经常出现\cite{stylianidou2014cytoplasmic,jeon2016protein,yamamoto2017dynamic,cherstvy2018non}, 
-此类扩散的特点为其均方位移与布朗运动一样都是与时间成正比的, 但是与布朗运动不同的是, 其概率密度函数不是高斯的. 
-下面就针对于一类在高分子聚合物中发现的布朗非高斯扩散, 引入其在流体中的扩散方程. 
+在上文中, 我们讨论了流体中的布朗粒子所对应的 Fokker--Planck 方程\eqref{eq:eq}及其数值算法. 实际上在自然界中, 尤其是在复杂环境中, 粒子的扩散方式大多不是布朗运动, 比如说\cite{richardson1926atmospheric,scher1975anomalous,szymanski2009elucidating,jeon2012anomalous}等文献中发现的形形色色的反常(即非布朗)扩散现象.
+最近几年, 在复杂生物系统和高分子材料中, 有一类被称为布朗非高斯型的反常扩散经常出现\cite{stylianidou2014cytoplasmic,jeon2016protein,yamamoto2017dynamic,cherstvy2018non},
+此类扩散的特点为其均方位移与布朗运动一样都是与时间成正比的, 但是与布朗运动不同的是, 其概率密度函数不是高斯的.
+下面就针对于一类在高分子聚合物中发现的布朗非高斯扩散, 引入其在流体中的扩散方程.
 
-在文献\cite{baldovin2019polymerization}及其后续工作\cite{nampoothiri2021polymers,nampoothiri2022brownian}中, 作者给我们介绍了一个聚合物的聚合/解聚扩散模型. 
-设$A_{N}$为一个通过反应聚合了$N$个单体$A$的线性聚合物, 满足聚合/解聚反应方程式$A_{N-1}+A\rightleftharpoons A_N$, 记其质心位置为$\bm{r}(t)$. 
-假设参加聚合反应的单体数目$N=N(t)$是一个生灭过程, 
-并且该聚合物的质心在每个反应间隙均作布朗运动, 但是所对应的扩散系数 $D$ 与 $N$ 相关, 即 $D=D(N(t))$. 
-该假设在聚合物模型中是一个常见假设, 详情可见\cite{odian2004principle}. 
+在文献\cite{baldovin2019polymerization}及其后续工作\cite{nampoothiri2021polymers,nampoothiri2022brownian}中, 作者给我们介绍了一个聚合物的聚合/解聚扩散模型.
+设$A_{N}$为一个通过反应聚合了$N$个单体$A$的线性聚合物, 满足聚合/解聚反应方程式$A_{N-1}+A\rightleftharpoons A_N$, 记其质心位置为$\bm{r}(t)$.
+假设参加聚合反应的单体数目$N=N(t)$是一个生灭过程,
+并且该聚合物的质心在每个反应间隙均作布朗运动, 但是所对应的扩散系数 $D$ 与 $N$ 相关, 即 $D=D(N(t))$.
+该假设在聚合物模型中是一个常见假设, 详情可见\cite{odian2004principle}.
 在此假设下, 静态介质中质心位置$\bm{r}(t)$满足动力学方程:
 \begin{equation*}
 \d\bm{r}(t)=\sqrt{2D(N(t))}\,\d\bm{B}(t).
 \end{equation*}
-进一步, 根据 Stokes-Einstein 关系\cite{doi1988theory}, 
+进一步, 根据 Stokes-Einstein 关系\cite{doi1988theory},
 扩散系数的具体表达式为
 \begin{equation*}
 D(N(t))=\frac{D_0}{\xk{N(t)+n_{\min}}^{\alpha}},
 \end{equation*}
-其中$n_{\min}$为聚合/解聚反应能够启动的最小聚合物单体数目, 其与参加聚合反应的单体数目$N(t)$之和即为系统中参与构成聚合物的单体总量, $D_0$为一个正常数, 量纲同扩散系数, $\alpha$是一个参数, 取决于聚合物模型, 例如, Rouse 模型\cite{weber2010bacterial}($\alpha=1/2$), Zimm 模型\cite{ermak1978brownian}($\alpha=1$), 蠕动模型\cite{doi1978dynamics}(raptation model, $\alpha=2$)等. 
-在平均场临界极限意义下, 作者发现质心位置的扩散行为呈布朗非高斯型. 
+其中$n_{\min}$为聚合/解聚反应能够启动的最小聚合物单体数目, 其与参加聚合反应的单体数目$N(t)$之和即为系统中参与构成聚合物的单体总量, $D_0$为一个正常数, 量纲同扩散系数, $\alpha$是一个参数, 取决于聚合物模型, 例如, Rouse 模型\cite{weber2010bacterial}($\alpha=1/2$), Zimm 模型\cite{ermak1978brownian}($\alpha=1$), 蠕动模型\cite{doi1978dynamics}(raptation model, $\alpha=2$)等.
+在平均场临界极限意义下, 作者发现质心位置的扩散行为呈布朗非高斯型.
 \subsubsection{宏观方程的推导}
 在流体介质中, 与布朗情形相同, 质心位置$\bm{r}(t)$ 满足的动力学方程需修改为
 \begin{equation}\label{eq:langevin}
 \d\bm{r}(t)=\bm{v}\xk{\bm{r}(t),\,t}\,\d t + \sqrt{2D(N(t))}\,\d\bm{B}(t).
 \end{equation}
-首先, 记 $\mathbb{E}$表示期望或者系综平均, 
-$\mathscr{F}$ 为 Fourier 变换, 
+首先, 记 $\mathbb{E}$表示期望或者系综平均,
+$\mathscr{F}$ 为 Fourier 变换,
 \begin{equation*}
 \mathscr{F}_{\bm{r}\to\bm{k}}\dk{f(\bm{r})}=\int\e^{\I\bm{r}\cdot\bm{k}}f(\bm{r})\,\d\bm{r},
 \end{equation*}
-$\delta\xk{\cdot}$为Dirac delta 函数, $\delta_{\cdot,\cdot}$为Kronecker delta 函数, 
+$\delta\xk{\cdot}$为Dirac delta 函数, $\delta_{\cdot,\cdot}$为Kronecker delta 函数,
 \begin{equation*}
 \delta_{n,m}=\begin{cases}
 1, & n=m,\\
@@ -2344,7 +2344,7 @@ $\delta\xk{\cdot}$为Dirac delta 函数, $\delta_{\cdot,\cdot}$为Kronecker delt
 \end{cases}
 \end{equation*}
 
-设$\bm{r}(t)\in\mathbb{R}^d$为方程\eqref{eq:langevin}的解, $\kappa:\mathbb{R}^d\times\mathbb{R}_{+}\to \mathbb{R}^n$为一给定函数, 
+设$\bm{r}(t)\in\mathbb{R}^d$为方程\eqref{eq:langevin}的解, $\kappa:\mathbb{R}^d\times\mathbb{R}_{+}\to \mathbb{R}^n$为一给定函数,
 设
 \begin{equation*}
 \bm{A}(t)=\int_0^t \kappa(\bm{r}(\tau),\tau)\,\d\tau,
@@ -2353,12 +2353,12 @@ $\delta\xk{\cdot}$为Dirac delta 函数, $\delta_{\cdot,\cdot}$为Kronecker delt
 $\bm{r}(t)$, $\bm{A}(t)$, $N(t)$的联合概率密度函数为
 \begin{equation*}
 u_n = u(\bm{r},\bm{A},n,t)=\mathbb{E}\zk{\delta(\bm{r}-\bm{x}(t))\delta(\bm{A}-\bm{A}(t))\delta_{n,\,N(t)}}.
-\end{equation*} 
+\end{equation*}
 记$\widetilde{u}(\zeta)$ 是 $u_n$的母(生成)函数:
 \begin{equation*}
 \widetilde{u}(\zeta)=\sum_{n=0}^{\infty}u_n\zeta^n = \mathbb{E}\zk{\delta(\bm{r}-\bm{r}(t))\delta(\bm{A}-\bm{A}(t))\zeta^{N(t)}},
 \end{equation*}
-对其做Fourier变换 $\bm{r}\to\bm{k},\,\bm{A}\to\bm{p}$: 
+对其做Fourier变换 $\bm{r}\to\bm{k},\,\bm{A}\to\bm{p}$:
 \begin{equation*}
 \mathscr{F}_{\bm{r}\to\bm{k}}\mathscr{F}_{\bm{A}\to\bm{p}}\dk{\widetilde{u}(\zeta)}=\mathbb{E}\zk{\e^{\I \bm{k}\cdot\bm{r}(t)}\e^{\I \bm{p}\cdot\bm{A}(t)}\zeta^{N(t)}}.
 \end{equation*}
@@ -2371,7 +2371,7 @@ u_n = u(\bm{r},\bm{A},n,t)=\mathbb{E}\zk{\delta(\bm{r}-\bm{x}(t))\delta(\bm{A}-\
 1-\e^{-\lambda(i)\tau} \simeq \lambda(i)\tau + o(\tau), & j=i+1, \\
 1-\e^{-\mu(i)\tau} \simeq \mu(i)\tau + o(\tau), & j=i-1, \\
 \e^{-\lambda(i)\tau}\e^{-\mu(i)\tau}\simeq 1-\lambda(i)\tau-\mu(i)\tau+o(\tau), & j=i,\\
-1-\xk{1-\e^{-\lambda(i)\tau}}\xk{1-\e^{-\mu(i)\tau}}\simeq o(\tau), & \text{其他}. 
+1-\xk{1-\e^{-\lambda(i)\tau}}\xk{1-\e^{-\mu(i)\tau}}\simeq o(\tau), & \text{其他}.
 \end{cases}
 \end{aligned}
 \end{equation*}
@@ -2386,7 +2386,7 @@ u_n = u(\bm{r},\bm{A},n,t)=\mathbb{E}\zk{\delta(\bm{r}-\bm{x}(t))\delta(\bm{A}-\
 \begin{equation*}
 \zeta^{N(t+\tau)}=\zeta^{N(t)}+\zk{\lambda(N(t))\xk{\zeta-1} + \mu(N(t)) \xk{\zeta^{-1}-1}}\zeta^{N(t)}\tau + o(\tau).
 \end{equation*}
-此外, 根据方程\eqref{eq:langevin}以及$\bm{A}(t)$的定义, 
+此外, 根据方程\eqref{eq:langevin}以及$\bm{A}(t)$的定义,
 在It\^{o}积分的意义下\cite{cairoli2017feynman,MR3884968}, 我们有
 \begin{equation*}
 \bm{r}(t+\tau)=\bm{r}(t)+ \bm{v}(\bm{r}(t),t)\tau+\sqrt{2D(N(t))}\xk{\bm{B}(t+\tau)-\bm{B}(t)} + o(\tau),
@@ -2431,21 +2431,21 @@ u_n = u(\bm{r},\bm{A},n,t)=\mathbb{E}\zk{\delta(\bm{r}-\bm{x}(t))\delta(\bm{A}-\
 =&\mathscr{F}_{\bm{r}\to\bm{k}}\mathscr{F}_{\bm{A}\to\bm{p}}\dk{\Delta_{\bm{r}}\sum_{n=0}^{\infty}D(n)u_n\zeta^n}+o(\tau),
 \end{aligned}
 \end{equation*}
-这里最后一个等式我们用到了布朗运动的独立增量性和平稳增量性. 
+这里最后一个等式我们用到了布朗运动的独立增量性和平稳增量性.
 
 基于上面得到的式子以及逆Fourier变换, 令$\tau\to 0$, 人们可得
 \begin{equation*}
 \begin{aligned}
 {\partial_t\widetilde{u}(\zeta)}
 =& \sum_{n=0}^{\infty}\zk{\lambda(n)(\zeta-1)+\mu(n)\xk{\zeta^{-1}-1}}u_n\zeta^n\\
--&\nabla_{\bm{r}}\cdot\xk{\bm{v}\widetilde{u}(\zeta)}-\kappa\cdot\nabla_{\bm{A}}\widetilde{u}(\zeta) 
+-&\nabla_{\bm{r}}\cdot\xk{\bm{v}\widetilde{u}(\zeta)}-\kappa\cdot\nabla_{\bm{A}}\widetilde{u}(\zeta)
 +\Delta_{\bm{r}}\sum_{n=0}^{\infty}D(n)u_n\zeta^n.
 \end{aligned}
 \end{equation*}
 进一步化简, 我们有
 \begin{equation*}
 \begin{aligned}
-&\sum_{n=0}^{\infty}\lambda(n)\xk{\zeta-1}u_n\zeta^n \\	
+&\sum_{n=0}^{\infty}\lambda(n)\xk{\zeta-1}u_n\zeta^n \\
 =&\sum_{n=0}^{\infty}\lambda(n)u_n\zeta^{n+1}-\sum_{n=0}^{\infty}\lambda(n)u_n\zeta^{n}\\
 =&\sum_{n=0}^{\infty}\xk{\lambda(n-1)u_{n-1}-\lambda(n)u_n}\zeta^{n},\quad(\text{因为\;} \lambda(-1)=u_{-1}=0),
 \end{aligned}
@@ -2462,15 +2462,15 @@ u_n = u(\bm{r},\bm{A},n,t)=\mathbb{E}\zk{\delta(\bm{r}-\bm{x}(t))\delta(\bm{A}-\
 \begin{equation*}
 \mathcal{L}_n u_n=\lambda(n-1)u_{n-1}-\xk{\lambda(n)+\mu(n)}u_n+\mu(n+1)u_{n+1},
 \end{equation*}
-则 
+则
 \begin{equation*}
-{\partial_t u_n} = \mathcal{L}_n u_n + D(n)\Delta_{\bm{r}} u_n-\nabla_{\bm{r}}\cdot\xk{\bm{v}u_n} -\kappa\cdot\nabla_{\bm{A}}u_n. 
+{\partial_t u_n} = \mathcal{L}_n u_n + D(n)\Delta_{\bm{r}} u_n-\nabla_{\bm{r}}\cdot\xk{\bm{v}u_n} -\kappa\cdot\nabla_{\bm{A}}u_n.
 \end{equation*}
 
 \noindent{\bf{注.}}~
 对于流体中的布朗粒子, 相应的与$\bm{A}(t)$的联合概率密度函数满足的方程为
 \begin{equation*}
-{\partial_t u} = \Delta_{\bm{r}} u - \nabla_{\bm{r}}\cdot\xk{\bm{v}u} -\kappa\cdot\nabla_{\bm{A}}u. 
+{\partial_t u} = \Delta_{\bm{r}} u - \nabla_{\bm{r}}\cdot\xk{\bm{v}u} -\kappa\cdot\nabla_{\bm{A}}u.
 \end{equation*}
 若对上述方程关于变元$\bm{A}$做Fourier变换, 则得到的方程即为流体中(或外部势下)布朗运动的Feynman--Kac方程, 此类方程在物理应用和数学理论方面都有着广泛的讨论, 详情可见\cite{MR3884968,MR4328511,MR4382077}及其参考文献.
 
@@ -2482,8 +2482,8 @@ u_n = u(\bm{r},\bm{A},n,t)=\mathbb{E}\zk{\delta(\bm{r}-\bm{x}(t))\delta(\bm{A}-\
 \partial_t u_n + \bm{v}\cdot\nabla_{\bm{r}} u_n = \mathcal{L}_n u_n + D(n)\Delta_{\bm{r}}u_n - \kappa\cdot\nabla_{\bm{A}} u_n,
 \end{cases}
 \end{equation*}
-这里$u_n = u(\bm{r},\bm{A},n, t)$为联合概率密度函数. 
-或者, 我们对上式中的第三个方程的关于变量$\bm{A}$做Fourier变换, 记 $\widehat{u}_n$为变换后的函数, 得 
+这里$u_n = u(\bm{r},\bm{A},n, t)$为联合概率密度函数.
+或者, 我们对上式中的第三个方程的关于变量$\bm{A}$做Fourier变换, 记 $\widehat{u}_n$为变换后的函数, 得
 \begin{equation*}
 %\begin{cases}
 \partial_t \widehat{u}_n + \bm{v}\cdot\nabla_{\bm{r}} \widehat{u}_n = \mathcal{L}_n\widehat{u}_n + D(n)\Delta_{\bm{r}}\widehat{u}_n +\I\xk{\bm{p}\cdot \kappa}\widehat{u}_n.
@@ -2494,16 +2494,16 @@ u_n = u(\bm{r},\bm{A},n,t)=\mathbb{E}\zk{\delta(\bm{r}-\bm{x}(t))\delta(\bm{A}-\
 \partial_t u_n + \bm{v}\cdot\nabla u_n = \mathcal{L}_n u_n + D(n)\Delta u_n.
 \end{equation}
 \subsubsection{数值格式}
-我们这里只讨论扩散方程\eqref{eq:polyeq}的数值格式, 
-耦合方程的处理和前文文中的处理步骤相似. 
+我们这里只讨论扩散方程\eqref{eq:polyeq}的数值格式,
+耦合方程的处理和前文文中的处理步骤相似.
 
 为了简单起见, 这里我们假设$\lambda(n)\equiv\lambda$ $(n\geqslant 0)$, $\mu(n)\equiv\mu$ $(n\geqslant 1)$.
-给定齐次 Dirichlet 边界条件以及假设$n\in\dk{0,\,1,\,\cdots,\, M-1}$, 记未知解组成的向量$\bm{u}=\xk{u_0,\,u_1,\,\cdots,\,u_{M-1}}^{T}\in\mathbb{R}^M$, 
+给定齐次 Dirichlet 边界条件以及假设$n\in\dk{0,\,1,\,\cdots,\, M-1}$, 记未知解组成的向量$\bm{u}=\xk{u_0,\,u_1,\,\cdots,\,u_{M-1}}^{T}\in\mathbb{R}^M$,
 则方程\eqref{eq:polyeq}的矩阵形式为
 \begin{equation}\label{eq:matrixeq}
 \partial_t\bm{u}+\xk{\bm{v}\cdot\nabla}\bm{u}=(A+B)\bm{u}+D\Delta\bm{u},
 \end{equation}
-其中, 
+其中,
 \begin{equation*}
 A=
 \begin{bmatrix}
@@ -2512,7 +2512,7 @@ A=
 % & \lambda & -\xk{\lambda+\mu} & \mu  \\
 ~ &  \ddots & \ddots & \ddots \\
 ~ &  ~ & \lambda & -\xk{\lambda+\mu} & \mu \\
-~ & ~ & ~ & \lambda & -\xk{\lambda+\mu} 
+~ & ~ & ~ & \lambda & -\xk{\lambda+\mu}
 \end{bmatrix}\in\mathbb{R}^{M\times M},
 \end{equation*}
 \begin{equation*}
@@ -2556,7 +2556,7 @@ C_{\min}\mo{\bm{x}}^2 \leqslant \bm{x}^TD\bm{x}\leqslant C_{\max}\mo{\bm{x}}^2,\
 \begin{equation*}
 \norm{\xk{-\Delta}^{r/2}\bm{u}^n}^2+C_{\min}\tau\sum_{k=1}^n\norm{\xk{-\Delta}^{(r+1)/2}\bm{u}^k}^2\lesssim \norm{\xk{-\Delta}^{r/2}\bm{u}^0}^2,\quad r=0,\,1,\,2.
 \end{equation*}
-误差估计也与\cref{4}中的内容类似, 这里就不再赘述了. 
+误差估计也与\cref{4}中的内容类似, 这里就不再赘述了.
 
 
 \subsection{两相流体模型}
@@ -2566,20 +2566,20 @@ C_{\min}\mo{\bm{x}}^2 \leqslant \bm{x}^TD\bm{x}\leqslant C_{\max}\mo{\bm{x}}^2,\
 \varphi =
 \begin{cases}
 1, & \text{ 流体1}, \\
--1, & \text{ 流体2}. 
+-1, & \text{ 流体2}.
 \end{cases}
 \end{equation*}
-这个间断的场函数在两相之间被一个不存在的光滑人工扩散薄膜磨光, 该膜的厚度为$O(\varepsilon)$. 
+这个间断的场函数在两相之间被一个不存在的光滑人工扩散薄膜磨光, 该膜的厚度为$O(\varepsilon)$.
 设该系统的Ginzburg--Landau型Helmholtz自由能为
 \begin{equation*}
 \mathcal{E}(\varphi)=-\frac{1}{2}\norm{\nabla\varphi}^2+\int F_{\varepsilon}(\varphi)\,\d\bm{x},
 \end{equation*}
-这里$F_{\varepsilon}:\mathbb{R}\to\mathbb{R}$是一个和$\varepsilon$相关的给定势函数, 记$f=-F_{\varepsilon}'$. 
+这里$F_{\varepsilon}:\mathbb{R}\to\mathbb{R}$是一个和$\varepsilon$相关的给定势函数, 记$f=-F_{\varepsilon}'$.
 将此问题看作是一个梯度流问题, 根据极小能量原理, 则$\varphi$满足如下方程
 \begin{equation*}
 D_t\varphi = \mathcal{G}\mu,\quad \mu = \dfrac{\delta\mathcal{E}(\varphi)}{\delta\varphi}=-\Delta\varphi-f(\varphi),
 \end{equation*}
-其中$D_t$为随体(物质)导数, $D_t = \partial_t + \bm{v}\cdot\nabla$, $\bm{v}$为流体的流速, $\mathcal{G}$为一个负定对称算子, 表示梯度流的类型: $L^2$梯度流时$\mathcal{G}=-\mathrm{id}$(恒等算子), $H^{-1}$梯度流时$\mathcal{G}=\Delta$, $H^{-s}$梯度流时$\mathcal{G}=-\xk{-\Delta}^s$ (分数阶Laplace算子\cite{MR4043885}, $0<s<1$). 
+其中$D_t$为随体(物质)导数, $D_t = \partial_t + \bm{v}\cdot\nabla$, $\bm{v}$为流体的流速, $\mathcal{G}$为一个负定对称算子, 表示梯度流的类型: $L^2$梯度流时$\mathcal{G}=-\mathrm{id}$(恒等算子), $H^{-1}$梯度流时$\mathcal{G}=\Delta$, $H^{-s}$梯度流时$\mathcal{G}=-\xk{-\Delta}^s$ (分数阶Laplace算子\cite{MR4043885}, $0<s<1$).
 此时, 流体力学基本方程组中的动量守恒部分变为
 \begin{equation*}
 D_t\bm{v}=\partial_t\bm{v}+\xk{\bm{v}\cdot\nabla}\bm{v}=\nu\Delta\bm{v} -\nabla p -\nabla\cdot\xk{\nabla\varphi\otimes\nabla\varphi},
@@ -2605,19 +2605,19 @@ D_t\bm{v}-\nu\Delta\bm{v}+\nabla p -\mu\nabla\varphi = 0.
 \begin{equation*}
 \mathcal{E}(\bm{v},\varphi)=\int\dfrac{1}{2}\mo{\bm{v}}^2+\dfrac{1}{2}\mo{\nabla\varphi}^2 + F_{\varepsilon}(\varphi)\,\d\bm{x}.
 \end{equation*}
-于是, 设计出高效快速的保能量耗散的数值格式是非常有必要的. 
+于是, 设计出高效快速的保能量耗散的数值格式是非常有必要的.
 
 \noindent{\bf{注.}}\quad 取双势阱势$F_{\varepsilon}(\varphi)=(\phi^2-1)^2/(4\varepsilon^2)$, 当	$\mathcal{G}=-\mathrm{id}$时, 方程\eqref{eq:two-phase}即为 Navier--Stokes/Allen--Cahn 方程; 当	$\mathcal{G}=\Delta$时, 方程\eqref{eq:two-phase}被叫做 Navier--Stokes/Cahn--Hilliard 方程.
 
 %除了两相流体模型外, 另外一个常见的N--S方程耦合系统是趋化模型
 \subsection{低正则性积分子与SAV格式}
-低正则性积分子主要用在非线性色散方程的时间半离散上, 其相较于经典的差分方法, 在相同的收敛阶条件下对方程解的正则性要求较低, 比如说, Schr\"{o}dinger 方程 \cite{MR3807360,MR4269650}, KdV 方程 \cite{MR3671599,MR4284062}, Dirac 方程 \cite{MR4166458} 和 Boussinesq 方程 \cite{MR4020668}. 
-对于一般的非线性抛物方程, \cite{MR4275500} 构建了一个构造其1阶和2阶低正则性积分子的统一框架, 借助于该文献的思想, \cite{MR4471050} 第一次给出了 N--S 方程的低正则性积分子及其误差分析. 
-最近, 一类具有最大模上界 (maximum bound principle, MBP) 性质的 Allen--Cahn 型非线性抛物方程 \cite{MR4253790} 的(保MBP)低正则性积分子在\cite{MR4541908}中也被构造出来.  
+低正则性积分子主要用在非线性色散方程的时间半离散上, 其相较于经典的差分方法, 在相同的收敛阶条件下对方程解的正则性要求较低, 比如说, Schr\"{o}dinger 方程 \cite{MR3807360,MR4269650}, KdV 方程 \cite{MR3671599,MR4284062}, Dirac 方程 \cite{MR4166458} 和 Boussinesq 方程 \cite{MR4020668}.
+对于一般的非线性抛物方程, \cite{MR4275500} 构建了一个构造其1阶和2阶低正则性积分子的统一框架, 借助于该文献的思想, \cite{MR4471050} 第一次给出了 N--S 方程的低正则性积分子及其误差分析.
+最近, 一类具有最大模上界 (maximum bound principle, MBP) 性质的 Allen--Cahn 型非线性抛物方程 \cite{MR4253790} 的(保MBP)低正则性积分子在\cite{MR4541908}中也被构造出来.
 
 由前文可知, 对于具有能量耗散的方程, SAV 格式是很受欢迎的一类数值离散, 而低正则性积分子又相较于经典差分格式降低了对方程解析解的光滑性要求, 因此将两者结合起来会得到更加鲁棒的数值方法. 于是, 基于上述文献, 本文构造出了两个 N--S 方程的带有低正则性积分子的 SAV 格式. 详细讨论如下.
 \subsubsection{格式构造}
-这里使用 $n$维 N--S 方程经过投影后的等价形式: 
+这里使用 $n$维 N--S 方程经过投影后的等价形式:
 \begin{equation*}
 \partial_t\bm{v}(t)+A\bm{v}(t)+\mathbb{P}\xk{\bm{v}\cdot\nabla}\bm{v}(t)=0,\quad \bm{v}(0)=\bm{v}^0,
 \end{equation*}
@@ -2632,7 +2632,7 @@ D_t\bm{v}-\nu\Delta\bm{v}+\nabla p -\mu\nabla\varphi = 0.
 &=\e^{-\tau A}\bm{v}(t_{n-1})-\int_{0}^{\tau}\e^{-(\tau-s)A}\mathbb{P}\xk{\bm{v}\cdot\nabla}\bm{v}(t_{n-1}+s)\,\d s, \quad n=1,\,2,\,\cdots,\, N,
 \end{aligned}
 \end{equation*}
-其中 $t_n=n\tau$, ($n=0,\,1,\,\cdots,\, N$), 为区间 $[0,T]$ 的以$\tau=T/N$为时间步长的均匀剖分节点, $\e^{-tA}$表示负Stokes算子$-A$生成的(压缩)解析半群\cite{MR635201,MR3118304}. 
+其中 $t_n=n\tau$, ($n=0,\,1,\,\cdots,\, N$), 为区间 $[0,T]$ 的以$\tau=T/N$为时间步长的均匀剖分节点, $\e^{-tA}$表示负Stokes算子$-A$生成的(压缩)解析半群\cite{MR635201,MR3118304}.
 因为
 \begin{equation*}
 \bm{v}(t_{n-1}+s)=\e^{-sA}\bm{v}(t_{n-1})-\int_{t_{n-1}}^{t_{n-1}+s}\e^{-(t_{n-1}+s-\xi)A}\mathbb{P}(\bm{v}\cdot\nabla)\bm{v}(\xi)\,\d\xi,
@@ -2641,7 +2641,7 @@ D_t\bm{v}-\nu\Delta\bm{v}+\nabla p -\mu\nabla\varphi = 0.
 \begin{equation}\label{eq:construction1}
 \bm{v}(t_n)=\e^{-\tau A}\bm{v}(t_{n-1})-\int_0^{\tau}g(s)\,\d s - R_1^n,
 \end{equation}
-其中, 
+其中,
 \begin{equation*}
 g(s)=\e^{-(\tau-s)A}\mathbb{P}\xk{\e^{-sA}\bm{v}(t_{n-1})\cdot\nabla}\e^{-sA}\bm{v}(t_{n-1}),
 \end{equation*}
@@ -2665,7 +2665,7 @@ R_1^n=\int_0^{\tau}\e^{-(\tau-s)A}\mathbb{P}\xk{\bm{v}\cdot\nabla}\bm{v}(t_{n-1}
 \bm{v}(t_n)=\e^{-\tau A}\bm{v}(t_{n-1})-\tau\mathbb{P}\xk{\e^{-\tau A}\bm{v}(t_{n-1})\cdot\nabla}\e^{-\tau A}\bm{v}(t_{n-1})-R_1^n-R_{2,r}^n,
 \end{equation*}
 \end{enumerate}
-其中, 
+其中,
 \begin{equation*}
 R_{2,l}^n = \int_0^{\tau}g(s)-g(0)\,\d s,\quad R_{2,r}^n = \int_0^{\tau}g(s)-g(\tau)\,\d s.
 \end{equation*}
@@ -2678,7 +2678,7 @@ p=\begin{cases}
 \end{cases}
 \quad \varepsilon>0,
 \end{equation*}
-进而, 
+进而,
 \begin{equation*}
 \norm{R_{2,l}^n},\;\norm{R_{2,r}^n} \lesssim \tau^2 \norm{\bm{v}}_{L^{\infty}\xk{0,T;\bm{W}^{2,p}}},
 \end{equation*}
@@ -2691,7 +2691,7 @@ p=\begin{cases}
 \end{equation*}
 这里,
 \[\norm{R_{l}^n},\;\norm{R_{r}^n} \lesssim \tau^2 \norm{\bm{v}}_{L^{\infty}\xk{0,T;\bm{W}^{2,p}}}. \]
-舍去误差项, 我们就构造出了 N--S 方程的两种低正则性积分子半离散: 
+舍去误差项, 我们就构造出了 N--S 方程的两种低正则性积分子半离散:
 %\begin{enumerate}
 \begin{equation}\label{eq:lria}
 \bm{v}^n = \e^{-\tau A}\xk{\bm{v}^{n-1}-\tau\mathbb{P}\xk{\bm{v}^{n-1}\cdot\nabla}\bm{v}^{n-1}}\tag{LRIa},
@@ -2700,13 +2700,13 @@ p=\begin{cases}
 \begin{equation}\label{eq:lrib}
 \bm{v}^n = \e^{-\tau A}\bm{v}^{n-1}-\tau\mathbb{P}\xk{\e^{-\tau A}\bm{v}^{n-1}\cdot\nabla}\e^{-\tau A}\bm{v}^{n-1}\tag{LRIb} ,
 \end{equation}
-其中, \eqref{eq:lria}等价于半线性抛物方程的 IFRK 格式 \cite{MR3880255,MR4258763}, \eqref{eq:lrib}是\cite{MR4471050} 中提出的一个中间格式, 与其最终格式不同的是, 为了保证稳定性, 作者又对最后一项做了半隐化处理. 
-但是在这里, 因为我们要引入 SAV, 所以并不需要做成半隐格式. 
+其中, \eqref{eq:lria}等价于半线性抛物方程的 IFRK 格式 \cite{MR3880255,MR4258763}, \eqref{eq:lrib}是\cite{MR4471050} 中提出的一个中间格式, 与其最终格式不同的是, 为了保证稳定性, 作者又对最后一项做了半隐化处理.
+但是在这里, 因为我们要引入 SAV, 所以并不需要做成半隐格式.
 对常数变易公式\eqref{eq:constants}引入前文中的辅助变量, 即
 \begin{equation*}
 \begin{cases}
 \displaystyle\bm{v}(t)=\e^{ -t A}\bm{v}^0-\frac{S(t)}{\exp{-\frac{t}{T}}}\int_{0}^{t}\e^{-(t-s)A}\mathbb{P}\xk{\bm{v}\cdot\nabla}\bm{v}(s)\,\d s, \\
-\displaystyle S'(t)=-\frac{S(t)}{T}+\frac{1}{\exp{-\frac{t}{T}}}\int_{0}^{t}\e^{-(t-s)A}b\xk{\bm{v}(s),\,\bm{v}(s),\,\bm{v}(s)}\,\d s,\\ 
+\displaystyle S'(t)=-\frac{S(t)}{T}+\frac{1}{\exp{-\frac{t}{T}}}\int_{0}^{t}\e^{-(t-s)A}b\xk{\bm{v}(s),\,\bm{v}(s),\,\bm{v}(s)}\,\d s,\\
 S(0)=1.
 \end{cases}
 \end{equation*}
@@ -2731,7 +2731,7 @@ S^0=1.
 \norm{\bm{v}^n}^2+\mo{S^n}^2\leqslant \norm{\bm{v}^{n-1}}^2+\mo{S^{n-1}}^2,\quad \forall n\geqslant 1.
 \end{equation*}
 \subsubsection{相容性}
-下面我们来估计一下\eqref{eq:lrib}所对应的 SAV 格式\eqref{eq:lri-sav2}的相容误差, \eqref{eq:lria}所对应的 SAV 格式\eqref{eq:lri-sav1}的估计方法也是类似的, 这里就不再展开讨论. 
+下面我们来估计一下\eqref{eq:lrib}所对应的 SAV 格式\eqref{eq:lri-sav2}的相容误差, \eqref{eq:lria}所对应的 SAV 格式\eqref{eq:lri-sav1}的估计方法也是类似的, 这里就不再展开讨论.
 因为$S(t_n)=\exp{-\frac{t_n}{T}}$, 所以
 \begin{equation*}
 \begin{aligned}
@@ -2739,8 +2739,8 @@ S^0=1.
 &=\e^{-\tau A}\bm{v}(t_{n-1})-\frac{\tau S(t_{n})}{\exp{-\frac{t_{n}}{T}}}\mathbb{P}\xk{\e^{-\tau A}\bm{v}(t_{n-1})\cdot\nabla}\e^{-\tau A}\bm{v}(t_{n-1})+R_r^n,
 \end{aligned}
 \end{equation*}
-此相容误差$R_r^n$上文已经讨论过. 
-另一方面, 
+此相容误差$R_r^n$上文已经讨论过.
+另一方面,
 \begin{equation*}
 \widebar{\partial}_{\tau}S(t_n)=-\frac{S(t_{n})}{T}+\frac{1}{\exp{-\frac{t_{n}}{T}}} b\xk{{\e^{-\tau A}\bm{v}(t_{n-1})},\,\e^{-\tau A}\bm{v}(t_{n-1}),\,\bm{v}(t_n)}+E_1^n+E_2^n,
 \end{equation*}
@@ -2785,12 +2785,12 @@ E_2^n &= \frac{1}{\exp{-\frac{t_n}{T}}}\int_{0}^{t_n}\e^{-(t_n-s)A}b\xk{\bm{v}(s
 &\lesssim \tau^2.
 \end{align*}
 %\end{equation*}
-于是, 
+于是,
 \begin{equation*}
 \mo{E_2^n}\lesssim \tau,\quad
 \mo{E_1^n}\lesssim \max_{t\in [t_{n-1},t_n]}\mo{S''(t)}\tau\lesssim \tau.
 \end{equation*}
-至此, 三项相容误差就全部估计了. 但其全局误差的估计还需后续讨论. 
+至此, 三项相容误差就全部估计了. 但其全局误差的估计还需后续讨论.
 {\zihao{5}
 
 %\appendixname
@@ -2813,34 +2813,5 @@ E_2^n &= \frac{1}{\exp{-\frac{t_n}{T}}}\int_{0}^{t_n}\e^{-(t_n-s)A}b\xk{\bm{v}(s
 %
 \Thanks
 
-回望研究生这三年，经历了一件刻骨铭心的事情，留下了太多的遗憾和不甘，任性地做了很多傻事，所以与其说是致谢，不如说是回忆录，其中的一些从未给人说起过。
-命中有时终须有，命中无时莫强求，送给自己。
 
-（毕业时新加的）申请博士的事情最终还是失败了。当初因为心存幻想所以迟迟不联系老师，到了联系的时候名额都满了。好不容易找到了一个心仪的老师，临报名的却被告知今年没有资格招收博士了。最后在万般无奈和没有选择的情况下联系了一个研究所的老师，最终折在了七选六的面试上。如今询问明年的招生名额时也是处处碰壁。我身边的几乎所有人都建议我继续留在兰大，最起码在申请外校都没有结果的时候当作一个保底呀。知道我的那些事情的人可能觉得我是因为和那位姑娘的烦心事才选择离开的，而不知道那些事情的人可能只是单纯地觉得我想去更好的地方，说难听的就是心比天高的想攀高枝。从本科到硕士，在兰大学习生活了将近七年时间，早就有感情了，在大学期间和研究生刚入学时的想法一直都是在这里读到底，甚至如果可以的话还想留在这儿工作。一路走来也不容易，付出了比常人更多的努力才考上大学继续读书，因此会额外珍惜，毕竟我知道以我的自然条件或许这是唯一的出路了。后来为什么会往完全相反的方向走呢？原因的确和那位姑娘有关，但也只能算是副产物的副产物罢了。这三年发生了很多想忘却总也忘不掉的伤心事，失去了最重要的朋友，曾经聊以自娱自乐的兴趣爱好也早就消失不见了，变得行尸走肉一般。想换一个新环境重新开始，说白了，就是走不出那片阴影，选择了逃避。现在只能祝自己下一年心想事成吧。
-
-谢谢爸妈的支持和关心，你们都已年过半百，可我不但没有给家里帮上什么忙，还经常添麻烦，作为哥哥也没有做什么该做的事情。研一那一次，因为那虚无缥缈可触不可及的爱恨情仇，还让你们不远千里来兰州看我…… 这三年的大部分时间我的学习生活状态很差很糟糕，不敢给你们打电话，怕自己忍不住，更怕你们担心，所以就推脱说学习比较忙。还有呀，您不要埋怨自己没有给我健康的身体了，我从来没有这种想法，也希望您以后也不要有这种想法了。对我来说，既然是命中注定无法改变的，与其怨天尤人自怨自艾，还不如坦然接受这一切，虽然现在的我在某些事情上依旧很自卑。最后，我知道我现在的选择无论是对我自己，还是对于爱我担心我的你们都是很不负责任的，所以我不奢求理解。或许将来会后悔，现在也只能尽我最大的努力来为我的任性买单了，希望你们不要过于忧愁。此外，在此感谢家中的长辈们以及表妹李同学平时的关心和照顾，请原谅我的词穷，只会说感谢这个词。
-
-21 岁时决定坚持去做那些事情的唐夏雨，你的未来又是什么样的呢？数次在几近奔溃的边缘徘徊不决，当初决定做的那些事情如今看来都是痛心的回忆，满是遗憾和不甘，可曾有过后悔吗？应该没有过吧。送给现在快要 24 岁的他一句话：用真心换真心的做法终究是太幼稚，以后要保持可爱不要恋爱哟！
-
-那位永远意难平的白月光，小师姐，当初无论你是真心的，还是像你所说的是出自于社会主义核心价值观的友善或同情，我想说的是，我上辈子一定是拯救了银河系才能如此幸运可以认识你吧，也很感谢你当初能对我说那些话，和你做朋友的那一段时间是我最快乐的时光，也是我学生时代最美好的回忆。 自认为在最好的年纪遇见了最美的你，看遍繁星点点仍觉满天星辰不及你。曾经你问我你在我心里是什么颜色，我说是蓝色，当时我没有解释为什么，实际上我想说的是“蕾姆蓝”，如果真爱有颜色，那么一定是蓝色，蕾姆蓝，一种不求回报的纯粹的感情。你是我遇见的第一个，很有可能是唯一一个能够毫无顾忌地说出自己心里话并且愿意为之付出全部的活泼可爱的在我眼里有光环的姑娘。可你当初你总是说我没梦想很幼稚，我最大的梦想就是你呀，目前为止还是，可能你从来没有相信过。
-恭喜你啊，那个骚扰了你三年的人马上就再也不会骚扰你了。那个人也终于可以不用把你的事情放在心里了，也终于可以不用麻烦其他人了，这也算是一种解脱了吧。不过，对于这个人来说，到了最后还是一个联系方式都没有（虽然微信从开始到现在一直都是唯一置顶，但显然置顶了个寂寞）、处于被你拉黑的状态也挺遗憾的，但是既然事情已经发展到这一步了，又能乞求什么呢？两袖清风又怎敢误佳人？更何况那佳人本无意。只可恨一遇良人误终身，从此须心难付人。
-如果这三年可以重来，会换个你所能接受的方式来对你，或许根本不会让你知道我对你的感情，让小仙女开开心心、无忧无虑地过完这三年，最起码不会让我和你关系影响到正常生活，至于毕业之后的事情就交给缘分吧，可惜这只是不可能的如果。或许在你的眼里，我只是一个无理取闹的人，可能在你心里，最好能和我没有任何关系。很抱歉这三年给你造成了很多不必要的困扰和烦心事，愿你今后开开心心的，工作顺利，岁月冗长也有人白首有人共眠，能欢笑会热闹擅长深情如旧，最重要的，不要遇见像我一样经常惹你生气、打扰到你正常生活的人了。 写这部分的时候距离小师姐的生日还有十几天的时间，那就提前祝晨昕小同学生日快乐啦！
-
-总的来说，希望将来有一天和人聊起上学时印象最深的事情的时候，我可以很坦然地说出“我读研究生时遇见了一位热情活泼可爱的姑娘，很好很优秀，她的出现让我彻底变了一个人，能够认识她是我最大的幸运，有她出场的那段时光是我最美好的回忆，如果有缘分的话本来想永远守护她的，只可惜多情自古空余恨，百无一用是深情，受这件事情的影响，留下了许许多多的遗憾和不甘，也做了许多任性的事情，最终成了最大心殇。”吧。
-但是，“坦然”二字谈何容易呢？毕业答辩答不上来的时候还是忍不住在下面帮忙回答问题，很清楚这个做法只会让当事人更加看不起呀，可是真的不忍心看见那位着急的样子啊。到了分别的时候，麻烦师妹以师妹和师弟的名义给他们师姐送了一束满天星和玫瑰（玫瑰是我的感情，而满天星是我对这份感情的态度），后续师姐为了表示感谢，送了他们一人一杯奶茶，这让真正送花的人莫名突然难过了起来。如果当初能有这种待遇，即便结局可能还是大差不差，没被辜负和误解真心的过程也会让人心情好很多吧。希望当事人永远都不知道那束花究竟是谁送的吧。
-
-一个迟到的感谢送给大白同学，谢谢你从高中到研一这七年左右的陪伴，尤其是大学那四年，当你把你一个学期的生活费以及社交账号的密码都交给我保管的时候，我就认定你是我遇到的最好的朋友了，虽然中间吵过几次架，冷战过几次，但也过段时间就和好了呀。记得第一次坐高铁回家，无用的我定错了车站旁边的旅店，半夜在车站无处可去的，是你给我找了一个旅店让我不至于在路边待一晚的。当然还有大白对小白时不时的投喂（你都是把收件人写成小名的，每次我都会习惯性地说错名字），送的狐妖漫画生日礼物，一起隔空追剧追番，互相宣誓对二次元“老婆”们的主权呀。遇见一个互相真心相待的朋友真的是一件可遇不可求的事情。到了研一上学期，你还要复习考研，可还是能做到秒回。难过的时候找你倾诉你都会很耐心地听我说，虽然每次都损我，让人又爱又恨的。你给我说，有一次你搜了兰大本部的地址刚好要下单的时候，大概是我聊到了那位姑娘惹你生气了，立马就把订单取消了…… 一直以来都把你当作好兄弟的，忘了你也是个小姑娘（虽然身高比我高很多，但是年纪比我小啊）。当时我总是跟你说和那位姑娘的事情，夸她有多好有多好，你还说那位姑娘把我培养的挺好的，倒是要看看我和她能走到哪一步…… 在遇见那位姑娘之前，我是把你当作是最好的朋友对待的，我也能够感觉到你对我的真情实意，遇见了那位之后，我发现我对你和对她的态度完全不一样，或许这样对你来说很不公平。最后，我知道我做的那件错事对你的伤害有多深，是我辜负了你的信任，所以从那以后我再也没有联系你。后来你发朋友图说你上岸了，想祝贺你也没理由给你发消息了。得不到的使出浑身解数去讨好，拥有的却不懂得去好好珍惜，到了失去的时候追悔莫及，或许这就是我吧。现在应该也要毕业了吧，不知道以后还有没有机会再见面。
-
-
-感谢邓老师，您的教导让我受益匪浅、学到了许多学术内外的东西。瑶小瑶、甜粥、妙哇小节和旺旺等几位痛失网名的师姐，谢谢你们的关心和照顾，在我心情不好的时候你们能抽出时间安慰我，陪我去散心。周师弟和韩师妹，你们两个真的帮了我很多，在师姐退群之后，帮忙给你们师姐转各种通知，还经常让你们给她发各种合适不合适的消息。我知道有些时候你们很为难，师兄师姐两边都不能得罪，不好意思给你们添了很多不必要的麻烦。这三年，拜托过上面很多人做我和那位姑娘之间的单向信使，有时候还让你们不要说是我让发的，想来找借口也不容易。如果因为我造成你们和她之间有嫌隙的话，真的十分抱歉。还有枫叶秋瑟瑟同学，即使我和你并不熟，还拿自己的私事做例子来劝我，并且每次找你帮忙的时候却还是都答应了，尽管每次都是关于那位姑娘的事情。你曾经说过，当初因为我和她的那件事情让你们两个有了嫌隙，也不知道现在你们两个怎么样了。不过在我的印象里，除了对我，她对其他人的这些都是暂时的，我可不希望她因为我和她的事情而失去你这么好的朋友。曾经无话不说、现在却极少联系的几位朋友：苏大帅、小超、痕、5X7、云龙以及江华，当初在我难过的时候还有你们接我的电话，虽然现在因为工作或者学业天各一方，因为我的状态不好也很少主动联系你们，但有你们真好。
-还有我这三年的室友，陈、焦、张三位同学，非常感谢你们对我的照顾和陪伴。
-最后感谢上面没有提到但也同样重要的各位老师、师门的诸位、同学以及一些陌生人，谢谢你们这三年对我的关心和照顾。
-
-我本将心向明月，奈何明月……  这三年经历了种种事情，早就身心俱疲了，每当晚上梦见，无论是 HE 还是 BE，注定是失眠的一夜，留下被浸湿的枕头，每当遇到与其相关的事情，都是颓废默默流泪的一天。  
-总被安慰说，只要你足够优秀，总会遇到适合的，这句话或许是对的，但真情与温柔耗尽，什么时候才有勇气重新接触这些呢? 好像忘掉这一切呀，没有这些烦心事，努力奔跑只为追上曾经的自己。在兰州生活学习了七年，现在也没理由继续留下来了。相濡以沫，不如相忘于江湖。
-
-接下来是沸羊羊都不如的show time，就当作是一位爱而不得自作多情一厢情愿的人的无能狂怒吧。不敢直接让人看，所以是倒序。
-%2020 年 12 月 29 日，2021 年 1 月 1 日，2021 年 3 月 18 日以及 2021 年 9 月 14 日这几天发生的事情是我至今想忘却总也忘不掉的，或许是我真的不配吧。有人给我说，真诚是永远的必杀技，可我觉得，真诚是必杀技没错，不过是对于自己的，付出的真心可能永远不会得到回报，白白地被辜负。这样的真心杀自己最好用了不是吗? 为了能够及时回复消息，特意买了一个手环用作提醒，可我忘了我怕突然的声响，每次手环振动都会把我给吓一跳，不知道该不该值得庆幸，没过多少天，就再也不可能收到想收到的那个人的消息了，从那之后，所有电子设备都是静音加勿扰，再也不怕会吓到自己了。你第一次讲课的前几天，我是怎么睡都睡不好，生怕讲的不好会被老师说。因为讲课的时候总是满手的粉笔沫，所以就给你买了最好的无尘粉笔，只可惜还没来得及送就再没机会了。然后呢，每一次你讲课的时候，我都会在前一天晚上或者当天早上去教室把黑板冼干净，把粉笔放在那儿，冼黑板真的挺脏挺累的，我都不舍得给我自己弄。满怀期待的分享自己遇见的事情，最终等到的却是“已读”这两个字。你不会以为我当初说的“我会帮你这三年”是玩笑话吧，也是，有事情从来不找我，被别人拒绝了还不是我来帮忙？你说我不给你写毕业论文的话你就不会领情我之前对你的好意，我答应了之后你又是怎么做的呢？那次，你明知道我心情不好，还故意说嫌弃我，或许你根本就没有把你对我的承诺当成一回事吧。有一年你生日那天，我让一位师姐给你送个生日祝福，现在想想挺可笑的。我知道，无论我做什么都比不上你心里的那个男生，甚至适得其反更加烦我，毕竟我连性格像他的那两位同门都比不上，可是，你明明知道我对你的心意，还在我面前说他的好，是不是有点儿过分了呢？说到那两个同门，你和他们关系好，后来你让他两帮你做事情，他两不答应，哪次不是我最后帮你的啊。到了最后落了个我们三个辜负了你的好心，凭什么把我算进去啊。你说你和他俩只是同学，把我当朋友，可是在你明明答应了我这个朋友的情况下放我鸽子，跑去找所谓的同学有说有笑的时候，有想过我的感受吗? 从那之后，我就再也不敢相信朋友这两个字了。我真的好嫉妒你的“师侄”啊！！！研一上期末考试你给我打电话那一次，我当时已经向比较孰悉的一位学院领导说想要退学了，可你总觉得我是在威胁你，你不知道的是，我在你面前说的都是心里话，有很多藏在心里最深处的话都没有向我家人和那几个最短四五年的朋友说过，却毫无保留的给你。当初给你发邮件说想和你合作写论文，是想让你在研一研二有论文，有机会评国奖，想着得了国奖之后你找工作考选调或许更容易一点儿，说不定入党也更快，毕竟你说过没能入党是你本科期间三个意难平之一。研二那一次，因为我和你之间的事情，你找学院申请换导师。你知道我有多担心你吗? 我担心你研究生都读一半了换老师对毕业会影响多大，担心你只剩下一年多时间从头学一个新方向会不会压力很大，担心其他老师敢不敢收你? 为了把你留下来，我去找老师说，你走的绝大部分原因是因为我，所以能不能不让你走，让我这个你最不待见的人走呢? 老师的回答是，如果你不想待在这儿的话现在就可以去办退学手续啊…… 那一段时间我每周都要去看一次心理医生的。我知道，你曾经也为我和你的关系纠结过。但是你有没有想过，如果你当初没有刻意地疏远我，会不会后面发生的那些烦心事都不会发生呢? 距离太近可能会伤害到彼此，但是故意保持距离造成的伤害更大啊。我一开始就和你说过，我喜欢你，但是现实告诉我你和我不可能在一起，所以你答应和我做朋友对我来说已经是最大的幸运了，如果可以的话，请允许我以朋友的身份陪伴在你身边，有任何事情都可以找我，在我心里你的地位一直都比我自己高的。可惜事与愿违。你讲课的时候，我给你写的东西你从来没看过，上课我说的你也总是当作没听见。那些东西，都是我放着自己的事情不干，认认真真地特地给你写的呀。相识了近三年，也被拉黑了近三年，一次次被伤害仍痴心不改。自以为是地想帮上忙，选了一个不是自己喜欢的方向，心存能够和好的侥幸，导致自己错过了一次又一次申博的机会，现在还是前路未明。从讨论班到毕业论文，从日常学习生活到国考找工作，不知道瞎操了多少无用心，关系终究还是越来越糟。终究还是因为听不了别人的话，想在一个树上吊死，自作自受罢了。
-了罢受自作自，死吊上树个一在想，话的人别了不听为因是还究终。糟越来越是还究终系关，心用无少多了操瞎道知不，作工找考国到活生习学常日从，文论业毕到班论讨从。明未路前是还在现，会机的博申次一又次一了过错己自致导，幸侥的好和够能存心，向方的欢喜己自是不个一了选，忙上帮想地是为以自。改不心痴仍害伤被次次一，年三近了黑拉被也，年三近了识相。呀的写你给地特地真真认认，干不情事的己自着放我是都，西东些那。见听没作当是总也你的说我课上，过看没来从你西东的写你给我，候时的课讲你。违愿与事惜可。的高己自我比都直一位地的你里心我在，我找以可都情事何任有，边身你在伴陪份身的友朋以我许允请，话的以可果如，了运幸的大最是经已说来我对友朋做我和应答你以所，起一在能可不我和你我诉告实现是但，你欢喜我，过说你和就始开一我。啊大更害伤的成造离距持保意故是但，此彼到害伤会能可近太离距 ?呢生发会不都事心烦些那的生发面后会不会，我远疏地意刻有没初当你果如，过想有没有你是但。过结纠系关的你和我为也经曾你，道知我。的生医理心次一看去要都周每我间时段一那 ……啊续手学退办去以可就在现话的儿这在待想不你果如，是答回的师老 ?呢走人的见待不最你个这我让，走你让不能不能以所，我为因是因原分部大绝的走你，说师老找去我，来下留你把了为 ?你收敢不敢师老他其心担，大很力压会不会向方新个一学头从间时多年一下剩只你心担，大多响影会业毕对师老换了半一读都生究研你心担我 ?吗你心担多有我道知你。师导换请申院学找你，情事的间之你和我为因，次一那二研。一之平难意个三间期科本你是党入能没过说你竟毕，快更也党入定不说，儿点一易容更许或调选考作工找你后之奖国了得着想，奖国评会机有，文论有二研一研在你让想是，文论写作合你和想说件邮发你给初当。你给的留保无毫却，过说友朋的年五四短最个几那和人家我向有没都话的处深最里心在藏多很有，话里心是都的说前面你在我，是的道知不你，你胁威在是我得觉总你可，了学退要想说导领院学位一的悉孰较比向经已时当我，次一那话电打我给你试考末期上一研！！！啊”侄师“的你妒嫉好的真我。了字个两这友朋信相敢不也再就我，后之那从 ?吗受感的我过想有，候时的笑有说有学同的谓所找去跑，子鸽我放下况情的友朋个这我了应答明明你在是可，友朋当我把，学同是只俩他和你说你。啊去进算我把么什凭，心好的你了负辜个三们我个了落后最了到。啊的你帮后最我是不次哪，应答不两他，情事做你帮两他让你来后，好系关们他和你，门同个两那到说？呢了分过儿点有是不是，好的他说前面我在还，意心的你对我道知明明你，是可，上不比都门同位两那的他像格性连我竟毕，我烦加更反其得适至甚，生男个那的里心你上不比都么什做我论无，道知我。的笑可挺想想在现，福祝日生个送你给姐师位一让我，天那日生你年一有。吧事回一成当诺承的我对你把有没就本根你许或，我弃嫌说意故还，好不情心我道知明你，次那？呢的做么怎是又你后之了应答我，意好的你对前之我情领会不就你话的文论业毕写你给不我说你？忙帮来我是不还了绝拒人别被，我找不来从情事有，是也，吧话笑玩是”年三这你帮会我“的说初当我为以会不你。字个两这”读已“是却的到等终最，情事的见遇己自享分的待期怀满。弄己自我给得舍不都我，的累挺脏挺的真板黑冼，儿那在放笔粉把，净干冼板黑把室教去上早天当者或上晚天一前在会都我，候时的课讲你次一每，呢后然。了会机没再就送及得来没还惜可只，笔粉尘无的好最了买你给就以所，沫笔粉的手满是总候时的课讲为因。说师老被会好不的讲怕生，好不睡都睡么怎是我，天几前的课讲次一第你。了己自到吓会怕不也再，扰勿加音静是都备设子电有所，后之那从，了息消的人个那的到收想到收能可不也再就，天少多过没，幸庆得值该不该道知不，跳一吓给我把会都动振环手次每，响声的然突怕我了忘我可，醒提作用环手个一了买意特，息消复回时及够能了为 ?吗是不了用好最己自杀心真的样这。负辜被地白白，报回到得会不远永能可心真的出付，的己自于对是过不，错没技杀必是诚真，得觉我可，技杀必的远永是诚真，说我给人有。吧配不的真我是许或，的掉不忘也总却忘想今至我是情事的生发天几这2020 年 12 月 29 日，2021 年 1 月 1 日，2021 年 3 月 18 日以及 2021 年 9 月 14 日。
- 
 \end{document}
