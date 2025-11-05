@@ -1,0 +1,11 @@
+name = "simulation"
+uuid = "eb98dce4-3c17-40e7-9c6d-2ddba7b3113d"
+version = "0.1.0"
+authors = ["tangxiangong <tangxiangong@gmail.com>"]
+
+[deps]
+Gridap = "56d4f2e9-7ea1-5844-9cf6-b9c51ca7ce8e"
+LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
+
+[compat]
+Gridap = "0.19.6"
