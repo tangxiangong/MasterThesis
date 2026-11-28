@@ -1,0 +1,28 @@
+name: Lean CI
+
+on:
+  push:
+    paths:
+      - 'nonsmooth/lean/**'
+      - '.github/workflows/lean.yml'
+  pull_request:
+    paths:
+      - 'nonsmooth/lean/**'
+      - '.github/workflows/lean.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: nonsmooth/lean
+          build: true
+      - name: Audit proof dependencies
+        working-directory: nonsmooth/lean
+        run: lake env lean Audit.lean

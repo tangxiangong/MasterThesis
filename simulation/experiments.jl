@@ -9,12 +9,25 @@
 """
 
 using Pkg
-Pkg.activate(@__DIR__)
+if abspath(PROGRAM_FILE) == @__FILE__
+    Pkg.activate(@__DIR__)
+end
 
 using simulation
 using Gridap
+using Gridap.CellData: Interpolable
+using Gridap.FESpaces: get_fe_space
 using Printf
 using Dates
+
+# All experiment grids are nested. Prolong the coarse field onto the
+# reference triangulation before integrating the squared difference.
+function reference_error(field, reference)
+    coarse = interpolate_everywhere(Interpolable(field), get_fe_space(reference))
+    diff = coarse - reference
+    dx = Measure(get_triangulation(reference), 4)
+    sqrt(sum(∫(diff⋅diff)*dx))
+end
 
 # ============================================================
 # 实验 1: 验证时间剖分的计算复杂度
@@ -38,19 +51,7 @@ function experiment1_time_partition_complexity()
             row_data = Int[]
             for T in T_values
                 # 计算时间剖分数
-                τ₁ = T * (τ / T)^(1 / (1 - α))
-                t_nodes = [0.0]
-                t_current = τ₁
-
-                while t_current < T
-                    t_prev = t_nodes[end]
-                    τₙ = τ * (t_prev / T)^α
-                    τₙ = min(τₙ, T - t_current)
-                    t_current += τₙ
-                    push!(t_nodes, t_current)
-                end
-
-                N = length(t_nodes) - 1
+                N = length(simulation.time_nodes(T, τ, α)) - 1
                 push!(row_data, N)
             end
 
@@ -61,19 +62,7 @@ function experiment1_time_partition_complexity()
         max_ratio = 0.0
         for τ in τ_values
             for T in T_values
-                τ₁ = T * (τ / T)^(1 / (1 - α))
-                t_nodes = [0.0]
-                t_current = τ₁
-
-                while t_current < T
-                    t_prev = t_nodes[end]
-                    τₙ = τ * (t_prev / T)^α
-                    τₙ = min(τₙ, T - t_current)
-                    t_current += τₙ
-                    push!(t_nodes, t_current)
-                end
-
-                N = length(t_nodes) - 1
+                N = length(simulation.time_nodes(T, τ, α)) - 1
                 ratio = N * τ / T
                 max_ratio = max(max_ratio, ratio)
             end
@@ -125,9 +114,7 @@ function experiment2_example1()
         )
 
         # 计算 L2 误差
-        Ω = Triangulation(result.model)
-        dΩ = Measure(Ω, 4)
-        error = sqrt(sum(∫((result.vₕ - vₕ_ref) ⋅ (result.vₕ - vₕ_ref))dΩ))
+        error = reference_error(result.vₕ, vₕ_ref)
         push!(errors_t, error)
 
         if length(errors_t) == 1
@@ -153,9 +140,7 @@ function experiment2_example1()
             order_v=2, order_p=1, order_u=1
         )
 
-        Ω = Triangulation(result.model)
-        dΩ = Measure(Ω, 4)
-        error = sqrt(sum(∫((result.vₕ - vₕ_ref) ⋅ (result.vₕ - vₕ_ref))dΩ))
+        error = reference_error(result.vₕ, vₕ_ref)
         push!(errors_h, error)
 
         if length(errors_h) == 1
@@ -174,6 +159,7 @@ function experiment2_example1()
         order_v=2, order_p=1, order_u=1
     )
 
+    dΩ = Measure(Triangulation(result.model), 4)
     println("修正动能 E^N = ||v_h^N||^2 + |S_h^N|^2 = ",
         @sprintf("%.6f", sum(∫(result.vₕ ⋅ result.vₕ)dΩ) + result.Sₕ^2))
 end
@@ -219,9 +205,7 @@ function experiment3_example2()
             order_v=2, order_p=1, order_u=1
         )
 
-        Ω = Triangulation(result.model)
-        dΩ = Measure(Ω, 4)
-        error = sqrt(sum(∫((result.vₕ - vₕ_ref) ⋅ (result.vₕ - vₕ_ref))dΩ))
+        error = reference_error(result.vₕ, vₕ_ref)
         push!(errors_t, error)
 
         if length(errors_t) == 1
@@ -247,9 +231,7 @@ function experiment3_example2()
             order_v=2, order_p=1, order_u=1
         )
 
-        Ω = Triangulation(result.model)
-        dΩ = Measure(Ω, 4)
-        error = sqrt(sum(∫((result.vₕ - vₕ_ref) ⋅ (result.vₕ - vₕ_ref))dΩ))
+        error = reference_error(result.vₕ, vₕ_ref)
         push!(errors_h, error)
 
         if length(errors_h) == 1
@@ -302,9 +284,7 @@ function experiment4_example3()
             order_v=2, order_p=1, order_u=1
         )
 
-        Ω = Triangulation(result.model)
-        dΩ = Measure(Ω, 4)
-        error = sqrt(sum(∫((result.vₕ - vₕ_ref) ⋅ (result.vₕ - vₕ_ref))dΩ))
+        error = reference_error(result.vₕ, vₕ_ref)
         push!(errors_v_t, error)
 
         if length(errors_v_t) == 1
@@ -330,9 +310,7 @@ function experiment4_example3()
             order_v=2, order_p=1, order_u=1
         )
 
-        Ω = Triangulation(result.model)
-        dΩ = Measure(Ω, 4)
-        error = sqrt(sum(∫((result.vₕ - vₕ_ref) ⋅ (result.vₕ - vₕ_ref))dΩ))
+        error = reference_error(result.vₕ, vₕ_ref)
         push!(errors_v_h, error)
 
         if length(errors_v_h) == 1
@@ -356,9 +334,7 @@ function experiment4_example3()
             order_v=2, order_p=1, order_u=1
         )
 
-        Ω = Triangulation(result.model)
-        dΩ = Measure(Ω, 4)
-        error = sqrt(sum(∫((result.uₕ - uₕ_ref) * (result.uₕ - uₕ_ref))dΩ))
+        error = reference_error(result.uₕ, uₕ_ref)
         push!(errors_u_t, error)
 
         if length(errors_u_t) == 1
@@ -383,9 +359,7 @@ function experiment4_example3()
             order_v=2, order_p=1, order_u=1
         )
 
-        Ω = Triangulation(result.model)
-        dΩ = Measure(Ω, 4)
-        error = sqrt(sum(∫((result.uₕ - uₕ_ref) * (result.uₕ - uₕ_ref))dΩ))
+        error = reference_error(result.uₕ, uₕ_ref)
         push!(errors_u_h, error)
 
         if length(errors_u_h) == 1

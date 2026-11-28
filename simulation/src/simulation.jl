@@ -5,15 +5,27 @@ using LinearAlgebra
 
 export solve_nsfp_euler_sav_fem
 
+function time_nodes(T, τ, α)
+    isfinite(T) && isfinite(τ) && 0 < τ ≤ T && 0.5 < α < 1 ||
+        throw(ArgumentError("require 0 < τ ≤ T and 1/2 < α < 1"))
+    first_step = T*(τ/T)^(1/(1-α))
+    first_step > 0 || throw(ArgumentError("initial time step underflows"))
+    nodes = [zero(first_step), first_step]
+    while last(nodes) < T
+        t = last(nodes)
+        next = min(T, t + τ*(t/T)^α)
+        next > t || throw(ArgumentError("time step below floating-point resolution"))
+        push!(nodes, next)
+    end
+    nodes
+end
+
 """
     solve_nsfp_euler_sav_fem(params)
 
 求解 Navier-Stokes-Fokker-Planck 方程的 Euler-SAV-FEM 格式
 
-SAV 方法（Scalar Auxiliary Variable）解耦策略：
-1. 给定 (v_h^{n-1}, S_h^{n-1}, u_h^{n-1})
-2. 求解线性系统：(v_h^n, p_h^n, u_h^n) （S_h^{n-1} 显式处理）
-3. 更新 SAV 变量：S_h^n = (S_h^{n-1}/τ_n + b(v^{n-1},v^{n-1},v^n)/exp) / (1/τ_n + 1/T)
+每一步先联立求解速度、压力和 SAV，再用新速度推进浓度。
 
 参数:
 - `n`: 空间网格单元数
@@ -43,8 +55,10 @@ function solve_nsfp_euler_sav_fem(;
 )
 
     # 创建空间网格
+    t_nodes = time_nodes(T, τ, α)
+    τ_steps = diff(t_nodes)
     partition = (n, n)
-    model = CartesianDiscreteModel(domain, partition)
+    model = simplexify(CartesianDiscreteModel(domain, partition))
 
     # 定义有限元空间
     # X_h: 速度空间 (零边界条件)
@@ -59,107 +73,32 @@ function solve_nsfp_euler_sav_fem(;
     reffeᵤ = ReferenceFE(lagrangian, Float64, order_u)
     Vₕ = TestFESpace(model, reffeᵤ, conformity=:H1, dirichlet_tags="boundary")
 
-    # 试函数空间（初始化时使用非齐次边界）
-    Uₕ = TrialFESpace(Xₕ, v0)
-    Pₕ = TrialFESpace(Qₕ)
-    u0_interp = interpolate_everywhere(u0, Vₕ)
-    Φₕ = TrialFESpace(Vₕ, (x) -> 0.0)
-
-    # 组合空间：(v, p, u)
-    Y = MultiFieldFESpace([Xₕ, Qₕ, Vₕ])
-    X = MultiFieldFESpace([Uₕ, Pₕ, Φₕ])
-
-    # 定义测度
-    degree = 2 * max(order_v, order_p, order_u)
     Ω = Triangulation(model)
+    degree = max(3order_v, order_v+2order_u, order_v+order_p)
     dΩ = Measure(Ω, degree)
-
-    # 生成时间网格 (eq:timestep)
-    # τ_1 = T(τ/T)^(1/(1-α))
-    # τ_n ~ τ(t_{n-1}/T)^α, n ≥ 2
-    τ₁ = T * (τ / T)^(1 / (1 - α))
-
-    # 构建时间序列
-    t_nodes = [0.0]
-    τ_steps = [τ₁]
-    t_current = τ₁
-
-    min_τ = 1e-12  # 最小时间步长，避免数值问题
-
-    while t_current < T
-        t_prev = t_nodes[end]
-        τₙ = τ * (t_prev / T)^α
-        τₙ = min(τₙ, T - t_current)  # 确保不超过 T
-
-        # 避免步长过小导致数值问题
-        if τₙ < min_τ && (T - t_current) > min_τ
-            τₙ = max(τₙ, min_τ)
-        elseif τₙ < min_τ
-            # 如果已经接近终点，直接到达 T
-            τₙ = T - t_current
-        end
-
-        push!(τ_steps, τₙ)
-        t_current += τₙ
-        push!(t_nodes, t_current)
-    end
-
+    dx0 = Measure(Ω, max(12, degree))
+    area = sum(∫(1)*dΩ)
+    VP = MultiFieldFESpace([Xₕ, Qₕ])
+    mixed_mass((v,p),(w,q)) = ∫(v⋅w - p*(∇⋅w) - q*(∇⋅v))*dΩ
+    vₕ, _ = solve(AffineFEOperator(mixed_mass, ((w,q),)->∫(v0⋅w)*dx0, VP, VP))
+    uₕ = solve(AffineFEOperator((u,φ)->∫(u*φ)*dΩ, φ->∫(u0*φ)*dx0, Vₕ, Vₕ))
+    Sₕ = 1.0
+    coupled = MultiFieldFESpace([Xₕ, Qₕ, ConstantFESpace(Ω)])
+    skew(y,w) = ((y⋅∇(y))⋅w - (y⋅∇(w))⋅y)/2
     N = length(τ_steps)
     verbose && println("时间层数: N = $N")
-
-    # 初始化
-    vₕ = interpolate_everywhere(v0, Uₕ)
-    uₕ = u0_interp
-    Sₕ = 1.0
-
-    # 从第一步开始边界条件变齐次
-    Uₕ = TrialFESpace(Xₕ, (x) -> VectorValue(0.0, 0.0))
-    Φₕ = TrialFESpace(Vₕ, (x) -> 0.0)
-    X = MultiFieldFESpace([Uₕ, Pₕ, Φₕ])
-
-    # 三线性形式（在循环外定义）
-    b(u, v, w) = ∫((u ⋅ ∇(v)) ⋅ w)dΩ + 0.5 * ∫((∇ ⋅ u) * (v ⋅ w))dΩ
-
-    # 时间迭代
-    for n in 1:N
-        tₙ = t_nodes[n+1]
-        τₙ = τ_steps[n]
-
-        tₙ >= T && break
-
+    for (n,k) in enumerate(τ_steps)
+        β = exp(t_nodes[n+1]/T)
         verbose && (n % 10 == 0 || n == 1) && println("  步骤 $n/$N")
-
-        exp_factor = exp(-tₙ / T)
-
-        # 双线性形式（SAV 方法：用 S_h^{n-1} 显式处理）
-        a((v, p, u), (w, q, φ)) =
-            ∫((1 / τₙ) * (v ⋅ w))dΩ +
-            ∫(∇(v) ⊙ ∇(w))dΩ -
-            ∫(p * (∇ ⋅ w))dΩ -
-            ∫(q * (∇ ⋅ v))dΩ +
-            ∫((1 / τₙ) * u * φ)dΩ +
-            ∫(∇(u) ⊙ ∇(φ))dΩ +
-            ∫((v ⋅ ∇(u)) * φ)dΩ
-
-        # 线性形式（包含 SAV 项）
-        l((w, q, φ)) =
-            ∫((1 / τₙ) * (vₕ ⋅ w))dΩ -
-            (Sₕ / exp_factor) * b(vₕ, vₕ, w) +
-            ∫(0.0 * q)dΩ +
-            ∫((1 / τₙ) * uₕ * φ)dΩ
-
-        # 求解线性系统
-        op = AffineFEOperator(a, l, X, Y)
-        vₕⁿ, pₕⁿ, uₕⁿ = solve(op)
-
-        # 更新 SAV 变量
-        b_term = sum(b(vₕ, vₕ, vₕⁿ))
-        Sₕⁿ = (Sₕ / τₙ + b_term / exp_factor) / (1 / τₙ + 1 / T)
-
-        # 更新到下一步
-        vₕ = vₕⁿ
-        Sₕ = Sₕⁿ
-        uₕ = uₕⁿ
+        # Pressure is scaled by k. The scalar equation is integrated over Ω once.
+        a((v,p,S),(w,q,r)) = ∫(v⋅w + k*(∇(v)⊙∇(w)) - p*(∇⋅w) - q*(∇⋅v)
+            + k*β*(S*skew(vₕ,w) - r*skew(vₕ,v)) + (1+k/T)*S*r/area)*dΩ
+        load((w,q,r)) = ∫(vₕ⋅w + Sₕ*r/area)*dΩ
+        v_new, _, scalar = solve(AffineFEOperator(a, load, coupled, coupled))
+        concentration(u,φ) = ∫(u*φ + k*(∇(u)⋅∇(φ) + (v_new⋅∇(u))*φ))*dΩ
+        uₕ = solve(AffineFEOperator(concentration, φ->∫(uₕ*φ)*dΩ, Vₕ, Vₕ))
+        vₕ = v_new
+        Sₕ = only(get_free_dof_values(scalar))
     end
 
     return (vₕ=vₕ, uₕ=uₕ, Sₕ=Sₕ, model=model, t_nodes=t_nodes, τ_steps=τ_steps)
