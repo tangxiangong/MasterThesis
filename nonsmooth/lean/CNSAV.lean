@@ -44,3 +44,11 @@ import CNSAV.FortinLift
 import CNSAV.ODEContinuation
 import CNSAV.TrajectoryExistence
 import CNSAV.PaperTheorem
+import CNSAV.FullHistory
+
+/-! The uncoupled exactly divergence-free result on two-sided graded meshes
+is `CNSAV.main_on_graded_exact_mesh`. The explicit mesh specializes it in
+`CNSAV.main_on_explicit_exact_mesh`.
+`CNSAV.main_on_explicit_mixed_mesh` gives the additional coupled strong
+estimates. Numerical-history bounds are in `CNSAV.global_history_rate`
+and `CNSAV.full_history_stability`. -/

@@ -78,6 +78,26 @@ theorem divergence_exponent {μ : Measure Ω} {e l4 g4 linf : V → ℝ}
     (hp : 0 ≤ ε) (regime : DivergenceRegime fields ε C χ) : 1 ≤ χ := by
   rcases regime with ⟨rfl,_⟩ | ⟨rfl,_⟩ <;> linarith
 
+omit [CompleteSpace H] [CompleteSpace V] in
+/-- For exactly solenoidal velocity fields, interpolation with constant
+`C` and the skew representation of `b` control its quadratic difference
+on the predictor error `d` tested against `v`, with no inverse factor. -/
+theorem exact_quadratic_energy (J : H ≃L[ℝ] V)
+    (b : H →L[ℝ] H →L[ℝ] StrongDual ℝ H) {μ : Measure Ω} {l4 g4 linf : V → ℝ}
+    (fields : VelocityFields (E := F) μ (energyNorm J) l4 g4 linf) {C : ℝ}
+    (exactDiv : ∀ v, fields.divergence v =ᵐ[μ] 0)
+    (interp : ∀ v, l4 v ≤ C*Real.sqrt (‖v‖*energyNorm J v))
+    (skew : ∀ a v z, convectionForm J b a v z=(fields.advective a v z-fields.advective a z v)/2)
+    (d v : V) :
+    |convectionForm J b d d v| ≤ C^2*‖d‖*energyNorm J d*energyNorm J v := by
+  rw [skew,fields.exact_reverse exactDiv d v,
+    show (-fields.advective d v d-fields.advective d v d)/2 = -fields.advective d v d by ring,
+    abs_neg]
+  have sq := pow_le_pow_left₀ (fields.l4_nonneg d) (interp d) 2
+  rw [mul_pow,Real.sq_sqrt (mul_nonneg (norm_nonneg d) (show 0 ≤ energyNorm J d from norm_nonneg _))] at sq
+  nlinarith only [fields.derive_pairings.l4_l2_l4 d v d,
+    mul_le_mul_of_nonneg_right sq (show 0 ≤ energyNorm J v from norm_nonneg _)]
+
 noncomputable def quadraticConstant (C ε : ℝ) :=
   let D := C^2
   D^2*D^ε*D+D^2

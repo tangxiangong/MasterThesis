@@ -164,7 +164,8 @@ theorem grid_tau_scaling {T κ : ℝ} (hT : 0 < T) (hκ : 2 ≤ κ) (N : ℕ) :
   exact (div_le_div_iff₀ ha (by positivity)).mpr (by
     nlinarith [mul_le_mul_of_nonneg_left (grid_abscissa_bound hκ N) hT.le])
 
-private theorem grid_delta_root_scaling {T κ : ℝ} (hT : 0 < T) (hκ : 2 ≤ κ) (N : ℕ) :
+/-- Compare the startup root with the greatest step for fixed final time and grading. -/
+theorem grid_delta_root_scaling {T κ : ℝ} (hT : 0 < T) (hκ : 2 ≤ κ) (N : ℕ) :
     ((T/2)^(1/κ)/T)*gridTau T κ N ≤ (gridDelta T κ N)^(1/κ) ∧
       (gridDelta T κ N)^(1/κ) ≤ (κ*(T^(1/κ)/T))*gridTau T κ N := by
   let a := gridAbscissa κ N

@@ -12,8 +12,8 @@
    - 修正能量耗散项中的梯度与平方、相容误差项的符号和辅助变量的端点平均因子，采用积分余项公式，并在非线性误差估计中使用测试函数的梯度范数。
    - [英文勘误 PDF](correction/chapter5_smooth_corrigendum.pdf) · [Typst 源码](correction/chapter5_smooth_corrigendum.typ)
 3. **第 5 章非光滑初值扩展与形式化验证（`nonsmooth/`，由 GPT-6.2 Astra 完成）**
-   - 将分级网格 CN–SAV–FEM 分析推广至 $H^1 \cap L^\infty$ 非光滑初值，给出无条件联合能量稳定、充分条件下的 $O(\tau^2 + h^2 \sigma(t_n)^{-1/2})$ 总速度误差与强稳定性证明。
-   - 配套 **Lean 4.24.0 + Mathlib** 形式化证明工程（涵盖 1003 条声明、771 条定理，已通过公理依赖审计与 GitHub Actions CI）以及 **Julia / Gridap**（Taylor–Hood 与 Scott–Vogelius 有限元）数值验证包。
+   - 对无散度 $H^1_0$ 初值，精确无散度有限元空间在与 $h$ 无关的时间步长阈值下满足节点 $H^1$ 稳定性，局部联合平方误差为 $O(\tau^4\sigma(t_n)^{4\alpha-3})$。附加网格耦合条件给出更强的离散范数估计，并覆盖一般混合元。
+   - 配套 **Lean 4.24.0 + Mathlib** 形式化证明工程（[本地构建与公理审计记录](nonsmooth/lean/verification.txt)）以及 **Julia / Gridap**（Taylor–Hood 与 Scott–Vogelius 有限元）数值验证包。
 
 ## 目录结构
 
@@ -41,7 +41,6 @@ MasterThesis/
 │   └── chapter5_smooth_corrigendum.pdf          # 英文勘误稿 PDF
 ├── nonsmooth/                      # 第 5 章非光滑初值分析、Lean 形式化与 Julia 验证（由 GPT-6.2 Astra 完成）
 │   ├── README.md                   # 非光滑分卷详细说明（实现细节、Lean 映射、实验数据解读）
-│   ├── chapter5_nonsmooth_analysis.tex / .pdf    # 中文独立数学说明（XeLaTeX）
 │   ├── nonsmooth_cn_sav.typ / .pdf               # 英文完整手稿（Typst）
 │   ├── lean/                       # Lean 4.24.0 形式化验证工程与 verification.txt
 │   └── GradedCNSAV/                # Julia / Gridap 分级 CN–SAV 求解器、测试与 results/

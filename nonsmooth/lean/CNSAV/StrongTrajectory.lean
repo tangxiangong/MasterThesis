@@ -42,30 +42,31 @@ theorem stage_bounds (N : ℕ) (t : ℕ → ℝ) (ν γ : ℝ) (u₀ : V) (A : V
     nlinarith [mul_le_mul_of_nonneg_left (nodal _ hi).2 pos,
       mul_le_mul_of_nonneg_left (nodal _ hi.le).2 (sub_nonneg.mpr lt)]
 
-/-- Strong estimates for the actual numerical solution, given only
-the square-summed explicit load. The operator norms at the CN steps
-are tested *only at the midpoint*. -/
-theorem strong_sums_for_method (T ν γ E₀ H₀ L : ℝ)
-    (hT : 0 ≤ T) (hν : 0 < ν) (hγ : 0 ≤ γ) (hh : 0 ≤ H₀) (hl : 0 ≤ L) :
+/-- For final time, physics and initial energies fixed, the Stokes and time
+difference sums are bounded by an affine function of the load budget
+`L`. Its coefficient is uniform over trajectories and load budgets. -/
+theorem strong_sums_linear_load (T ν γ E₀ H₀ : ℝ)
+    (hT : 0 ≤ T) (hν : 0 < ν) (hγ : 0 ≤ γ) (hh : 0 ≤ H₀) :
     ∃ K ≥ 0, ∀ {H V : Type} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
       [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
       (N : ℕ) (t : ℕ → ℝ) (J : H ≃L[ℝ] V) (b : H →L[ℝ] H →L[ℝ] StrongDual ℝ H)
-      (U : ℕ → V) (S : ℕ → ℝ) (u₀ : V),
+      (U : ℕ → V) (S : ℕ → ℝ) (u₀ : V) (L : ℝ), 0 ≤ L →
       t 0=0 → t N=T → StrictMono t → ‖u₀‖^2+1 ≤ E₀ → ‖J.symm u₀‖^2 ≤ H₀ →
       Trajectory N t ν γ u₀ (fun u v => stiffnessForm J u v) (fun a z q => convectionForm J b a z q) U S →
       (∑ i ∈ Finset.range N,stepSize t i*‖stepLoad J b t U i‖^2) ≤ L →
       (∑ i ∈ Finset.range N,stepSize t i*‖stokesOperator J (stepVelocity U i)‖^2) +
       (∑ i ∈ Finset.range N,stepSize t i*‖(1/stepSize t i) • (U (i+1)-U i)‖^2) +
-      (∑ i ∈ Finset.range N,stepSize t i*((S (i+1)-S i)/stepSize t i)^2) ≤ K := by
+      (∑ i ∈ Finset.range N,stepSize t i*((S (i+1)-S i)/stepSize t i)^2) ≤ K*(1+L) := by
   let F := Real.exp (γ*T)
   let C := (1+F)*(1+Real.sqrt E₀)
-  let M := (H₀+(C^2/ν)*L)/ν
-  let K := M+(2*ν^2*M+2*C^2*L)+(2*γ^2*C^2*T+2*C^4*L)
+  let M₁ := (H₀+C^2/ν)/ν
+  let K := M₁+2*ν^2*M₁+2*C^2+2*γ^2*C^2*T+2*C^4
   have fpos : 0 ≤ F := (Real.exp_pos _).le
   have cpos : 0 ≤ C := by dsimp [C]; positivity
-  have mpos : 0 ≤ M := by dsimp [M]; positivity
+  have mpos : 0 ≤ M₁ := by dsimp [M₁]; positivity
   refine ⟨K,by dsimp [K]; positivity,?_⟩
-  intro H V _ _ _ _ _ _ N t J b U S u₀ zero last mon u0 h0 sol load
+  intro H V _ _ _ _ _ _ N t J b U S u₀ L hl zero last mon u0 h0 sol load
+  let M := (H₀+(C^2/ν)*L)/ν
   let G := stepLoad J b t U
   let k := stepSize t
   let A := stokesOperator J
@@ -111,9 +112,34 @@ theorem strong_sums_for_method (T ν γ E₀ H₀ L : ℝ)
     rw [sol.initialU,stokesOperator_energy]
     exact div_le_div_of_nonneg_right (add_le_add_right h0 _) hν.le
   change (∑ i ∈ Finset.range N,k i*‖A (stepVelocity U i)‖^2)+
-    (∑ i ∈ Finset.range N,k i*‖du i‖^2)+(∑ i ∈ Finset.range N,k i*(ds i)^2) ≤ K
+    (∑ i ∈ Finset.range N,k i*‖du i‖^2)+(∑ i ∈ Finset.range N,k i*(ds i)^2) ≤ K*(1+L)
+  apply (add_le_add (add_le_add (main.1.trans initial)
+    (main.2.1.trans (add_le_add_right (mul_le_mul_of_nonneg_left initial (by positivity : 0 ≤ 2*ν^2)) _))) main.2.2).trans
+  have massBd : M ≤ M₁*(1+L) := by
+    dsimp [M,M₁]
+    rw [div_mul_eq_mul_div (H₀+C^2/ν) ν (1+L)]
+    apply div_le_div_of_nonneg_right _ hν.le
+    nlinarith only [mul_nonneg hh hl,div_nonneg (sq_nonneg C) hν.le]
   dsimp only [K]
-  exact add_le_add (add_le_add (main.1.trans initial)
-    (main.2.1.trans (add_le_add_right (mul_le_mul_of_nonneg_left initial (by positivity : 0 ≤ 2*ν^2)) _))) main.2.2
+  linarith only [massBd,mul_le_mul_of_nonneg_left massBd (by positivity : 0 ≤ 2*ν^2),
+    sq_nonneg C,pow_nonneg cpos 4,mul_nonneg (mul_nonneg (mul_nonneg (sq_nonneg γ) (sq_nonneg C)) hT) hl]
+
+/-- Strong estimates for the actual numerical solution, given only
+the square-summed explicit load. The operator norms at the CN steps
+are tested *only at the midpoint*. -/
+theorem strong_sums_for_method (T ν γ E₀ H₀ L : ℝ)
+    (hT : 0 ≤ T) (hν : 0 < ν) (hγ : 0 ≤ γ) (hh : 0 ≤ H₀) (hl : 0 ≤ L) :
+    ∃ K ≥ 0, ∀ {H V : Type} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+      [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
+      (N : ℕ) (t : ℕ → ℝ) (J : H ≃L[ℝ] V) (b : H →L[ℝ] H →L[ℝ] StrongDual ℝ H)
+      (U : ℕ → V) (S : ℕ → ℝ) (u₀ : V),
+      t 0=0 → t N=T → StrictMono t → ‖u₀‖^2+1 ≤ E₀ → ‖J.symm u₀‖^2 ≤ H₀ →
+      Trajectory N t ν γ u₀ (fun u v => stiffnessForm J u v) (fun a z q => convectionForm J b a z q) U S →
+      (∑ i ∈ Finset.range N,stepSize t i*‖stepLoad J b t U i‖^2) ≤ L →
+      (∑ i ∈ Finset.range N,stepSize t i*‖stokesOperator J (stepVelocity U i)‖^2) +
+      (∑ i ∈ Finset.range N,stepSize t i*‖(1/stepSize t i) • (U (i+1)-U i)‖^2) +
+      (∑ i ∈ Finset.range N,stepSize t i*((S (i+1)-S i)/stepSize t i)^2) ≤ K := by
+  obtain ⟨B,hB,est⟩ := strong_sums_linear_load T ν γ E₀ H₀ hT hν hγ hh
+  exact ⟨B*(1+L),by positivity,fun N t J b U S u₀ => est N t J b U S u₀ L hl⟩
 
 end CNSAV
