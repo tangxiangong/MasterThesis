@@ -1,0 +1,23 @@
+name: LRI Lean CI
+
+on:
+  push:
+    paths:
+      - 'lri/lean/**'
+      - '.github/workflows/lean.yml'
+      - '.github/workflows/lri-lean.yml'
+  pull_request:
+    paths:
+      - 'lri/lean/**'
+      - '.github/workflows/lean.yml'
+      - '.github/workflows/lri-lean.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/lean.yml
+    with:
+      package-directory: lri/lean
