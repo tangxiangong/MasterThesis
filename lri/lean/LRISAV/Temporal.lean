@@ -918,9 +918,9 @@ private theorem raw_lrib_bound (D : TemporalBounds E J L B) (v v' u u' : H)
       exact hg.trans (add_le_add_right (mul_le_mul_of_nonneg_left hx (by positivity)) _)
     _ = _ := by ring
 
-/-- The modified energy along either numerical trajectory is bounded
-by its initial value for arbitrary nonnegative damping. -/
-theorem numerical_energy (D : TemporalBounds E J L B) (j : Variant)
+/-- A contractive filter and nonnegative damping bound the modified
+energy at each node of either numerical trajectory by its initial value. -/
+theorem numerical_energy (hE : ∀ z, ‖E z‖ ≤ ‖z‖) (j : Variant)
     (v : ℕ → H) (S : ℕ → ℝ) (N : ℕ) {τ δ : ℝ} (hδ : 0 ≤ δ)
     (steps : IsTrajectory E B j v S N τ δ) :
     ∀ n ≤ N, energy (v n) (S n) ≤ energy (v 0) (S 0) := by
@@ -929,7 +929,7 @@ theorem numerical_energy (D : TemporalBounds E J L B) (j : Variant)
   | zero => exact fun _ => le_rfl
   | succ n ih =>
     intro hn
-    exact (energy_nonincreasing _ _ _ _ hδ (D.contractive _) (steps n (by omega))).trans
+    exact (energy_nonincreasing _ _ _ _ hδ (hE _) (steps n (by omega))).trans
       (ih (by omega))
 
 private theorem bounded_raw_error (D : TemporalBounds E J L B) (j : Variant)
@@ -942,7 +942,7 @@ private theorem bounded_raw_error (D : TemporalBounds E J L B) (j : Variant)
   have hU0 (i : ℕ) (hi : i ≤ N) : ‖U i‖ ≤ D.M ^ 2 := by
     rw [pow_two]
     exact (D.physical_embedding _).trans (mul_le_mul_of_nonneg_left (hU i hi) hM)
-  have hE := numerical_energy D j v S N hδ steps n hn
+  have hE := numerical_energy D.contractive j v S N hδ steps n hn
   rw [h0, hS0, energy, energy] at hE
   have hE₀ : ‖U 0‖ ^ 2 + (1 : ℝ) ^ 2 ≤ (D.M ^ 2 + 1) ^ 2 := by
     have h := pow_le_pow_left₀ (norm_nonneg _) (hU0 0 (Nat.zero_le _)) 2

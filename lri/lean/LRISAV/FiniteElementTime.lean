@@ -61,6 +61,25 @@ noncomputable def massStokesFlow (J : V →L[ℝ] H) (K : Submodule ℝ V) [Fini
     (hJ : Function.Injective J) (t : ℝ) : massSpace J K →L[ℝ] massSpace J K :=
   NormedSpace.exp ℝ ((-t) • massStokes J K hJ)
 
+omit [CompleteSpace V] [CompleteSpace H] in
+/-- The discrete Stokes exponential is contractive in the mass norm at
+every nonnegative time. This uses positivity of the stiffness form on the
+trial space and requires no mesh estimate. -/
+theorem massStokesFlow_contractive (J : V →L[ℝ] H) (K : Submodule ℝ V) [FiniteDimensional ℝ K]
+    (hJ : Function.Injective J) {t : ℝ} (ht : 0 ≤ t) (v : massSpace J K) :
+    ‖massStokesFlow J K hJ t v‖ ≤ ‖v‖ := by
+  obtain ⟨b, μ, hμ, heq⟩ := symmetric_generator_coordinates (massStokes J K hJ).toLinearMap
+    (massStokes_symmetric J K hJ) (lower := 0) (by
+      intro z
+      rw [zero_mul, ContinuousLinearMap.coe_coe, massStokes_inner_self]
+      exact sq_nonneg _)
+  have hA : massStokes J K hJ = spectralOperator b μ := by
+    apply ContinuousLinearMap.ext
+    intro z
+    exact (heq z).trans (spectralOperator_apply b μ z).symm
+  rw [massStokesFlow, hA, ← diagonalHeat_eq_exp]
+  exact spectral_flow_contract b μ v ht hμ
+
 /-- The physical data and primitive estimates on one exactly
 divergence-free, conforming Dirichlet mesh. The Sobolev norm on V includes
 the fixed viscosity in its gradient inner product. The operator J embeds

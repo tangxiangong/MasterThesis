@@ -1,6 +1,7 @@
 import LRISAV.AppendixA
 import LRISAV.AppendixAFiniteElement
 import LRISAV.Boundary
+import LRISAV.CompactSpectrum
 import LRISAV.Complexification
 import LRISAV.Consistency
 import LRISAV.ContinuousLimit
@@ -14,6 +15,7 @@ import LRISAV.CoordinatesConformity
 import LRISAV.CoordinatesNumerics
 import LRISAV.DefectHistory
 import LRISAV.Defects
+import LRISAV.DirichletSpace
 import LRISAV.ErrorDissipation
 import LRISAV.ErrorTransfer
 import LRISAV.FiniteElement
@@ -42,6 +44,7 @@ import LRISAV.SpatialAssembly
 import LRISAV.SpatialConvection
 import LRISAV.SpectralApproximation
 import LRISAV.SpectralEnergy
+import LRISAV.SpectralGalerkin
 import LRISAV.SpectralStages
 import LRISAV.Step
 import LRISAV.Temporal

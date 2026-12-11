@@ -5,12 +5,27 @@ import Mathlib.Analysis.InnerProductSpace.Positive
 on a common Hilbert space, as used by the contour and fixed-step arguments. -/
 
 namespace LRISAV.FiniteElement
+
+open scoped RealInnerProductSpace
 variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
   [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
 
 /-- In the mass space, the variational inverse of the Dirichlet Stokes
 operator is the energy-to-mass inclusion times its adjoint. -/
 noncomputable def continuousInverse (J : V →L[ℝ] H) : H →L[ℝ] H := J.comp J.adjoint
+
+/-- The variational Stokes inverse is injective when the energy inclusion
+is injective and has dense range in the mass space. -/
+theorem continuousInverse_injective (J : V →L[ℝ] H) (hJ : Function.Injective J)
+    (hDense : DenseRange J) : Function.Injective (continuousInverse J) := by
+  intro x y hxy
+  have hadj : J.adjoint x = J.adjoint y := hJ hxy
+  have heq : (fun z : H => ⟪x, z⟫) = fun z => ⟪y, z⟫ :=
+    hDense.equalizer (continuous_const.inner continuous_id) (continuous_const.inner continuous_id)
+      (funext fun z => by
+        change ⟪x, J z⟫ = ⟪y, J z⟫
+        rw [← J.adjoint_inner_left, ← J.adjoint_inner_left, hadj])
+  exact ext_inner_right ℝ (congrFun heq)
 
 /-- Mass-space Galerkin inverse with the Ritz projection in energy space.
 This definition acts on the entire mass space, including the complement

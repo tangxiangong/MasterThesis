@@ -2,6 +2,7 @@ import LRISAV.ContinuousLimit
 import LRISAV.FiniteElementGeometry
 import LRISAV.FiniteElementTime
 import LRISAV.SpatialConvection
+import Mathlib.Analysis.Normed.Operator.Compact
 
 /-! Limits of the actual Galerkin inverse, mass projection and Sobolev lifts. -/
 
@@ -40,6 +41,25 @@ theorem finite_element_inverses_tendsto (J : V →L[ℝ] H) (hJ : Function.Injec
   · exact Eventually.of_forall fun i =>
       stokes_inverse_approximation J (K i) (M i).fortin (M i).graphRegularity
         (M i).mesh_pos.le hC hC (M i).fortin_energy2 (M i).stokes_regularity
+
+/-- A refining conforming family with a common Fortin and Stokes bound
+makes the continuous Stokes inverse compact. The discrete inverses are
+finite-rank and converge in operator norm. -/
+theorem continuous_inverse_compact_of_refinement (J : V →L[ℝ] H) (hJ : Function.Injective J)
+    (K : I → Submodule ℝ V) [∀ j, FiniteDimensional ℝ (K j)]
+    {μ : Measure E} (inc : H →ₗᵢ[ℝ] Lp E 2 μ)
+    {l : Filter I} [l.NeBot] {h : I → ℝ} {C : ℝ}
+    (mesh : ∀ j, DirichletFEMesh μ J (K j) hJ inc (h j) C)
+    (hC : 0 ≤ C) (hm : Tendsto h l (𝓝 0)) : IsCompactOperator (continuousInverse J) := by
+  apply isCompactOperator_of_tendsto (finite_element_inverses_tendsto J hJ K inc mesh hC hm)
+  exact Eventually.of_forall fun j => by
+    haveI := FiniteDimensional.proper_rclike ℝ (K j)
+    have hid : IsCompactOperator (ContinuousLinearMap.id ℝ (K j)) := by
+      apply (isCompactOperator_iff_image_closedBall_subset_compact
+        (f := (ContinuousLinearMap.id ℝ (K j)).toLinearMap) zero_lt_one).mpr
+      exact ⟨Metric.closedBall 0 1, isCompact_closedBall _ _, by simp⟩
+    exact (hid.comp_clm ((K j).orthogonalProjection.comp J.adjoint)).clm_comp
+      (J.comp (K j).subtypeL)
 
 /-- The actual finite element mass projections tend strongly to the identity
 on the solenoidal mass space. The order-`h` Fortin approximants give

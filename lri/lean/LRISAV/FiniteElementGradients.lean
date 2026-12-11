@@ -29,7 +29,7 @@ theorem dirichlet_sav_gradient_dissipation {T C L₀ Mref : ℝ}
       {hJ : Function.Injective J} {i : H →ₗᵢ[ℝ] Lp E 2 μ} {h : ℝ} {b : HilbertBasis ι ℝ H}
       {f₀ : H} (mesh : DirichletFEMesh μ J K hJ i h C)
       (exactSol : DirichletExactSpaceData b J f₀ T C Mref),
-      DirichletSpaceCompatibility mesh exactSol → ‖f₀‖ ≤ L₀ → ‖continuousInverse J f₀‖ ≤ L₀ →
+      DirichletSpaceCompatibility mesh exactSol.form → ‖f₀‖ ≤ L₀ → ‖continuousInverse J f₀‖ ≤ L₀ →
       ∃ U : ℝ → massSpace J K,
         U 0 = (massSpace J K).orthogonalProjection (continuousInverse J f₀) ∧
         (∀ t ∈ Icc 0 T, HasDerivWithinAt U

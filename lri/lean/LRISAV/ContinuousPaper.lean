@@ -1,5 +1,6 @@
 import LRISAV.FiniteElementLimit
 import LRISAV.PaperTheorem
+import LRISAV.DirichletSpace
 
 /-!
 # Continuous-space LRI-SAV nodal convergence
@@ -78,6 +79,94 @@ private theorem savTrajectory_transport {Y Z : Type*} (f : Y → Z)
 
 end NumericalTransport
 
+section Stability
+
+variable {V H X ι : Type}
+  [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
+  [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+
+/-- The spatially continuous Stokes step is contractive for positive time.
+Its output is the inclusion of an energy-space velocity, by the
+functional calculus of the inverse Stokes operator. -/
+theorem continuous_stokes_step (b : HilbertBasis ι ℝ H) (J : V →L[ℝ] H)
+    {τ : ℝ} (hτ : 0 < τ) (v : H) :
+    ‖continuousStokesFlow b J τ v‖ ≤ ‖v‖ ∧
+      continuousStokesFlow b J τ v ∈ LinearMap.range J.toLinearMap := by
+  let A := continuousInverse J
+  have hA : A.IsPositive := J.isPositive_self_comp_adjoint
+  have hE : continuousStokesFlow b J τ = realOperatorCfc b (inverseHeat τ) A := by
+    simp [continuousStokesFlow, hτ, A]
+  refine ⟨?_, ?_⟩
+  · refine (ContinuousLinearMap.le_opNorm _ v).trans ?_
+    rw [hE]
+    simpa only [one_mul] using
+      mul_le_mul_of_nonneg_right (real_inverse_stokes_filter_contraction b hτ hA) (norm_nonneg v)
+  · refine ⟨J.adjoint (realOperatorCfc b (inverseHeatGraph τ) A v), ?_⟩
+    change (A * realOperatorCfc b (inverseHeatGraph τ) A) v = continuousStokesFlow b J τ v
+    rw [real_inverse_stokes_filter_reconstruction b hτ hA, hE]
+
+/-- The two lifted continuous-space SAV trajectories obey the
+unconditional energy bound. Convection is evaluated in the space `X`
+of reconstructed velocities. LRIa has homogeneous trace at the raw
+nodes, and LRIb has homogeneous trace at the filtered stages. -/
+theorem continuous_dirichlet_sav_stability {Ω : Set Plane} {ν : ℝ} {J : V →L[ℝ] H}
+    [NormedAddCommGroup X] [NormedSpace ℝ X]
+    {i : H →ₗᵢ[ℝ] VelocityL2 Ω} (D : DirichletEnergySpace Ω ν J i)
+    (b : HilbertBasis ι ℝ H) (lift : X →L[ℝ] V) (reconstruct : H →L[ℝ] X)
+    (hR : ∀ z, lift (reconstruct z) = J.adjoint z) (B : X →L[ℝ] X →L[ℝ] H)
+    (u₀ : X) {T τ : ℝ} (hT : 0 < T) (hτ : 0 < τ) :
+    let Jx := J.comp lift
+    let F := reconstruct.comp (realOperatorCfc b (inverseHeatGraph τ) (continuousInverse J))
+    let δ := τ * T⁻¹
+    let α := fun k : ℕ => τ / sExact δ (k + 1)
+    let za := savTrajectory (fun k => liftedLriaStep Jx F B (ContinuousLinearMap.id ℝ H) δ (α k)) u₀
+    let zb := savTrajectory (fun k => liftedLribStep Jx F B (ContinuousLinearMap.id ℝ H) δ (α k))
+      (Jx u₀)
+    ∀ n,
+      energy (Jx (za n).1) (za n).2 ≤ ‖Jx u₀‖ ^ 2 + 1 ∧
+      energy (zb n).1 (zb n).2 ≤ ‖Jx u₀‖ ^ 2 + 1 ∧
+      (∃ da, HasHomogeneousDirichletTrace Ω (i (Jx (za n).1)) da) ∧
+      (∃ db, HasHomogeneousDirichletTrace Ω (i (continuousStokesFlow b J τ (zb n).1)) db) := by
+  dsimp only
+  let Jx := J.comp lift
+  let G := realOperatorCfc b (inverseHeatGraph τ) (continuousInverse J)
+  let F := reconstruct.comp G
+  let δ := τ * T⁻¹
+  let α := fun k : ℕ => τ / sExact δ (k + 1)
+  let za := savTrajectory (fun k => liftedLriaStep Jx F B (ContinuousLinearMap.id ℝ H) δ (α k)) u₀
+  let zb := savTrajectory (fun k => liftedLribStep Jx F B (ContinuousLinearMap.id ℝ H) δ (α k))
+    (Jx u₀)
+  have hδ : 0 ≤ δ := mul_nonneg hτ.le (inv_nonneg.mpr hT.le)
+  have hF (w : H) : Jx (F w) = continuousStokesFlow b J τ w := by
+    change J (lift (reconstruct (G w))) = _
+    rw [hR]
+    change (continuousInverse J * G) w = _
+    rw [show continuousInverse J * G = realOperatorCfc b (inverseHeat τ) (continuousInverse J)
+      from real_inverse_stokes_filter_reconstruction b hτ J.isPositive_self_comp_adjoint]
+    simp [continuousStokesFlow, hτ]
+  have hcontr (w : H) : ‖Jx (F w)‖ ≤ ‖w‖ := by
+    rw [hF]
+    exact (continuous_stokes_step b J hτ w).1
+  have henergy (n : ℕ) :
+      energy (Jx (za n).1) (za n).2 ≤ ‖Jx u₀‖ ^ 2 + 1 ∧
+        energy (zb n).1 (zb n).2 ≤ ‖Jx u₀‖ ^ 2 + 1 := by
+    induction n with
+    | zero => simp [za, zb, savTrajectory, energy]
+    | succ k ih =>
+      have ha := liftedLriaStep_isStep Jx F B (ContinuousLinearMap.id ℝ H)
+        (α := α k) hδ (za k)
+      have hb := liftedLribStep_isStep Jx F B (ContinuousLinearMap.id ℝ H)
+        (α := α k) hδ (zb k)
+      exact ⟨(energy_nonincreasing _ _ _ _ hδ (hcontr _) ha).trans ih.1,
+        (energy_nonincreasing _ _ _ _ hδ (hcontr _) hb).trans ih.2⟩
+  intro n
+  refine ⟨(henergy n).1, (henergy n).2, ⟨_, D.zero_trace (lift (za n).1)⟩, ?_⟩
+  change ∃ db, HasHomogeneousDirichletTrace Ω (i (continuousStokesFlow b J τ (zb n).1)) db
+  rw [← hF]
+  exact ⟨_, D.zero_trace (lift (F (zb n).1))⟩
+
+end Stability
+
 set_option maxHeartbeats 3000000 in
 set_option synthInstance.maxHeartbeats 200000 in
 /-- The continuous-space convergence theorem for both SAV variants.
@@ -100,7 +189,7 @@ theorem continuous_dirichlet_sav_error {T C L₀ Mref : ℝ}
       (shared : SharedConvectionSpace (X := X) J hJ K inc mesh)
       (B : X →L[ℝ] X →L[ℝ] H) {b : HilbertBasis ι ℝ H} {f₀ : H}
       (exactSol : DirichletExactSpaceData b J f₀ T C Mref),
-      (∀ i, DirichletSpaceCompatibility (mesh i) exactSol) →
+      (∀ i, DirichletSpaceCompatibility (mesh i) exactSol.form) →
       (∀ a v z, ⟪B a v, J z⟫ = exactSol.form (shared.energyInclusion a) (shared.energyInclusion v) z) →
       ‖f₀‖ ≤ L₀ → ‖continuousInverse J f₀‖ ≤ L₀ → Tendsto h l (𝓝 0) →
       ∀ (N : ℕ) (τ : ℝ), 0 < τ → (N : ℝ) * τ ≤ T →

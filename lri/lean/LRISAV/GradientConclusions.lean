@@ -164,7 +164,7 @@ theorem trajectory_normalized_coefficient (D : TemporalBounds E J L B) (j : Vari
   have hu : ‖U 0‖ ≤ D.M^2 := (D.physical_embedding _).trans <| by
     rw [pow_two]
     exact mul_le_mul_of_nonneg_left hU₀ hM
-  have he := numerical_energy D j v S N (mul_nonneg hτ (inv_nonneg.mpr hT.le)) steps i hi
+  have he := numerical_energy D.contractive j v S N (mul_nonneg hτ (inv_nonneg.mpr hT.le)) steps i hi
   rw [hv₀, hS₀] at he
   unfold energy at he
   have hES : S i ^ 2 ≤ (D.M^2 + 1)^2 := by

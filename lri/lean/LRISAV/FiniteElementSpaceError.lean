@@ -11,7 +11,7 @@ import LRISAV.SpatialConvection
 namespace LRISAV.FiniteElement
 
 open MeasureTheory Set
-open scoped Interval RealInnerProductSpace Topology
+open scoped ENNReal Interval RealInnerProductSpace Topology
 
 variable {V H E ι : Type}
   [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
@@ -405,21 +405,61 @@ structure DirichletExactSpaceData (b : HilbertBasis ι ℝ H) (J : V →L[ℝ] H
 variable [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E] [MeasurableSpace E]
 
 /-- Compatibility of the physical finite element fields with the common
-weak form and supremum seminorm of the exact problem. -/
+weak convection form. The form bounds use the mesh's supremum seminorm
+on both the Stokes reconstructions and the discrete fields. -/
 structure DirichletSpaceCompatibility {μ : Measure E} {J : V →L[ℝ] H}
     {K : Submodule ℝ V} [FiniteDimensional ℝ K] {hJ : Function.Injective J}
-    {i : H →ₗᵢ[ℝ] Lp E 2 μ} {h C T M : ℝ} {b : HilbertBasis ι ℝ H} {f₀ : H}
-    (mesh : DirichletFEMesh μ J K hJ i h C) (exact : DirichletExactSpaceData b J f₀ T C M) where
+    {i : H →ₗᵢ[ℝ] Lp E 2 μ} {h C : ℝ}
+    (mesh : DirichletFEMesh μ J K hJ i h C) (form : V →ₗ[ℝ] V →ₗ[ℝ] V →ₗ[ℝ] ℝ) where
   /-- Hölder bound when the advecting velocity is in the regularity span. -/
   holder_first : ∀ (a : regularVelocitySpace J K) (v z : V),
-    |exact.form (a : V) v z| ≤ C * mesh.supNorm (a : V) * ‖v‖ * ‖J z‖
+    |form (a : V) v z| ≤ C * mesh.supNorm (a : V) * ‖v‖ * ‖J z‖
   /-- Hölder bound when the test velocity is in the regularity span. -/
   holder_last : ∀ (a v : V) (z : regularVelocitySpace J K),
-    |exact.form a v (z : V)| ≤ C * ‖J a‖ * ‖v‖ * mesh.supNorm (z : V)
+    |form a v (z : V)| ≤ C * ‖J a‖ * ‖v‖ * mesh.supNorm (z : V)
   /-- The common form restricted to the mesh equals the assembled physical integral. -/
   form_eq : ∀ a v z : massSpace J K,
-    exact.form (energyCoordinate J K hJ a) (energyCoordinate J K hJ v) (energyCoordinate J K hJ z) =
+    form (energyCoordinate J K hJ a) (energyCoordinate J K hJ v) (energyCoordinate J K hJ z) =
       Pairings.advective μ (mesh.fields.velocity a) (mesh.fields.gradient v) (mesh.fields.velocity z)
+
+omit [CompleteSpace E] in
+/-- With a common physical velocity and gradient representation, the
+mesh weak form agrees with the continuous one. Hölder yields both mixed
+form bounds from the physical L² gradient and essential supremum bounds. -/
+theorem DirichletSpaceCompatibility.of_physical_fields
+    {μ : Measure E} {J : V →L[ℝ] H} {K : Submodule ℝ V} [FiniteDimensional ℝ K]
+    {hJ : Function.Injective J} {i : H →ₗᵢ[ℝ] Lp E 2 μ} {h C : ℝ}
+    (mesh : DirichletFEMesh μ J K hJ i h C)
+    {form : V →ₗ[ℝ] V →ₗ[ℝ] V →ₗ[ℝ] ℝ}
+    (gradient : V → E → E →L[ℝ] E) (hC : 0 ≤ C)
+    (hgrad : ∀ v, AEStronglyMeasurable (gradient v) μ)
+    (hgrad2 : ∀ v, eLpNorm (gradient v) 2 μ ≤ ENNReal.ofReal (C * ‖v‖))
+    (hform : ∀ a v z, form a v z = Pairings.advective μ (i (J a)) (gradient v) (i (J z)))
+    (hsup : ∀ a : regularVelocitySpace J K, eLpNorm (i (J (a : V))) ∞ μ ≤
+      ENNReal.ofReal (mesh.supNorm (a : V)))
+    (hmesh : ∀ v : massSpace J K,
+      gradient (energyCoordinate J K hJ v) =ᵐ[μ] mesh.fields.gradient v) :
+    DirichletSpaceCompatibility mesh form := by
+  have hmass (v : V) : eLpNorm (i (J v)) 2 μ = ENNReal.ofReal ‖J v‖ := by
+    rw [← Lp.enorm_def, ← ofReal_norm_eq_enorm, i.norm_map]
+  refine ⟨?_, ?_, ?_⟩
+  · intro a v z
+    rw [hform]
+    exact (Pairings.advective_holder μ _ _ _ 2 ∞ 2 2
+      (Lp.aestronglyMeasurable _) (hgrad v) (Lp.aestronglyMeasurable _)
+      (apply_nonneg mesh.supNorm _) (mul_nonneg hC (norm_nonneg _)) (norm_nonneg _)
+      (hsup a) (hgrad2 v) (hmass z).le).trans_eq (by ring)
+  · intro a v z
+    rw [hform]
+    exact (Pairings.advective_holder μ _ _ _ 2 2 1 ∞
+      (Lp.aestronglyMeasurable _) (hgrad v) (Lp.aestronglyMeasurable _)
+      (norm_nonneg _) (mul_nonneg hC (norm_nonneg _)) (apply_nonneg mesh.supNorm _)
+      (hmass a).le (hgrad2 v) (hsup z)).trans_eq (by ring)
+  · intro a v z
+    rw [hform, energyCoordinate_coe, energyCoordinate_coe, Pairings.advective, Pairings.advective]
+    apply integral_congr_ae
+    filter_upwards [mesh.physical_velocity a, mesh.physical_velocity z, hmesh v] with x ha hz hv
+    rw [ha, hz, hv]
 
 set_option maxHeartbeats 2500000 in
 private theorem finite_element_trajectory_uniform {T C L₀ : ℝ}
@@ -514,7 +554,7 @@ theorem finite_element_space_error {T C L₀ Mref : ℝ}
       {μ : Measure E} {J : V →L[ℝ] H} {K : Submodule ℝ V} [FiniteDimensional ℝ K]
       {hJ : Function.Injective J} {i : H →ₗᵢ[ℝ] Lp E 2 μ} {h : ℝ}
       (b : HilbertBasis ι ℝ H) (f₀ : H) (mesh : DirichletFEMesh μ J K hJ i h C)
-      (ref : DirichletExactSpaceData b J f₀ T C Mref) (_compat : DirichletSpaceCompatibility mesh ref)
+      (ref : DirichletExactSpaceData b J f₀ T C Mref) (_compat : DirichletSpaceCompatibility mesh ref.form)
       (U : ℝ → massSpace J K),
       ‖f₀‖ ≤ L₀ → ‖continuousInverse J f₀‖ ≤ L₀ →
       U 0 = (massSpace J K).orthogonalProjection (continuousInverse J f₀) →
