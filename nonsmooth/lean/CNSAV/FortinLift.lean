@@ -5,7 +5,9 @@ import Mathlib.LinearAlgebra.Projection
 namespace CNSAV
 open scoped RealInnerProductSpace
 
-variable {H V X E Q : Type*}
+attribute [local instance] CellGradientData.tensorAddCommGroup CellGradientData.tensorModule
+
+variable {H V E Q : Type*} {X : Type u}
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
     [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
     [NormedAddCommGroup X] [InnerProductSpace ℝ X]
@@ -61,8 +63,8 @@ theorem fortin_preserves_weak_solenoidal (Xh : Submodule ℝ X) (Qh : Submodule 
 Stokes lift. The velocity and pressure coordinates of the mixed Ritz
 projection belong to X_h and Q_h. The continuous Stokes solve is the
 assumed regular Dirichlet solution with arbitrary L² right-hand side.
-H² and W¹,⁴ quantities here are used on those regular lifts and their
-Fortin images. -/
+The cell mean, local Poincaré and polynomial inverse estimates act on
+the broken gradients. -/
 structure MixedStokesLiftAssumptions (J : H ≃L[ℝ] V) (mass : V →ₗᵢ[ℝ] E)
     (energy : H →ₗᵢ[ℝ] X) (inc : X →L[ℝ] E)
     (Xh : Submodule ℝ X) (Qh : Submodule ℝ Q) (div : X →ₗ[ℝ] Q →ₗ[ℝ] ℝ)
@@ -74,20 +76,26 @@ structure MixedStokesLiftAssumptions (J : H ≃L[ℝ] V) (mass : V →ₗᵢ[ℝ
   ritzPressure : X → Q → Qh
   h2 : E → ℝ
   pressureH1 : Q → ℝ
-  w14 : X → ℝ
   energyRange : LinearMap.range energy.toLinearMap = weakDiscreteVelocitySpace Xh Qh div
   commuting : ∀ z, inc (energy z)=mass (J z)
   inverse : ∀ z : Xh, ‖(z:X)‖ ≤ (C/h)*‖inc (z:X)‖
-  gradientInverse : ∀ z : Xh, grad4 (z:X) ≤ (C/Real.sqrt h)*‖(z:X)‖
   fortinPressure : ∀ u (q : Qh), div ((fortin u):X) (q:Q)=div u (q:Q)
   fortinOrderOne : ∀ u : X,
     ‖inc (u-(fortin u:X))‖ + h*‖u-(fortin u:X)‖ ≤ C*h*‖u‖
-  fortinOrderTwo : ∀ f,
-    ‖inc (liftVelocity f-(fortin (liftVelocity f):X))‖ +
-      h*‖liftVelocity f-(fortin (liftVelocity f):X)‖ ≤ C*h^2*h2 f
-  grad4_le_w14 : ∀ f, grad4 (fortin (liftVelocity f):X) ≤ w14 (fortin (liftVelocity f):X)
-  fortinW14 : ∀ f, w14 (fortin (liftVelocity f):X) ≤ C*w14 (liftVelocity f)
-  w14_poincare : ∀ f, w14 (liftVelocity f) ≤ C*grad4 (liftVelocity f)
+  /-- Tensor coordinates for the broken gradient and the cell means. -/
+  cells : CellGradientData X
+  /-- The tensor L⁴ seminorm represents the discrete velocity gradient. -/
+  discreteGrad4 : ∀ z : Xh, cells.l4 (cells.gradient (z:X)) = grad4 (z:X)
+  /-- The cell mean contracts the L⁴ norm of each Stokes lift gradient. -/
+  average_l4 : ∀ f, cells.l4 (cells.average (cells.gradient (liftVelocity f))) ≤ grad4 (liftVelocity f)
+  /-- The L² error of the cell mean follows from elementwise Poincaré. -/
+  average_l2_error : ∀ f, cells.l2 (cells.gradient (liftVelocity f) -
+    cells.average (cells.gradient (liftVelocity f))) ≤ C*h*h2 f
+  /-- A broken polynomial gradient minus a cell constant satisfies the
+  L²-to-L⁴ inverse inequality. -/
+  cell_inverse : ∀ (z : Xh) f,
+    let r := cells.gradient (z:X) - cells.average (cells.gradient (liftVelocity f))
+    cells.l4 r ≤ (C/Real.sqrt h)*cells.l2 r
   h2_nonneg : ∀ f, 0 ≤ h2 f
   pressure_nonneg : ∀ p, 0 ≤ pressureH1 p
   regularity : ∀ f, h2 f+pressureH1 (liftPressure f) ≤ C*‖f‖
@@ -282,7 +290,7 @@ private theorem energy_error_of_full_approximation {e₀ e₁ h C K : ℝ} (hh :
 
 set_option maxHeartbeats 900000 in
 /-- Supply the Stokes-lifting estimates from the raw mixed weak tests
-and original Fortin/Stokes approximation bounds. All constants depend
+and the Fortin, Ritz and elementwise gradient bounds. All constants depend
 only on the uniform input C. -/
 noncomputable def mixedStokesLiftData
     (data : MixedStokesLiftAssumptions J mass energy inc Xh Qh div grad4 h C)
@@ -292,7 +300,6 @@ noncomputable def mixedStokesLiftData
   have c0 := zero_le_one.trans hC
   have cD : C ≤ D := by dsimp [D,mixedLiftConstant]; linarith only [sq_nonneg C]
   have cD₁ : 1+C ≤ D := by dsimp [D,mixedLiftConstant]; linarith only [sq_nonneg C]
-  have cD₂ : C^2 ≤ D := by dsimp [D,mixedLiftConstant]; linarith only [c0]
   let force := fun v => mass (stokesOperator J v)
   let lift := fun v => (⟨data.liftVelocity (force v),
     (mem_solenoidalSpace div _).mpr (data.continuousDivergence (force v))⟩ : solenoidalSpace div)
@@ -306,52 +313,42 @@ noncomputable def mixedStokesLiftData
       commuting := data.commuting
       inverse := fun v => (inverse_on_mass_space data v).trans
         (mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right cD hh.le) (norm_nonneg v))
-      gradientInverse := ?_
       fortinL2 := ?_
       fortinH1 := ?_
-      fortinOrderTwo := ?_
-      fortinW14 := ?_
+      cells := data.cells
+      discreteGrad4 := ?_
+      average_l4 := fun v => data.average_l4 (force v)
+      average_l2_error := ?_
+      cell_inverse := ?_
       regularity := ?_
       pressure_nonneg := fun _ => data.pressure_nonneg _
-      continuousTest := ?_
       mixedProjectionTest := ?_
       stokesApprox := ?_
       continuousGN := ?_ }
-  · intro v
-    let vh : Xh := ⟨energy v,(mem_weakDiscreteVelocitySpace Xh Qh div _).mp
-      (energy_mem_weak_discrete energy data.energyRange v) |>.1⟩
-    have p := data.gradientInverse vh
-    change grad4 (energy v) ≤ (C/Real.sqrt h)*‖energy v‖ at p
-    rw [energy.norm_map] at p
-    exact p.trans (mul_le_mul_of_nonneg_right
-      (div_le_div_of_nonneg_right cD (Real.sqrt_nonneg h)) (norm_nonneg _))
   · intro z
     exact (fortin_first_order data hh z).1.trans (by
       linarith only [mul_le_mul_of_nonneg_right cD (mul_nonneg hh.le (norm_nonneg (z:X)))])
   · intro z
     exact (fortin_first_order data hh z).2.trans (mul_le_mul_of_nonneg_right cD₁ (norm_nonneg _))
+  · intro w
+    let wh : Xh := ⟨energy w,(mem_weakDiscreteVelocitySpace Xh Qh div _).mp
+      (energy_mem_weak_discrete energy data.energyRange w) |>.1⟩
+    exact data.discreteGrad4 wh
   · intro v
-    rw [show energy (F (lift v))=(data.fortin (data.liftVelocity (force v)):X) from
-      mixedFortinCoordinates_spec data (lift v)]
-    have p := energy_error_of_full_approximation hh (norm_nonneg _) (data.fortinOrderTwo (force v))
-    exact p.trans (by
-      linarith only [mul_le_mul_of_nonneg_right cD (mul_nonneg hh.le (data.h2_nonneg (force v)))])
-  · intro v
-    rw [show energy (F (lift v))=(data.fortin (data.liftVelocity (force v)):X) from
-      mixedFortinCoordinates_spec data (lift v)]
-    have p := (data.grad4_le_w14 (force v)).trans ((data.fortinW14 (force v)).trans
-      (mul_le_mul_of_nonneg_left (data.w14_poincare (force v)) c0))
-    exact p.trans (by
-      linarith only [mul_le_mul_of_nonneg_right cD₂ (apply_nonneg grad4 (lift v:X))])
+    exact (data.average_l2_error (force v)).trans
+      (mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_right cD hh.le) (data.h2_nonneg (force v)))
+  · intro w v
+    let wh : Xh := ⟨energy w,(mem_weakDiscreteVelocitySpace Xh Qh div _).mp
+      (energy_mem_weak_discrete energy data.energyRange w) |>.1⟩
+    let r := data.cells.gradient (wh:X) - data.cells.average (data.cells.gradient (lift v:X))
+    exact (data.cell_inverse wh (force v)).trans
+      (mul_le_mul_of_nonneg_right
+        (div_le_div_of_nonneg_right cD (Real.sqrt_nonneg h)) (apply_nonneg data.cells.l2 r))
   · intro v
     have p := data.regularity (force v)
     rw [show force v=mass (stokesOperator J v) from rfl,mass.norm_map] at p
     exact p.trans (mul_le_mul_of_nonneg_right cD (norm_nonneg _))
-  · intro v
-    have p := data.continuousMomentum (force v) (lift v:X)
-    rw [data.continuousDivergence (force v) (data.liftPressure (force v)),sub_zero,
-      real_inner_self_eq_norm_sq] at p
-    exact p
   · intro v z
     rw [test_stokesOperator,ContinuousLinearEquiv.symm_apply_apply]
   · intro v

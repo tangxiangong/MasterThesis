@@ -785,6 +785,58 @@ private noncomputable def refinedVelocityConst (M T : ℝ) : ℝ :=
 section Passes
 variable {E J L : H →ₗ[ℝ] H} {B : H →ₗ[ℝ] H →ₗ[ℝ] H}
 
+/-! The common stage is compared with the unfiltered reference at the same node. -/
+
+/-- Applying the convection-stage filter to the numerical velocity update
+gives the same recursion in both SAV variants. -/
+theorem common_stage_step (E : H →ₗ[ℝ] H) (B : H →ₗ[ℝ] H →ₗ[ℝ] H)
+    (j : Variant) (v v' : H) {τ δ s S₀ S : ℝ}
+    (step : IsStep (E v) (force E (fun a b => B a b) v j) δ (τ / s) S₀ v' S) :
+    stageFilter E j v' =
+      E (stageFilter E j v) - (τ / s * S) • E (B (stageFilter E j v) (stageFilter E j v)) := by
+  rw [step.1, velocity, force_eq_stage, map_sub, map_smul, stage_comm, stage_force_filter]
+
+/-- Recovery of the unfiltered LRIb node relative to the unfiltered
+reference. The term `u - u'` includes the Stokes increment of the reference. -/
+theorem lrib_raw_error_unfiltered (E : H →ₗ[ℝ] H) (B : H →ₗ[ℝ] H →ₗ[ℝ] H)
+    (v v' u u' : H) {τ δ s S₀ S : ℝ}
+    (step : IsStep (E v) (force E (fun a b => B a b) v .b) δ (τ / s) S₀ v' S) :
+    v' - u' = (E v - u) + (u - u') - (τ / s * S) • B (E v) (E v) := by
+  rw [step.1, velocity, force]
+  abel
+
+/-- The exact stage-error increment against an unfiltered reference.
+The defect is the LRIa defect for either variant. -/
+theorem common_stage_error_step (E : H →ₗ[ℝ] H) (B : H →ₗ[ℝ] H →ₗ[ℝ] H)
+    (j : Variant) (v v' u u' : H) {τ δ s S₀ S : ℝ} (hs : s ≠ 0)
+    (step : IsStep (E v) (force E (fun a b => B a b) v j) δ (τ / s) S₀ v' S) :
+    stageFilter E j v' - u' =
+      E (stageFilter E j v - u) - τ • E (stageSource E B .a (stageFilter E j v) u s S) -
+        (u' - velocity (E u) (E (B u u)) τ 1) := by
+  have hcoeff : τ / s * S = τ + τ * ((S - s) / s) := by
+    field_simp [hs]
+    ring
+  rw [common_stage_step E B j _ _ step, hcoeff]
+  simp only [stageSource, stageFilter, LinearMap.id_apply, velocity, mul_one,
+    map_sub, map_add, map_smul, add_smul, smul_add, smul_sub, smul_smul]
+  abel
+
+/-- The accumulated stage error carries a homogeneous contribution
+from its initial value, which may be nonzero for LRIb. -/
+theorem propagated_error_with_initial (E F : H →ₗ[ℝ] H) (τ : ℝ)
+    (x g R : ℕ → H) (N : ℕ)
+    (step : ∀ i < N, x (i + 1) = E (x i) - τ • F (g i) - R i) :
+    ∀ n ≤ N, x n = (E ^ n) (x 0) - τ • propagated E (fun i => F (g i)) n -
+      propagated E R n := by
+  intro n
+  induction n with
+  | zero => simp [propagated]
+  | succ n ih =>
+    intro hn
+    rw [step n (by omega), ih (by omega), propagated_succ, propagated_succ,
+      map_sub, map_sub, map_smul, smul_add, pow_succ', Module.End.mul_apply]
+    abel
+
 private theorem s_horizon_of_le {δ : ℝ} {n N : ℕ} (hδ : 0 ≤ δ) (hn : n ≤ N)
     (horizon : (N : ℝ) * δ ≤ 1) : (n : ℝ) * δ ≤ 1 :=
   (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hn) hδ).trans horizon
@@ -841,11 +893,13 @@ private theorem coarse_velocity_bound (D : TemporalBounds E J L B) (j : Variant)
 private theorem refined_velocity_bound (D : TemporalBounds E J L B) (j : Variant)
     (v U : ℕ → H) (S : ℕ → ℝ) (n N : ℕ) {τ δ T K : ℝ} (hτ : 0 < τ)
     (hδ : 0 ≤ δ) (horizon : (N : ℝ) * δ ≤ 1) (hn : n ≤ N) (hT : (N : ℝ) * τ ≤ T)
-    (h0 : v 0 = U 0) (steps : IsTrajectory E B j v S N τ δ)
+    (R : H)
+    (heq : stageError E j v U n = -τ • propagated E
+      (fun i => E (stageSource E B j (v i) (U i) (sExact δ (i + 1)) (S (i + 1)))) n - R)
     (hL : ∀ m : ℕ, 0 < m → ∀ z, ‖L ((E ^ m) z)‖ ≤
       D.M * (((m : ℝ) * τ) ^ (-(1 / 2 : ℝ))) * ‖z‖)
     (hU : ∀ i ≤ N, ‖J (U i)‖ ≤ D.M)
-    (hdef : ‖stageDefectHistory E B j U τ n‖ ≤ K * τ)
+    (hdef : ‖R‖ ≤ K * τ)
     (hsmall : ∀ i < n, ‖J (stageError E j v U i)‖ ≤ 1) :
     ‖stageError E j v U n‖ ≤ K * τ +
       ∑ i ∈ range n, (refinedVelocityConst D.M T * τ) * lagPower τ (1 / 2) n i *
@@ -858,11 +912,10 @@ private theorem refined_velocity_bound (D : TemporalBounds E J L B) (j : Variant
   have hM : 0 ≤ D.M := zero_le_one.trans D.one_le
   have hT₀ := (mul_nonneg (Nat.cast_nonneg N) hτ.le).trans hT
   have hTn := (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hn) hτ.le).trans hT
-  have heq := stage_error_history E B j v U S N τ δ h0 steps n hn
-  have hnorm : ‖x n‖ ≤ ‖stageDefectHistory E B j U τ n‖ +
+  have hnorm : ‖x n‖ ≤ ‖R‖ +
       ∑ i ∈ range n, τ * ‖(E ^ (n - i)) (g i)‖ := by
     simpa only [LinearMap.id_apply] using propagated_norm_bound E LinearMap.id g
-      (stageDefectHistory E B j U τ) x n hτ.le heq
+      (fun _ => R) x n hτ.le heq
   refine hnorm.trans (add_le_add hdef (sum_le_sum ?_))
   intro i hi
   have hin := mem_range.mp hi
@@ -931,6 +984,111 @@ theorem numerical_energy (hE : ∀ z, ‖E z‖ ≤ ‖z‖) (j : Variant)
     intro hn
     exact (energy_nonincreasing _ _ _ _ hδ (hE _) (steps n (by omega))).trans
       (ih (by omega))
+
+private noncomputable def commonScalarConstant (M κ : ℝ) : ℝ :=
+  κ ^ 2 + Real.exp 1 * (4 * M ^ 3) *
+    (4 + 2 * M + Real.exp 1 * (3 * M ^ 2 + 4) * (4 * M ^ 3))
+
+private theorem common_scalar_error (D : TemporalBounds E J L B) (j : Variant)
+    (v v' u : H) (S₀ S : ℝ) (i : ℕ) {τ κ : ℝ}
+    (hτ : 0 ≤ τ) (hκ : 0 ≤ κ)
+    (horizon : ((i + 1 : ℕ) : ℝ) * (τ * κ) ≤ 1)
+    (hu : ‖J u‖ ≤ D.M) (hinc : ‖E u - u‖ ≤ D.M * τ)
+    (hx : ‖J (stageFilter E j v - u)‖ ≤ 1) (hS : |S| ≤ 3 * D.M ^ 2 + 4)
+    (step : IsStep (E v) (force E (fun a b => B a b) v j) (τ * κ)
+      (τ / sExact (τ * κ) (i + 1)) S₀ v' S) :
+    |S - sExact (τ * κ) (i + 1)| ≤ |S₀ - sExact (τ * κ) i| +
+      commonScalarConstant D.M κ * τ * (‖stageFilter E j v - u‖ + τ) := by
+  let Y := stageFilter E j v
+  let x := ‖Y - u‖
+  let f := force E (fun a b => B a b) v j
+  let F := 4 * D.M ^ 3
+  let s := sExact (τ * κ) (i + 1)
+  let s₀ := sExact (τ * κ) i
+  let α := τ / s
+  let A := Real.exp 1
+  let Smax := 3 * D.M ^ 2 + 4
+  have hM : 0 ≤ D.M := zero_le_one.trans D.one_le
+  have hF : 0 ≤ F := by unfold F; positivity
+  have hSmax : 0 ≤ Smax := by unfold Smax; positivity
+  have hA : 0 ≤ A := (Real.exp_pos _).le
+  have hx₀ : 0 ≤ x := norm_nonneg _
+  have hY : ‖J Y‖ ≤ 2 * D.M := by
+    have h := norm_add_le (J (Y - u)) (J u)
+    rw [← map_add, sub_add_cancel] at h
+    change ‖J (Y - u)‖ ≤ 1 at hx
+    linarith [D.one_le]
+  have hG : ‖B Y Y‖ ≤ F := (convection_stage_bounds D Y u hY hu).1
+  have hf : ‖f‖ ≤ F := by
+    dsimp only [f]
+    rw [force_eq_stage]
+    exact (norm_forceFilter D j _).trans hG
+  have hα : 0 ≤ α := div_nonneg hτ (Real.exp_pos _).le
+  have hαA : α ≤ A * τ := by
+    dsimp [α, A, s]
+    rw [div_eq_mul_inv, mul_comm (Real.exp 1)]
+    exact mul_le_mul_of_nonneg_left (inv_sExact_le (i + 1) horizon) hτ
+  have hpair : |⟪f, E v⟫| ≤ F * (4 * x + 2 * D.M * τ) := by
+    cases j with
+    | b =>
+      change |⟪B (E v) (E v), E v⟫| ≤ _
+      rw [D.skew, abs_zero]
+      positivity
+    | a =>
+      change |⟪E (B v v), E v⟫| ≤ _
+      have heq : ⟪E (B v v), E v⟫ = ⟪B v v, E (E v) - v⟫ := by
+        rw [D.symmetric, inner_sub_right, D.skew, sub_zero]
+      rw [heq]
+      have hEv : ‖E v - v‖ ≤ 2 * x + D.M * τ := by
+        rw [show E v - v = E (v - u) + (E u - u) - (v - u) by
+          rw [map_sub]; abel]
+        have h := (norm_sub_le (E (v - u) + (E u - u)) (v - u)).trans
+          (add_le_add_right (norm_add_le _ _) _)
+        have he := D.contractive (v - u)
+        change ‖E (v - u)‖ ≤ x at he
+        change ‖E (v - u) + (E u - u) - (v - u)‖ ≤ ‖E (v - u)‖ + ‖E u - u‖ + x at h
+        linarith only [h, he, hinc]
+      have hEE : ‖E (E v) - v‖ ≤ 4 * x + 2 * D.M * τ := by
+        rw [show E (E v) - v = E (E v - v) + (E v - v) by rw [map_sub]; abel]
+        linarith only [norm_add_le (E (E v - v)) (E v - v), D.contractive (E v - v), hEv]
+      have hG' : ‖B v v‖ ≤ F := hG
+      exact (abs_real_inner_le_norm _ _).trans
+        (mul_le_mul hG' hEE (norm_nonneg _) hF)
+  have hp : |⟪f, v'⟫| ≤ F * (4 * x + (2 * D.M + A * Smax * F) * τ) := by
+    change IsStep (E v) f (τ * κ) α S₀ v' S at step
+    rw [step.1, velocity, inner_sub_right, real_inner_smul_right, real_inner_self_eq_norm_sq]
+    have hb : |α * S * ‖f‖ ^ 2| ≤ (A * τ) * Smax * F ^ 2 := by
+      simp only [abs_mul, abs_of_nonneg hα, abs_of_nonneg (sq_nonneg ‖f‖)]
+      gcongr
+    calc
+      _ ≤ |⟪f, E v⟫| + |α * S * ‖f‖ ^ 2| := abs_sub _ _
+      _ ≤ _ := (add_le_add hpair hb).trans (le_of_eq (by ring))
+  have hdiff : (1 + τ * κ) * (S - s) =
+      (S₀ - s₀) + α * ⟪f, v'⟫ - (s - s₀ + (τ * κ) * s) := by
+    have hs := step.2
+    change S - S₀ = -(τ * κ) * S + α * ⟪f, v'⟫ at hs
+    linear_combination hs
+  have he := exact_scalar_backward_defect (mul_nonneg hτ hκ) i
+  change |s - s₀ + (τ * κ) * s| ≤ (τ * κ) ^ 2 at he
+  calc
+    |S - s| ≤ (1 + τ * κ) * |S - s| :=
+      le_mul_of_one_le_left (abs_nonneg _) (by linarith only [mul_nonneg hτ hκ])
+    _ = |(1 + τ * κ) * (S - s)| := by
+      rw [abs_mul, abs_of_nonneg (show 0 ≤ 1 + τ * κ by positivity)]
+    _ ≤ |S₀ - s₀| + |α * ⟪f, v'⟫| + |s - s₀ + (τ * κ) * s| := by
+      rw [hdiff]
+      exact (abs_sub _ _).trans (add_le_add_right (abs_add_le _ _) _)
+    _ ≤ |S₀ - s₀| + (A * τ) * (F * (4 * x + (2 * D.M + A * Smax * F) * τ)) +
+        (τ * κ) ^ 2 := by
+      rw [abs_mul, abs_of_nonneg hα]
+      exact add_le_add (add_le_add_left (mul_le_mul hαA hp (abs_nonneg _) (by positivity)) _) he
+    _ ≤ _ := by
+      have h₁ : 0 ≤ κ ^ 2 * τ * x := by positivity
+      have h₂ : 0 ≤ A * F * (2 * D.M + A * Smax * F) * τ * x := by positivity
+      have h₃ : 0 ≤ A * F * 4 * τ ^ 2 := by positivity
+      change _ ≤ |S₀ - s₀| +
+        (κ ^ 2 + A * F * (4 + 2 * D.M + A * Smax * F)) * τ * (x + τ)
+      linarith only [h₁, h₂, h₃]
 
 private theorem bounded_raw_error (D : TemporalBounds E J L B) (j : Variant)
     (v U : ℕ → H) (S : ℕ → ℝ) (N : ℕ) {τ δ : ℝ} (hδ : 0 ≤ δ)
@@ -1128,7 +1286,8 @@ theorem galerkin_temporal_error {M K β T : ℝ} (hM₁ : 1 ≤ M) (hK : 0 ≤ K
         have hstage : Xf m ≤ K * τ + ∑ i ∈ range m,
             (Cf * τ) * lagPower τ βf m i * (Xf i + η (i + 1)) := by
           simpa only [hDM] using refined_velocity_bound D j v U S m N hτ hδ hδN hm hgrid
-            hv0 steps (by simpa only [hDM] using hL) (by simpa only [hDM] using hU)
+            _ (stage_error_history E B j v U S N τ δ hv0 steps m hm)
+            (by simpa only [hDM] using hL) (by simpa only [hDM] using hU)
             (hdef₀ hτ₁ m hm) (fun i hi => hxSmall i (hi.le.trans hm))
         have hmT := (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hm) hτ.le).trans hgrid
         have hsum := combined_stage_scalar Xf η m hτ hτ₁ hβf₀ hmT hCs hCf hxF hη heta0
@@ -1194,5 +1353,261 @@ theorem galerkin_temporal_error {M K β T : ℝ} (hM₁ : 1 ≤ M) (hK : 0 ≤ K
         exact (div_mul_cancel₀ _ hτ₀.ne').symm
       _ ≤ Cbig * τ := mul_le_mul_of_nonneg_left hbig hCbig
       _ ≤ C * τ := mul_le_mul_of_nonneg_right hCbig' hτ.le
+
+set_option maxHeartbeats 1000000 in
+/-- A single physical-norm error estimate closes the common stage recursion
+for both SAV variants. The unfiltered reference contributes one accumulated
+quadrature defect. Smoothing on the final step yields the stage graph bound. -/
+theorem common_galerkin_temporal_error {M K β T : ℝ} (hM₁ : 1 ≤ M) (hK : 0 ≤ K)
+    (hβ₁ : β < 1) (hT : 0 < T) :
+    ∃ τ₀ > 0, ∃ C ≥ 0, ∀ {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+      (E J L : V →ₗ[ℝ] V) (B : V →ₗ[ℝ] V →ₗ[ℝ] V) (D : TemporalBounds E J L B),
+      D.M = M → ∀ (j : Variant) (v U : ℕ → V) (S : ℕ → ℝ) (N : ℕ) (τ : ℝ),
+      0 < τ → (N : ℝ) * τ ≤ T → v 0 = U 0 → S 0 = 1 →
+      IsTrajectory E B j v S N τ (τ * T⁻¹) →
+      (∀ z, ‖J (E z)‖ ≤ M * τ ^ (-β) * ‖z‖) →
+      (∀ m : ℕ, 0 < m → ∀ z, ‖L ((E ^ m) z)‖ ≤
+        M * (((m : ℝ) * τ) ^ (-(1 / 2 : ℝ))) * ‖z‖) →
+      (∀ i ≤ N, ‖J (U i)‖ ≤ M) →
+      (∀ i < N, ‖U (i + 1) - U i‖ + ‖E (U i) - U i‖ ≤ M * τ) →
+      ‖stageFilter E j (v 0) - U 0‖ ≤ K * τ →
+      ‖J (stageFilter E j (v 0) - U 0)‖ ≤ K * τ ^ (1 - β) →
+      (∀ n ≤ N, ‖stageDefectHistory E B .a U τ n‖ ≤ K * τ) →
+      (∀ i < N, ‖J (velocityDefect E B .a τ U i)‖ ≤ K * τ ^ (1 - β)) →
+      (∀ n ≤ N, ‖v n - U n‖ + |savError (τ * T⁻¹) S n| ≤ C * τ) ∧
+      (τ ≤ τ₀ → ∀ n ≤ N, ‖J (stageFilter E j (v n) - U n)‖ ≤ C * τ ^ (1 - β)) := by
+  let κ := T⁻¹
+  let b : ℝ := 1 / 2
+  let Cs := commonScalarConstant M κ
+  let Cf := refinedVelocityConst M T
+  let W := Cf * (1 + Cs) + Cs * T ^ b
+  let Af := weakSingularGronwallFactor W b T * (2 * K + 1)
+  let F := 4 * Real.exp 1 * M ^ 3
+  let Smax := 3 * M ^ 2 + 4
+  let Close := M * (Af + 3 * M ^ 2 + F * Af) + K
+  let Cr := 2 * Af + M + F * Smax
+  have hM : 0 ≤ M := zero_le_one.trans hM₁
+  have hκ : 0 ≤ κ := inv_nonneg.mpr hT.le
+  have hb₀ : 0 ≤ b := by norm_num [b]
+  have hb₁ : b < 1 := by norm_num [b]
+  have hCs : 0 ≤ Cs := by unfold Cs commonScalarConstant; positivity
+  have hCf : 0 ≤ Cf := by unfold Cf refinedVelocityConst; positivity
+  have hW : 0 ≤ W := by unfold W; positivity
+  have hG : 0 ≤ weakSingularGronwallFactor W b T :=
+    zero_le_one.trans (one_le_weak_singular_gronwall_factor hW hb₁ hT.le)
+  have hAf : 0 ≤ Af := by unfold Af; positivity
+  have hF : 0 ≤ F := by unfold F; positivity
+  have hSmax : 0 ≤ Smax := by unfold Smax; positivity
+  have hClose : 0 ≤ Close := by unfold Close; positivity
+  have hCr : 0 ≤ Cr := by unfold Cr; positivity
+  let d := min 1 (weakSingularBlockLength W b)
+  have hd : 0 < d := lt_min zero_lt_one (weak_singular_block_length_pos hW hb₁)
+  obtain ⟨τ₀, hτ₀, hτ₀d, hcap⟩ :=
+    exists_power_step_threshold hClose hd zero_lt_one (sub_pos.mpr hβ₁)
+  let Cbig := (3 * M ^ 2 + 3) / τ₀
+  let C := Cr + Close + Cbig
+  have hCbig : 0 ≤ Cbig := by unfold Cbig; positivity
+  have hC : 0 ≤ C := by unfold C; positivity
+  have hCraw : Cr ≤ C := by unfold C; linarith
+  have hCclose : Close ≤ C := by unfold C; linarith
+  have hCb : Cbig ≤ C := by unfold C; linarith
+  refine ⟨τ₀, hτ₀, C, hC, ?_⟩
+  intro V _ _ E J L B D hDM j v U S N τ hτ hgrid hv0 hS0 steps hJ hL hU hinc hx0 hJx0 hdef₀ hdefβ
+  let δ := τ * κ
+  let Y := fun n => stageFilter E j (v n)
+  let x := fun n => Y n - U n
+  let X := fun n => ‖x n‖
+  let η := fun n => |savError δ S n|
+  let Z := fun n => X n + η n + τ
+  let R := fun i => velocityDefect E B .a τ U i
+  let g := fun i => stageSource E B .a (Y i) (U i) (sExact δ (i + 1)) (S (i + 1))
+  let χ := fun n => stageDefectHistory E B .a U τ n
+  have hδ : 0 ≤ δ := mul_nonneg hτ.le hκ
+  have hδN : (N : ℝ) * δ ≤ 1 := by
+    change (N : ℝ) * (τ * T⁻¹) ≤ 1
+    rw [← mul_assoc, ← mul_inv_cancel₀ hT.ne']
+    exact mul_le_mul_of_nonneg_right hgrid hκ
+  have hη0 : η 0 = 0 := by simp [η, savError, sExact, hS0]
+  have hη (n : ℕ) : 0 ≤ η n := abs_nonneg _
+  have hX (n : ℕ) : 0 ≤ X n := norm_nonneg _
+  have hU' (i : ℕ) (hi : i ≤ N) : ‖J (U i)‖ ≤ D.M := by rw [hDM]; exact hU i hi
+  have hUb (n : ℕ) (hn : n ≤ N) :
+      ‖v n - U n‖ + η n ≤ 3 * M ^ 2 + 3 := by
+    simpa only [hDM] using bounded_raw_error D j v U S N hδ hv0 hS0 steps hU' n hn
+  have hSav (n : ℕ) (hn : n ≤ N) : |S n| ≤ Smax := by
+    have hs : sExact δ n ≤ 1 :=
+      Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (Nat.cast_nonneg n)) hδ)
+    have ha := abs_add_le (S n - sExact δ n) (sExact δ n)
+    rw [sub_add_cancel, abs_of_nonneg (show 0 ≤ sExact δ n from (Real.exp_pos _).le)] at ha
+    have hb := hUb n hn
+    dsimp only [Smax]
+    change |S n| ≤ |S n - sExact δ n| + sExact δ n at ha
+    change |S n| ≤ η n + sExact δ n at ha
+    linarith only [ha, hs, hb, norm_nonneg (v n - U n)]
+  have hscalar (i : ℕ) (hi : i < N) (hx : ‖J (x i)‖ ≤ 1) :
+      η (i + 1) ≤ η i + Cs * τ * (X i + τ) := by
+    have hinc' : ‖E (U i) - U i‖ ≤ D.M * τ := by
+      rw [hDM]
+      linarith only [hinc i hi, norm_nonneg (U (i + 1) - U i)]
+    simpa only [hDM] using common_scalar_error D j (v i) (v (i + 1)) (U i)
+      (S i) (S (i + 1)) i hτ.le hκ
+      (s_horizon_of_le hδ (by omega) hδN) (hU' i hi.le) hinc' hx
+      (by simpa only [hDM] using hSav (i + 1) (by omega)) (steps i hi)
+  have hrec (i : ℕ) (hi : i < N) : x (i + 1) = E (x i) - τ • E (g i) - R i := by
+    simpa only [x, Y, g, R, velocityDefect, force] using common_stage_error_step E B j
+      (v i) (v (i + 1)) (U i) (U (i + 1)) (Real.exp_pos _).ne' (steps i hi)
+  have hhistory (n : ℕ) (hn : n ≤ N) :
+      stageError E .a Y U n =
+        -τ • propagated E (fun i => E (g i)) n - (χ n - (E ^ n) (x 0)) := by
+    have heq := propagated_error_with_initial E E τ x g R N hrec n hn
+    change x n = _
+    change x n = _ - _ - χ n at heq
+    rw [heq, neg_smul]
+    abel
+  by_cases hsmall : τ ≤ τ₀
+  · have hdle := hsmall.trans hτ₀d
+    have hτ₁ : τ ≤ 1 := hdle.trans (min_le_left _ _)
+    have hτf : τ ≤ weakSingularBlockLength W b := hdle.trans (min_le_right _ _)
+    have hbase (n : ℕ) (hn : n ≤ N) : ‖χ n - (E ^ n) (x 0)‖ ≤ (2 * K) * τ := by
+      have hi := (pow_contractive D n (x 0)).trans hx0
+      linarith only [norm_sub_le (χ n) ((E ^ n) (x 0)), hdef₀ n hn, hi]
+    have hprefix (n : ℕ) (hn : n ≤ N) (hpast : ∀ i < n, ‖J (x i)‖ ≤ 1) :
+        ∀ i ≤ n, Z i ≤ Af * τ := by
+      have hnt := (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hn) hτ.le).trans hgrid
+      have hAf₀ : 0 ≤ (2 * K + 1) * τ := by positivity
+      have hbnd := weak_singular_gronwall Z n hτ hW hb₀ hb₁ hAf₀ hnt hτf
+      have hstep (m : ℕ) (hm : m ≤ n) : Z m ≤ (2 * K + 1) * τ +
+          ∑ l ∈ range m, weakSingularKernel τ W b l * Z (m - 1 - l) := by
+        have hmN := hm.trans hn
+        have hstage : X m ≤ (2 * K) * τ + ∑ i ∈ range m,
+            (Cf * τ) * lagPower τ b m i * (X i + η (i + 1)) := by
+          simpa only [hDM] using refined_velocity_bound D .a Y U S m N hτ hδ hδN hmN hgrid
+            _ (hhistory m hmN) (by simpa only [hDM] using hL) hU'
+            (hbase m hmN) (fun i hi => hpast i (hi.trans_le hm))
+        have hmT := (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hm) hτ.le).trans hnt
+        have hsum := combined_stage_scalar X η m hτ hτ₁ hb₀ hmT hCs hCf hX hη hη0
+          (fun i hi => hscalar i (hi.trans_le hmN) (hpast i (hi.trans_le hm))) hstage
+        exact hsum.trans (add_le_add_right (le_of_eq (by ring)) _)
+      intro i hi
+      exact (hbnd hstep i hi).trans_eq (by unfold Af; ring)
+    have hpower : τ * τ ^ (-β) = τ ^ (1 - β) := by
+      calc
+        _ = τ ^ (1 : ℝ) * τ ^ (-β) := by rw [Real.rpow_one]
+        _ = _ := by rw [← Real.rpow_add hτ]; congr 1
+    have hlocal (n : ℕ) (hn : n ≤ N) (hpast : ∀ i < n, ‖J (x i)‖ ≤ 1) :
+        ‖J (x n)‖ ≤ Close * τ ^ (1 - β) := by
+      have hτp : 0 ≤ τ ^ (1 - β) := Real.rpow_nonneg hτ.le _
+      cases n with
+      | zero =>
+        exact hJx0.trans (mul_le_mul_of_nonneg_right (by
+          unfold Close
+          linarith only [show 0 ≤ M * (Af + 3 * M ^ 2 + F * Af) by positivity]) hτp)
+      | succ i =>
+        have hi : i < N := by omega
+        have hp := hprefix (i + 1) hn hpast
+        have hXi : X i ≤ Af * τ := by
+          have h := hp i (by omega)
+          dsimp only [Z] at h
+          linarith only [h, hη i, hτ.le]
+        have hηi : η (i + 1) ≤ Af := by
+          have h := hp (i + 1) le_rfl
+          dsimp only [Z] at h
+          linarith only [h, hX (i + 1), hτ.le, mul_le_of_le_one_right hAf hτ₁]
+        have hsg : ‖g i‖ ≤ 3 * M ^ 2 + F * Af := by
+          have hb := source_bound D .a (Y i) (U i) (S := S (i + 1))
+            (Real.exp_pos _) (inv_sExact_le _ (s_horizon_of_le hδ (by omega) hδN))
+            (hU' i hi.le) (hpast i (by omega))
+          change ‖g i‖ ≤ 3 * D.M ^ 2 * ‖J (x i)‖ + (4 * Real.exp 1 * D.M ^ 3) * η (i + 1) at hb
+          rw [hDM] at hb
+          have hc : 3 * M ^ 2 * ‖J (x i)‖ ≤ 3 * M ^ 2 :=
+            (mul_le_mul_of_nonneg_left (hpast i (by omega))
+              (show 0 ≤ 3 * M ^ 2 by positivity)).trans_eq (mul_one _)
+          exact hb.trans (add_le_add hc (mul_le_mul_of_nonneg_left hηi hF))
+        have hR : ‖J (R i)‖ ≤ K * τ ^ (1 - β) := hdefβ i hi
+        have hE := (hJ (x i)).trans (mul_le_mul_of_nonneg_left hXi (by positivity))
+        have hEg := (hJ (g i)).trans (mul_le_mul_of_nonneg_left hsg (by positivity))
+        rw [show M * τ ^ (-β) * (Af * τ) = M * Af * τ ^ (1 - β) by
+          rw [← hpower]; ring] at hE
+        have hsmallG : τ * ‖J (E (g i))‖ ≤ M * (3 * M ^ 2 + F * Af) * τ ^ (1 - β) := by
+          calc
+            _ ≤ τ * (M * τ ^ (-β) * (3 * M ^ 2 + F * Af)) := mul_le_mul_of_nonneg_left hEg hτ.le
+            _ = _ := by rw [← hpower]; ring
+        rw [hrec i hi, map_sub, map_sub, map_smul]
+        have hsum := (norm_sub_le (J (E (x i)) - τ • J (E (g i))) (J (R i))).trans
+          (add_le_add_right (norm_sub_le _ _) _)
+        rw [norm_smul, Real.norm_of_nonneg hτ.le] at hsum
+        unfold Close
+        linarith only [hsum, hE, hsmallG, hR,
+          show (M * (Af + 3 * M ^ 2 + F * Af) + K) * τ ^ (1 - β) =
+            M * Af * τ ^ (1 - β) + M * (3 * M ^ 2 + F * Af) * τ ^ (1 - β) +
+              K * τ ^ (1 - β) by ring]
+    have hstage : ∀ n ≤ N, ‖J (x n)‖ ≤ Close * τ ^ (1 - β) := by
+      intro n
+      induction n using Nat.strong_induction_on with
+      | h n ih =>
+        intro hn
+        exact hlocal n hn fun i hi => (ih i hi (hi.le.trans hn)).trans (hcap hτ.le hsmall)
+    have hphys := hprefix N le_rfl (fun i hi => (hstage i hi.le).trans (hcap hτ.le hsmall))
+    refine ⟨?_, fun _ n hn => (hstage n hn).trans
+      (mul_le_mul_of_nonneg_right hCclose (Real.rpow_nonneg hτ.le _))⟩
+    intro n hn
+    suffices hraw : ‖v n - U n‖ + η n ≤ Cr * τ from
+      hraw.trans (mul_le_mul_of_nonneg_right hCraw hτ.le)
+    cases j with
+    | a =>
+      have h := hphys n hn
+      change ‖v n - U n‖ + η n + τ ≤ Af * τ at h
+      have hCrAf : Af ≤ Cr := by unfold Cr; nlinarith only [hAf, hM, mul_nonneg hF hSmax]
+      linarith only [h, hτ.le, mul_le_mul_of_nonneg_right hCrAf hτ.le]
+    | b =>
+      cases n with
+      | zero => simpa [hv0, hη0] using mul_nonneg hCr hτ.le
+      | succ i =>
+        have hi : i < N := by omega
+        have hXi : X i ≤ Af * τ := by
+          have h := hphys i hi.le
+          dsimp only [Z] at h
+          linarith only [h, hη i, hτ.le]
+        have hηi : η (i + 1) ≤ Af * τ := by
+          have h := hphys (i + 1) hn
+          dsimp only [Z] at h
+          linarith only [h, hX (i + 1), hτ.le]
+        have hYG : ‖B (E (v i)) (E (v i))‖ ≤ 4 * M ^ 3 := by
+          have hy := norm_add_le (J (x i)) (J (U i))
+          rw [← map_add, show x i + U i = E (v i) by simp [x, Y, stageFilter]] at hy
+          have hsmalli := (hstage i hi.le).trans (hcap hτ.le hsmall)
+          have hy' : ‖J (E (v i))‖ ≤ 2 * D.M := by
+            rw [hDM]
+            linarith only [hy, hsmalli, hU i hi.le, hM₁]
+          simpa only [hDM] using (convection_stage_bounds D _ _ hy' (hU' i hi.le)).1
+        have hsInv := inv_sExact_le (i + 1) (s_horizon_of_le hδ (by omega) hδN)
+        have hcoef : |τ / sExact δ (i + 1) * S (i + 1)| ≤ (Real.exp 1 * τ) * Smax := by
+          have hs : 0 ≤ sExact δ (i + 1) := (Real.exp_pos _).le
+          rw [abs_mul, abs_of_nonneg (div_nonneg hτ.le hs), div_eq_mul_inv,
+            mul_comm (Real.exp 1) τ]
+          exact mul_le_mul (mul_le_mul_of_nonneg_left hsInv hτ.le) (hSav (i + 1) hn)
+            (abs_nonneg _) (by positivity)
+        have hg : ‖(τ / sExact δ (i + 1) * S (i + 1)) • B (E (v i)) (E (v i))‖ ≤
+            F * Smax * τ := by
+          rw [norm_smul, Real.norm_eq_abs]
+          exact (mul_le_mul hcoef hYG (norm_nonneg _) (by positivity)).trans_eq (by unfold F; ring)
+        rw [lrib_raw_error_unfiltered E B (v i) (v (i + 1)) (U i) (U (i + 1)) (steps i hi)]
+        let load := (τ / sExact δ (i + 1) * S (i + 1)) • B (E (v i)) (E (v i))
+        have ha := (norm_sub_le (E (v i) - U i + (U i - U (i + 1))) load).trans
+          (add_le_add_right (norm_add_le (E (v i) - U i) (U i - U (i + 1))) ‖load‖)
+        change ‖E (v i) - U i + (U i - U (i + 1)) - load‖ ≤
+          X i + ‖U i - U (i + 1)‖ + ‖load‖ at ha
+        change ‖load‖ ≤ F * Smax * τ at hg
+        change ‖E (v i) - U i + (U i - U (i + 1)) - load‖ + η (i + 1) ≤ Cr * τ
+        rw [norm_sub_rev (U i) (U (i + 1))] at ha
+        unfold Cr
+        linarith only [ha, hXi, hg, hηi, hinc i hi, norm_nonneg (E (U i) - U i),
+          show (2 * Af + M + F * Smax) * τ = 2 * (Af * τ) + M * τ + F * Smax * τ by ring]
+  · refine ⟨?_, fun h => False.elim (hsmall h)⟩
+    intro n hn
+    exact (hUb n hn).trans (calc
+      _ = Cbig * τ₀ := (div_mul_cancel₀ _ hτ₀.ne').symm
+      _ ≤ Cbig * τ := mul_le_mul_of_nonneg_left (le_of_not_ge hsmall) hCbig
+      _ ≤ C * τ := mul_le_mul_of_nonneg_right hCb hτ.le)
 
 end LRISAV

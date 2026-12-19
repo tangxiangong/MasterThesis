@@ -1,18 +1,34 @@
-import CNSAV.DifferentiatedConsistency
-import CNSAV.Uncoupled
+import CNSAV.AveragedConsistency
+import CNSAV.MixedClosure
 import CNSAV.Main
 
-/-! Exact-space estimates for the sampled Galerkin and numerical trajectories. -/
+/-! Graded estimates for the sampled Galerkin and numerical trajectories. -/
 namespace CNSAV
 open Set
 open scoped BigOperators
 
-set_option maxHeartbeats 1800000 in
+section
+variable {H V : Type} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
+
+/-- Cumulative error dissipation through physical node `m`. The first
+two intervals use endpoint values and all later intervals use CN averages.
+The time function `t` has equal startup intervals and `γ` is the scalar damping. -/
+noncomputable def prefixDissipation (m : ℕ) (J : H ≃L[ℝ] V) (w : ℝ → H)
+    (t : ℕ → ℝ) (ν γ : ℝ) (U : ℕ → V) (S : ℕ → ℝ) : ℝ :=
+  match m with
+  | 0 => 0
+  | 1 => t 1*(ν*‖J.symm (J (w (t 1))-U 1)‖^2 + γ*(Real.exp (-γ*t 1)-S 1)^2)
+  | j+2 => errorDissipation j J w t ν γ U S
+end
+
+set_option maxHeartbeats 2000000 in
 /-- Apply the uncoupled closure to the actual BE–CN–SAV trajectory on
 a two-sided graded mesh. The constants depend only on final time, grading,
 viscosity, scalar damping, initial energy and spatial estimates. The
-quadratic test retains one energy norm of the difference. -/
-theorem exact_temporal_on_graded_mesh {T α G D R P g V₀ S₀ ν γ K L Q : ℝ}
+predictor is controlled by exact divergence or by the mixed product estimate.
+Dissipation is bounded separately on every prefix including the startup. -/
+theorem temporal_on_graded_mesh {T α G D R P g V₀ S₀ ν γ K L Q : ℝ}
     (hT : 0 < T) (ar : 3/4 < α ∧ α < 1) (hG : 0 ≤ G) (hR : 0 ≤ R) (hg : 0 < g) (hν : 0 < ν) (hγ : 0 < γ)
     (hK : 0 ≤ K) (hL : 0 ≤ L) (hQ : 0 ≤ Q) :
     ∃ M ≥ 0, ∃ τ₀ > 0, ∀ {H V : Type}
@@ -22,7 +38,7 @@ theorem exact_temporal_on_graded_mesh {T α G D R P g V₀ S₀ ν γ K L Q : �
       (w y η ξ : ℝ → H) (U : ℕ → V) (S : ℕ → ℝ),
       TwoSidedMesh N t T τ α G D R P g V₀ S₀ →
       τ ≤ τ₀ → SpatialControl J b ν K →
-      (∀ d v, |convectionForm J b d d v| ≤ Q*‖d‖*‖J.symm d‖*‖J.symm v‖) →
+      PredictorControl J (convectionForm J b) α Q →
       (∀ x, HasDerivAt w (y x) x) → (∀ x, HasDerivAt y (η x) x) →
       (∀ x, HasDerivAt η (ξ x) x) → Continuous ξ →
       (∀ x, J (y x)+ν • stokesOperator J (J (w x))+convectionOperator J b (J (w x)) (J (w x))=0) →
@@ -31,7 +47,7 @@ theorem exact_temporal_on_graded_mesh {T α G D R P g V₀ S₀ ν γ K L Q : �
         (fun a v z => convectionForm J b a v z) U S →
       (∀ i ≤ N+2, ‖J.symm (U i)‖ ≤ M) ∧
       (∀ i ≤ N+2, jointEnergy J w t γ U S i ≤ M*τ^4*(min 1 (t i))^(4*α-3)) ∧
-      errorDissipation N J w t ν γ U S ≤ M*τ^4 := by
+      (∀ j ≤ N+2, prefixDissipation j J w t ν γ U S ≤ M*τ^4*(min 1 (t j))^(4*α-3)) := by
   let μ := 2*α-3/2
   have mu : 0 < μ := by dsimp [μ]; linarith [ar.1]
   obtain ⟨Z,z1,reg⟩ := fe_smoothing T ν K L hT.le hν hK hL
@@ -42,7 +58,7 @@ theorem exact_temporal_on_graded_mesh {T α G D R P g V₀ S₀ ν γ K L Q : �
   let F := Real.exp (γ*T)
   have hf : 0 ≤ F := (Real.exp_pos _).le
   have hx : 0 ≤ Xc := by dsimp [Xc]; positivity
-  obtain ⟨Cr,cr,rate⟩ := differentiated_sampled_residual T ν γ Hs K G D R P α hν.le hγ.le hs hK
+  obtain ⟨Cr,cr,rate⟩ := averaged_sampled_residual T ν γ Hs K G D R P α hν.le hγ.le hs hK
   obtain ⟨B,hB,geom⟩ := graded_localized_budgets (R := R) (P := P) (V := V₀) (S := S₀) (D := D) hT ar hG hg cr
   obtain ⟨I,hI,be⟩ := sampled_startup_error T ν γ Hs K hν hγ hs hK
   let A := max 0 ((1+Real.sqrt (max D T))*(∫ x in (0:ℝ)..T,1+x^(-(1/2:ℝ))))
@@ -61,7 +77,8 @@ theorem exact_temporal_on_graded_mesh {T α G D R P g V₀ S₀ ν γ K L Q : �
     all_goals linarith only [hs,he,hx,hf,mul_nonneg hf hs,hQ,hK,hb,hA,hc,bB,hB]
   obtain ⟨ms,mx,mf,mfh,mq,mk,mb,ma,mc,mB⟩ := bounds
   have hm : 0 ≤ M := hB.trans mB
-  obtain ⟨K₁,h₁,τ₀,ht,method⟩ := uncoupled_regular_estimate hν hγ hm (R := 2*R) (by positivity)
+  obtain ⟨K₁,h₁,τ₀,ht,method⟩ := graded_regular_estimate
+    (G := G) (D := D) (P := P) (V₀ := V₀) (S₀ := S₀) hT ar hg hR hν hγ hm hQ mq
   let C := K₁+I*B+Hs
   have kc : K₁ ≤ C := by dsimp [C]; linarith [mul_nonneg hI hB]
   refine ⟨C,h₁.trans kc,min 1 τ₀,lt_min zero_lt_one ht,?_⟩
@@ -93,17 +110,12 @@ theorem exact_temporal_on_graded_mesh {T α G D R P g V₀ S₀ ν γ K L Q : �
   let rv := fun i => ((sampledVelocityResidual J b t w ν γ i).comp J.symm.toContinuousLinearMap).toLinearMap
   let rs := sampledScalarResidual b t w γ
   have tau0 : 0 ≤ τ := htau.le
-  have qpos i : 0 ≤ q i := Real.rpow_nonneg (sigma_pos mesh (i+1)).le _
-  have qmono : Monotone q := fun i j hij => Real.rpow_le_rpow (sigma_pos mesh (i+1)).le
-    (min_le_min_left _ (mesh.increasing.monotone (by omega))) mu.le
   have qsq i : (q i)^2=(min 1 (t (i+2)))^(4*α-3) := by
     dsimp only [q]
     rw [← Real.rpow_natCast,← Real.rpow_mul (show 0 ≤ min 1 (t (i+2)) from (sigma_pos mesh (i+1)).le)]; congr 1; dsimp [μ]; ring
-  have qle i : (q i)^2 ≤ 1 := by
-    rw [qsq]
-    exact Real.rpow_le_one (sigma_pos mesh (i+1)).le (min_le_left _ _) (by linarith [ar.1])
   have hp i : 0 ≤ ρ i := add_nonneg (norm_nonneg _) (abs_nonneg _)
-  have point := rate N τ t J b w y η ξ mesh (fun v => space.skew v v) space.energyDual hw hy hη cξ ode smooth'
+  have point := rate N τ t J b w y η mesh (fun v => space.skew v v) space.energyDual hw hy
+    (continuous_iff_continuousAt.mpr fun x => (hη x).continuousAt) ode smooth'
   obtain ⟨scale,prefixes⟩ := geom N t τ ρ geomData (fun i hi => ⟨hp i,point i hi⟩) small1
   have weights j (hj : j ≤ N) : ∑ i ∈ Finset.range j, k i*(1+(weightAt t i)^2) ≤ A := by
     have sum := (mesh_budgets mesh (fun _ => 0) 0 1 le_rfl hG htau.le ar.1 hT (fun _ _ => by simp)) j hj
@@ -165,9 +177,15 @@ theorem exact_temporal_on_graded_mesh {T α G D R P g V₀ S₀ ν γ K L Q : �
     apply mul_le_mul_of_nonneg_left _ (by positivity)
     exact Real.rpow_le_rpow (le_min zero_le_one dt.le) (min_le_min_left _ (mesh.increasing.monotone (by omega)))
       (by linarith [ar.1])
-  have result := method J N τ Vn Un sn Sn k r β ρ (weightAt t) q rs Bf rv htau.le small0
-    (fun i => sub_pos.mpr (mesh.increasing (by omega : i+2 < i+3))) hp (fun _ => Real.sqrt_nonneg _)
-    qpos qmono (sampled_regular_steps J b w t ν γ N U S _ sol) boundU ((err 2 (Or.inr rfl)).trans
+  have startZero : E 1 ≤ M*τ^4*(min 1 (t 1))^(4*α-3) := by
+    have coeffIB : I*B ≤ M := by linarith only [mb,hB]
+    apply ((le_max_left _ _).trans eb).trans
+    have scaled := mul_le_mul_of_nonneg_left scale hI
+    linarith only [scaled,mul_le_mul_of_nonneg_right coeffIB
+      (mul_nonneg (pow_nonneg tau0 4) (Real.rpow_nonneg (le_min zero_le_one dt.le) (4*α-3)))]
+  have result := method J N t τ Vn Un sn Sn r β ρ (weightAt t) rs Bf rv geomData small0
+    hp (fun _ => Real.sqrt_nonneg _)
+    (sampled_regular_steps J b w t ν γ N U S _ sol) boundU ((err 2 (Or.inr rfl)).trans
       (by linarith only [hs,ms])) (fun j hj => by
         change ‖J.symm (J (w (t (j+1))))‖ ≤ M
         rw [ContinuousLinearEquiv.symm_apply_apply]; linarith [wbd _ (dom (j+1) (by omega)),ms,he])
@@ -178,13 +196,13 @@ theorem exact_temporal_on_graded_mesh {T α G D R P g V₀ S₀ ν γ K L Q : �
       (predictor_linear_test J b w space hK z0 mesh (fun x hx => ⟨(smooth x hx).1.1,(smooth x hx).2⟩) i hi d v).trans
         (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right mx
           (Real.sqrt_nonneg _)) (norm_nonneg _)) (norm_nonneg _)))
-    (fun d v => (quad d v).trans (by gcongr)) (fun v z => by
+    quad (fun v z => by
       change |b (J.symm v) (J.symm v) (J.symm z)| ≤ _
       have test := ((b (J.symm v) (J.symm v)).le_opNorm _).trans (mul_le_mul_of_nonneg_right
         (space.energyDual _ _) (norm_nonneg (J.symm z)))
       rw [Real.norm_eq_abs] at test
       nlinarith only [test,mul_le_mul_of_nonneg_right mk (mul_nonneg (sq_nonneg ‖J.symm v‖) (norm_nonneg (J.symm z)))])
-    (fun j hj => by
+    startZero (fun j hj => by
       change max (E 1) (E 2)+_ ≤ _
       have localBd := (prefixes j hj).1
       rw [← qsq] at localBd
@@ -228,23 +246,38 @@ theorem exact_temporal_on_graded_mesh {T α G D R P g V₀ S₀ ν γ K L Q : �
         rw [qsq] at localE
         exact localE.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right kc (by positivity))
           (Real.rpow_nonneg (sigma_pos mesh (j+1)).le _))
-  · have st := (le_max_right _ _).trans (energy N le_rfl)
-    have nonneg := ed (N+2)
-    change E (N+2)+_ ≤ _ at st
-    have regBd := mul_le_mul_of_nonneg_left (qle N) (mul_nonneg h₁ (pow_nonneg tau0 4))
-    have startupBd := mul_le_mul_of_nonneg_left (startScale N) hI
-    have startupOne := mul_le_mul_of_nonneg_left (qle N) (mul_nonneg hB (pow_nonneg tau0 4))
-    change dbe 1+dbe 2+(∑ i ∈ Finset.range N, k i*(ν*‖J.symm (midpoint (fun n => Vn n-Un n) i)‖^2+
-      γ*(midpointS (fun n => sn n-Sn n) i)^2)) ≤ C*τ^4
-    dsimp only [C]
-    linarith only [st,nonneg,regBd,first,ed 1,ed 2,startupBd,mul_le_mul_of_nonneg_left startupOne hI,
-      mul_nonneg hs (pow_nonneg tau0 4)]
+  · intro i hi
+    cases i with
+    | zero =>
+      change 0 ≤ _
+      exact mul_nonneg (mul_nonneg (h₁.trans kc) (pow_nonneg tau0 4))
+        (Real.rpow_nonneg (le_min zero_le_one (by linarith [mesh.zero])) _)
+    | succ i =>
+      cases i with
+      | zero => exact (show dbe 1 ≤ I*t 1 by linarith only [first,ed 1,ed 2,dd 2]).trans startFine
+      | succ j =>
+        have st := (le_max_right _ _).trans (energy j (by omega))
+        change E (j+2)+_ ≤ _ at st
+        have startupBd := mul_le_mul_of_nonneg_left (startScale j) hI
+        rw [qsq] at st startupBd
+        change dbe 1+dbe 2+(∑ i ∈ Finset.range j, k i*(ν*‖J.symm (midpoint (fun n => Vn n-Un n) i)‖^2+
+          γ*(midpointS (fun n => sn n-Sn n) i)^2)) ≤ C*τ^4*(min 1 (t (j+2)))^(4*α-3)
+        have euler : dbe 1+dbe 2 ≤ I*t 1 := by linarith only [first,ed 1,ed 2]
+        have cn := (le_add_of_nonneg_left (ed (j+2))).trans st
+        refine (add_le_add (euler.trans startupBd) cn).trans ?_
+        have coeff : K₁+I*B ≤ C := le_add_of_nonneg_right hs
+        apply le_trans _ (mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_right coeff (show 0 ≤ τ^4 by positivity))
+          (Real.rpow_nonneg (show 0 ≤ min 1 (t (j+2)) from (sigma_pos mesh (j+1)).le) (4*α-3)))
+        apply le_of_eq
+        ring
 
 /-- Apply the uncoupled closure to the actual BE–CN–SAV trajectory on
 the explicit mesh. The constants depend only on final time, grading,
 viscosity, scalar damping, initial energy and spatial estimates. The
-quadratic test retains one energy norm of the difference. -/
-theorem exact_temporal_on_grid {T κ ν γ K L Q : ℝ}
+predictor is controlled by exact divergence or by the mixed product estimate.
+Dissipation is bounded separately on every prefix including the startup. -/
+theorem temporal_on_grid {T κ ν γ K L Q : ℝ}
     (hT : 0 < T) (hκ : 4 < κ) (hν : 0 < ν) (hγ : 0 < γ)
     (hK : 0 ≤ K) (hL : 0 ≤ L) (hQ : 0 ≤ Q) :
     ∃ M ≥ 0, ∃ τ₀ > 0, ∀ {H V : Type}
@@ -255,7 +288,7 @@ theorem exact_temporal_on_grid {T κ ν γ K L Q : ℝ}
       let t := gridNode T κ N
       let τ := gridTau T κ N
       τ ≤ τ₀ → SpatialControl J b ν K →
-      (∀ d v, |convectionForm J b d d v| ≤ Q*‖d‖*‖J.symm d‖*‖J.symm v‖) →
+      PredictorControl J (convectionForm J b) (gridExponent κ) Q →
       (∀ x, HasDerivAt w (y x) x) → (∀ x, HasDerivAt y (η x) x) →
       (∀ x, HasDerivAt η (ξ x) x) → Continuous ξ →
       (∀ x, J (y x)+ν • stokesOperator J (J (w x))+convectionOperator J b (J (w x)) (J (w x))=0) →
@@ -264,9 +297,9 @@ theorem exact_temporal_on_grid {T κ ν γ K L Q : ℝ}
         (fun a v z => convectionForm J b a v z) U S →
       (∀ i ≤ N+2, ‖J.symm (U i)‖ ≤ M) ∧
       (∀ i ≤ N+2, jointEnergy J w t γ U S i ≤ M*τ^4*(min 1 (t i))^(4*gridExponent κ-3)) ∧
-      errorDissipation N J w t ν γ U S ≤ M*τ^4 := by
+      (∀ j ≤ N+2, prefixDissipation j J w t ν γ U S ≤ M*τ^4*(min 1 (t j))^(4*gridExponent κ-3)) := by
   have kp : 0 < κ := by linarith
-  obtain ⟨M,hm,τ₀,ht,est⟩ := exact_temporal_on_graded_mesh
+  obtain ⟨M,hm,τ₀,ht,est⟩ := temporal_on_graded_mesh
     (D := (1+Real.exp 1)^2) (P := 2) (V₀ := κ*(T^(1/κ)/T)) (S₀ := T/(T/2)^(1/κ))
     hT (grid_exponent_range hκ) (by positivity : 0 ≤ Real.exp 1*κ*(T^(1/κ)/T))
     (by positivity : 0 ≤ Real.exp 1/2) (by positivity : 0 < ((T/2)^(1/κ)/T)/2) hν hγ hK hL hQ

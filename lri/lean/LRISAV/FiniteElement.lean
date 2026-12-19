@@ -348,10 +348,112 @@ section DiscreteSobolev
 variable (J : V →L[ℝ] H) (K : Submodule ℝ V) [FiniteDimensional ℝ K]
 variable (hJ : Function.Injective J) [CompleteSpace V] [CompleteSpace H]
 
+/-- Primitive estimates for the element-average proof of discrete interpolation.
+The field space contains the gradients, their piecewise constant averages and
+their differences. The energy norm absorbs the fixed viscosity. The inverse
+bound is applied to the polynomial gradient minus an elementwise constant. -/
+structure CellGradientData (J : V →L[ℝ] H) (K : Submodule ℝ V)
+    (q : V → ℝ) (G : Seminorm ℝ V) (h C : ℝ) where
+  /-- The ambient space of piecewise gradient fields. -/
+  Field : Type
+  /-- The field space is an additive group. -/
+  [addField : AddCommGroup Field]
+  /-- The field space is real linear. -/
+  [moduleField : Module ℝ Field]
+  /-- The gradient of a discrete velocity. -/
+  discreteGradient : K →ₗ[ℝ] Field
+  /-- The gradient of a continuous Stokes reconstruction. -/
+  reconstructedGradient : H →ₗ[ℝ] Field
+  /-- The operator that averages each component on each element. -/
+  average : Field →ₗ[ℝ] Field
+  /-- The spatial L² seminorm of gradient fields. -/
+  normTwo : Seminorm ℝ Field
+  /-- The spatial L⁴ seminorm of gradient fields. -/
+  normFour : Seminorm ℝ Field
+  /-- The gradient error in L² is bounded by the energy error. -/
+  energy : ∀ (v : K) f, normTwo (discreteGradient v - reconstructedGradient f) ≤
+    ‖(v : V) - J.adjoint f‖
+  /-- The field seminorm agrees with the gradient-L⁴ seminorm on differences. -/
+  four : ∀ (v : K) f, normFour (discreteGradient v - reconstructedGradient f) =
+    G ((v : V) - J.adjoint f)
+  /-- Jensen's inequality gives contractivity of the averages in L⁴. -/
+  contraction : ∀ g, normFour (average g) ≤ normFour g
+  /-- The elementwise Poincaré inequality on the reconstructed gradient. -/
+  approximation : ∀ f, normTwo (reconstructedGradient f - average (reconstructedGradient f)) ≤
+    C * h * q (J.adjoint f)
+  /-- The squared L⁴ inverse bound for an elementwise polynomial. -/
+  inverse : ∀ v f, normFour (discreteGradient v - average (reconstructedGradient f)) ^ 2 ≤
+    (C / h) * normTwo (discreteGradient v - average (reconstructedGradient f)) ^ 2
+
+attribute [instance] CellGradientData.addField CellGradientData.moduleField
+
+omit [FiniteDimensional ℝ K] in
+/-- Bound the difference between a finite element gradient and the cell
+averages of a Stokes reconstruction by squaring the polynomial inverse
+inequality and applying the L² triangle inequality. -/
+theorem CellGradientData.remainder {q : V → ℝ} {G : Seminorm ℝ V} {h C : ℝ}
+    (cells : CellGradientData J K q G h C) (hh : 0 < h) (hC : 0 ≤ C) (v : K) (f : H) :
+    cells.normFour (cells.discreteGradient v -
+      cells.average (cells.reconstructedGradient f)) ^ 2 ≤
+      (C / h) * (‖(v : V) - J.adjoint f‖ + C * h * q (J.adjoint f)) ^ 2 := by
+  let d := cells.discreteGradient v
+  let z := cells.reconstructedGradient f
+  have decomp : d - cells.average z = (d - z) + (z - cells.average z) := by abel
+  have hTwo : cells.normTwo (d - cells.average z) ≤ ‖(v : V) - J.adjoint f‖ +
+      C * h * q (J.adjoint f) := calc
+    _ ≤ cells.normTwo (d - z) + cells.normTwo (z - cells.average z) := by
+      rw [decomp]
+      exact map_add_le_add cells.normTwo _ _
+    _ ≤ _ := add_le_add (cells.energy v f) (cells.approximation f)
+  exact (cells.inverse v f).trans (mul_le_mul_of_nonneg_left
+    (pow_le_pow_left₀ (apply_nonneg cells.normTwo _) hTwo 2) (div_nonneg hC hh.le))
+
 private theorem le_sqrt_mul_of_sq_le {x C X : ℝ} (hC : 0 ≤ C) (hX : 0 ≤ X)
     (hx : x ^ 2 ≤ C * X) : x ≤ Real.sqrt C * Real.sqrt X := by
   apply le_of_pow_le_pow_left₀ (n := 2) (by decide) (by positivity)
   rwa [mul_pow, Real.sq_sqrt hC, Real.sq_sqrt hX]
+
+omit [FiniteDimensional ℝ K] in
+/-- Split the gradient difference at the cell averages of the reconstruction.
+The two reconstruction terms cost at most twice the original gradient norm. -/
+theorem CellGradientData.gradient_error {q : V → ℝ} {G : Seminorm ℝ V} {h C : ℝ}
+    (cells : CellGradientData J K q G h C) (hh : 0 < h) (hC : 0 ≤ C)
+    (v : K) (f : H) :
+    G ((v : V) - J.adjoint f) ≤ Real.sqrt (C / h) *
+        (‖(v : V) - J.adjoint f‖ + C * h * q (J.adjoint f)) +
+      2 * G (J.adjoint f) := by
+  let d := cells.discreteGradient v
+  let z := cells.reconstructedGradient f
+  let Z := ‖(v : V) - J.adjoint f‖ + C * h * q (J.adjoint f)
+  have hZ : 0 ≤ Z := (apply_nonneg cells.normTwo (d - cells.average z)).trans (by
+    calc
+      _ ≤ cells.normTwo (d - z) + cells.normTwo (z - cells.average z) := by
+        rw [show d - cells.average z = (d - z) + (z - cells.average z) by abel]
+        exact map_add_le_add cells.normTwo _ _
+      _ ≤ _ := add_le_add (cells.energy v f) (cells.approximation f))
+  have rem := le_sqrt_mul_of_sq_le (div_nonneg hC hh.le) (sq_nonneg Z)
+    (cells.remainder J K hh hC v f)
+  rw [Real.sqrt_sq hZ] at rem
+  have hg : cells.normFour z = G (J.adjoint f) := by
+    simpa only [map_zero, Submodule.coe_zero, zero_sub, map_neg_eq_map] using
+      cells.four (0 : K) f
+  have havg : cells.normFour (cells.average z - z) ≤
+      cells.normFour (cells.average z) + cells.normFour z := by
+    simpa only [sub_eq_add_neg, map_neg_eq_map] using
+      map_add_le_add cells.normFour (cells.average z) (-z)
+  rw [← cells.four v f]
+  calc
+    cells.normFour (d - z) =
+        cells.normFour ((d - cells.average z) + (cells.average z - z)) := by
+      congr 1
+      abel
+    _ ≤ cells.normFour (d - cells.average z) + cells.normFour (cells.average z - z) :=
+      map_add_le_add cells.normFour _ _
+    _ ≤ Real.sqrt (C / h) * Z + (cells.normFour (cells.average z) + cells.normFour z) :=
+      add_le_add rem havg
+    _ ≤ Real.sqrt (C / h) * Z + (cells.normFour z + cells.normFour z) :=
+      add_le_add_left (add_le_add_right (cells.contraction z) _) _
+    _ = _ := by rw [hg]; ring
 
 private theorem le_of_cube_bound {x C X : ℝ} (hC : 0 ≤ C) (hX : 0 ≤ X)
     (hx : x ^ 3 ≤ C * X ^ 3) : x ≤ (1 + C) * X := by
@@ -361,210 +463,124 @@ private theorem le_of_cube_bound {x C X : ℝ} (hC : 0 ≤ C) (hX : 0 ≤ X)
   apply mul_le_mul_of_nonneg_right _ (by positivity)
   nlinarith only [sq_nonneg C, mul_nonneg hC (sq_nonneg C)]
 
-omit [CompleteSpace V] in
-private theorem seminorm_sub_le (p : Seminorm ℝ V) (x y : V) :
-    p (x - y) ≤ p x + p y := by
-  simpa only [sub_eq_add_neg, map_neg_eq_map] using map_add_le_add p x (-y)
+/-- Mesh-independent coefficient in discrete gradient-L⁴ interpolation. -/
+noncomputable def gradientCoefficient (C : ℝ) : ℝ :=
+  Real.sqrt (C ^ 2 * (1 + C ^ 3)) + Real.sqrt (C ^ 2 * (2 * C ^ 2) ^ 2)
 
-set_option maxHeartbeats 1500000 in
-/-- Finite element Agmon and gradient-`L⁴` estimates from raw Fortin,
-stationary Stokes regularity, continuous interpolation and element inverse
-inequalities. The real function `q` is the `H²` norm on reconstructed
-velocities, and `L`, `W`, `G) are the `L∞`, `W¹,⁴`,
-and gradient-`L⁴` seminorms, respectively. The constants in the
-conclusions depend only on the common input bound `C` and are explicit.
-The continuous interpolation inequalities are written in powers two,
-three and four to avoid fractional powers in their composition. -/
-theorem discrete_sobolev (F : V →ₗ[ℝ] K) (q : V → ℝ) (L W G : Seminorm ℝ V)
+/-- Mesh-independent coefficient in the discrete Agmon inequality. -/
+noncomputable def agmonCoefficient (C : ℝ) : ℝ :=
+  Real.sqrt (1 + (C * gradientCoefficient C ^ 2) ^ 2)
+
+set_option maxHeartbeats 1000000 in
+/-- Element averages of a Stokes reconstruction give the discrete gradient-L⁴
+inequality. Applying continuous Gagliardo–Nirenberg to the discrete velocity
+and testing its discrete Stokes equation then gives discrete Agmon. The only
+Fortin estimate used here is the order-h energy approximation of the
+reconstruction. -/
+theorem discrete_sobolev (F : V →ₗ[ℝ] K) (q : V → ℝ) (L G : Seminorm ℝ V)
     {h C : ℝ} (hh : 0 < h) (hC : 0 ≤ C)
     (hq : ∀ f, 0 ≤ q (J.adjoint f)) (hreg : ∀ f, q (J.adjoint f) ≤ C * ‖f‖)
-    (hFmass1 : ∀ x, ‖J (x - F x)‖ ≤ C * h * ‖x‖)
-    (hFenergyStable : ∀ x, ‖F x‖ ≤ C * ‖x‖)
-    (hFmass2 : ∀ f, ‖J (J.adjoint f - F (J.adjoint f))‖ ≤ C * h ^ 2 * q (J.adjoint f))
     (hFenergy2 : ∀ f, ‖J.adjoint f - F (J.adjoint f)‖ ≤ C * h * q (J.adjoint f))
-    (hFstable4 : ∀ f, W (F (J.adjoint f)) ≤ C * W (J.adjoint f))
     (hInverse : ∀ w : K, ‖w‖ ≤ (C / h) * ‖J w‖)
-    (hInvSup : ∀ w : K, L w ≤ (C / h) * ‖J w‖)
-    (hInvGrad : ∀ w : K, G w ^ 2 ≤ (C / h) * ‖w‖ ^ 2)
-    (hAgmon : ∀ f, L (J.adjoint f) ^ 2 ≤ C * ‖J (J.adjoint f)‖ * q (J.adjoint f))
-    (hGN : ∀ f, L (J.adjoint f - F (J.adjoint f)) ^ 3 ≤
-      C * ‖J (J.adjoint f - F (J.adjoint f))‖ * W (J.adjoint f - F (J.adjoint f)) ^ 2)
-    (hInterpMass : ∀ f, W (J.adjoint f) ^ 4 ≤ C * ‖J (J.adjoint f)‖ * q (J.adjoint f) ^ 3)
-    (hInterpEnergy : ∀ f, W (J.adjoint f) ^ 2 ≤ C * ‖J.adjoint f‖ * q (J.adjoint f))
-    (hGradient : ∀ x, G x ≤ W x) (v : K) :
-    let D := C ^ 2
-    let R := (C ^ 2 * C + C) * C
-    let M := 1 + R * D
-    let B := (C * D * (1 + C) ^ 2) ^ 2 * (C ^ 4 * M) * D ^ 2
+    (cells : CellGradientData J K q G h C)
+    (hGN : ∀ (v : K) f, L ((v : V) - J.adjoint f) ^ 3 ≤
+      C * ‖J ((v : V) - J.adjoint f)‖ * G ((v : V) - J.adjoint f) ^ 2)
+    (hInterpEnergy : ∀ f, G (J.adjoint f) ^ 2 ≤ C * ‖J.adjoint f‖ * q (J.adjoint f))
+    (v : K) :
     let a := ‖J v‖
     let b := ‖discreteStokes J K hJ v‖
-    L v ≤ (Real.sqrt (C ^ 2 * M) + Real.sqrt (1 + B) +
-      Real.sqrt ((C * (R + D)) ^ 2 * D)) * Real.sqrt (a * b) ∧
-      G v ≤ (Real.sqrt (C ^ 4 * (D + C)) + Real.sqrt (C ^ 2 * (2 * D) ^ 2)) *
-        Real.sqrt (‖v‖ * b) := by
+    L v ≤ agmonCoefficient C * Real.sqrt (a * b) ∧
+      G v ≤ gradientCoefficient C * Real.sqrt (‖v‖ * b) := by
   dsimp only
-  let D := C ^ 2
-  let R := (C ^ 2 * C + C) * C
-  let M := 1 + R * D
-  let B := (C * D * (1 + C) ^ 2) ^ 2 * (C ^ 4 * M) * D ^ 2
   let load := discreteStokes J K hJ v
   let a := ‖J v‖
   let b := ‖load‖
   let z := J.adjoint (load : H)
-  let r := z - (F z : V)
-  let w := v - F z
-  have hD : 0 ≤ D := by dsimp [D]; positivity
-  have hR : 0 ≤ R := by dsimp [R]; positivity
-  have hM : 0 ≤ M := by dsimp [M]; positivity
-  have hB : 0 ≤ B := by dsimp [B]; positivity
+  let d := cells.discreteGradient v
+  let g := cells.reconstructedGradient (load : H)
   have ha : 0 ≤ a := norm_nonneg _
   have hb : 0 ≤ b := norm_nonneg _
-  have hQ : q z ≤ C * b := hreg _
   have hqz : 0 ≤ q z := hq _
+  have hQ : q z ≤ C * b := hreg _
   have hinv := discreteStokes_inverse J K hJ (d := C / h)
     (div_nonneg hC hh.le) hInverse v
   have hstep : h * b ≤ C * ‖v‖ := by
     have hi := mul_le_mul_of_nonneg_left hinv.1 hh.le
     convert hi using 1
     field_simp
-  have hstep2 : h ^ 2 * b ≤ D * a := by
-    have hi := mul_le_mul_of_nonneg_left hinv.2 (sq_nonneg h)
-    convert hi using 1
-    dsimp [D, a]
-    field_simp
   have hzRitz : K.starProjection z = (v : V) :=
     congrArg Subtype.val (ritz_reconstruction J K hJ v)
-  have hMassRitz : ‖J (z - v)‖ ≤ R * h ^ 2 * b := calc
-    _ ≤ ‖J (z - v)‖ + h * ‖z - v‖ := le_add_of_nonneg_right (by positivity)
-    _ ≤ (C ^ 2 * C + C) * h ^ 2 * q z := by
-      simpa only [hzRitz] using
-        ritz_error J K F q z hh.le hC hC (hFenergy2 _) hFenergy2 hreg
-    _ ≤ (C ^ 2 * C + C) * h ^ 2 * (C * b) := by gcongr
-    _ = _ := by dsimp only [R]; ring
-  have hEnergyRitz : ‖z - v‖ ≤ D * h * b := calc
+  have hEnergyRitz : ‖z - v‖ ≤ C ^ 2 * h * b := calc
     _ = ‖z - K.starProjection z‖ := by rw [hzRitz]
     _ ≤ ‖z - F z‖ := projection_error_le K z (F z).property
     _ ≤ C * h * q z := hFenergy2 _
     _ ≤ C * h * (C * b) := by gcongr
-    _ = _ := by dsimp only [D]; ring
-  have hMassZ : ‖J z‖ ≤ M * a := calc
-    _ = ‖J (z - v) + J v‖ := by rw [map_sub, sub_add_cancel]
-    _ ≤ ‖J (z - v)‖ + a := norm_add_le _ _
-    _ ≤ R * (h ^ 2 * b) + a := by
+    _ = _ := by ring
+  have hz : ‖z‖ ≤ (1 + C ^ 3) * ‖v‖ := calc
+    _ = ‖(z - v) + (v : V)‖ := by rw [sub_add_cancel]
+    _ ≤ ‖z - v‖ + ‖v‖ := norm_add_le _ _
+    _ ≤ C ^ 2 * (h * b) + ‖v‖ := by
       rw [← mul_assoc]
-      exact add_le_add_right hMassRitz _
-    _ ≤ R * (D * a) + a := by gcongr
-    _ = _ := by dsimp only [M]; ring
-  have hMassR : ‖J r‖ ≤ D * h ^ 2 * b := calc
-    _ ≤ C * h ^ 2 * q z := hFmass2 _
-    _ ≤ C * h ^ 2 * (C * b) := by gcongr
-    _ = _ := by dsimp only [D]; ring
-  have hEnergyR : ‖r‖ ≤ D * h * b := calc
-    _ ≤ C * h * q z := hFenergy2 _
-    _ ≤ C * h * (C * b) := by gcongr
-    _ = _ := by dsimp only [D]; ring
-  have hDecomp : (v : V) = z - r + w := by
-    dsimp [r, w]
-    abel
-  have hWcast : (w : V) = ((v : V) - z) + r := by
-    dsimp [w, r]
-    abel
-  have hMassW : ‖J w‖ ≤ (R + D) * h ^ 2 * b := calc
-    _ = ‖J ((v : V) - z) + J r‖ := by rw [hWcast, map_add]
-    _ ≤ ‖J ((v : V) - z)‖ + ‖J r‖ := norm_add_le _ _
-    _ = ‖J (z - v)‖ + ‖J r‖ := by simp only [map_sub]; rw [norm_sub_rev (J v)]
-    _ ≤ R * h ^ 2 * b + D * h ^ 2 * b := add_le_add hMassRitz hMassR
+      exact add_le_add_right hEnergyRitz _
+    _ ≤ C ^ 2 * (C * ‖v‖) + ‖v‖ := by gcongr
     _ = _ := by ring
-  have hEnergyW : ‖w‖ ≤ 2 * D * h * b := calc
-    _ = ‖((v : V) - z) + r‖ := by change ‖(w : V)‖ = _; rw [hWcast]
-    _ ≤ ‖(v : V) - z‖ + ‖r‖ := norm_add_le _ _
-    _ = ‖z - v‖ + ‖r‖ := by rw [norm_sub_rev (v : V)]
-    _ ≤ D * h * b + D * h * b := add_le_add hEnergyRitz hEnergyR
+  have hGradZ : G z ^ 2 ≤ C ^ 2 * (1 + C ^ 3) * (‖v‖ * b) := calc
+    _ ≤ C * ‖z‖ * q z := hInterpEnergy _
+    _ ≤ C * ((1 + C ^ 3) * ‖v‖) * (C * b) := by gcongr
     _ = _ := by ring
-  have hSupZ : L z ^ 2 ≤ C ^ 2 * M * (a * b) := calc
-    _ ≤ C * ‖J z‖ * q z := hAgmon _
-    _ ≤ C * (M * a) * (C * b) := by gcongr
+  have hGradD : cells.normFour (d - cells.average g) ^ 2 ≤
+      C ^ 2 * (2 * C ^ 2) ^ 2 * (‖v‖ * b) := calc
+    _ ≤ (C / h) * (‖(v : V) - z‖ + C * h * q z) ^ 2 := cells.remainder J K hh hC v _
+    _ ≤ (C / h) * ((2 * C ^ 2) * h * b) ^ 2 := by
+      have he : ‖(v : V) - z‖ ≤ C ^ 2 * h * b := by rwa [norm_sub_rev]
+      have qB : C * h * q z ≤ C ^ 2 * h * b := calc
+        _ ≤ C * h * (C * b) := by gcongr
+        _ = _ := by ring
+      apply mul_le_mul_of_nonneg_left _ (div_nonneg hC hh.le)
+      apply pow_le_pow_left₀ (by positivity) _
+      linarith only [he, qB]
+    _ = C * (2 * C ^ 2) ^ 2 * (h * b) * b := by field_simp
+    _ ≤ C * (2 * C ^ 2) ^ 2 * (C * ‖v‖) * b := by gcongr
     _ = _ := by ring
-  have hNormW4 : W r ≤ (1 + C) * W z := calc
-    _ ≤ W z + W (F z) := seminorm_sub_le W _ _
-    _ ≤ W z + C * W z := add_le_add_left (hFstable4 (load : H)) _
+  have hd : cells.normFour d = G v := by
+    simpa only [map_zero, sub_zero] using cells.four v (0 : H)
+  have hg : cells.normFour g = G z := by
+    simpa only [map_zero, Submodule.coe_zero, zero_sub, map_neg_eq_map] using
+      cells.four (0 : K) (load : H)
+  have gradient : G v ≤ gradientCoefficient C * Real.sqrt (‖v‖ * b) := calc
+    _ = cells.normFour ((d - cells.average g) + cells.average g) := by rw [sub_add_cancel, hd]
+    _ ≤ cells.normFour (d - cells.average g) + cells.normFour (cells.average g) :=
+      map_add_le_add cells.normFour _ _
+    _ ≤ cells.normFour (d - cells.average g) + G z := by
+      rw [← hg]
+      exact add_le_add_left (cells.contraction g) _
+    _ ≤ _ := by
+      unfold gradientCoefficient
+      rw [add_mul]
+      rw [add_comm (cells.normFour (d - cells.average g)) (G z)]
+      exact add_le_add (le_sqrt_mul_of_sq_le (by positivity) (by positivity) hGradZ)
+        (le_sqrt_mul_of_sq_le (by positivity) (by positivity) hGradD)
+  refine ⟨?_, gradient⟩
+  have henergy : ‖v‖ ^ 2 ≤ a * b := calc
+    _ = ⟪v, v⟫ := (real_inner_self_eq_norm_sq _).symm
+    _ = ⟪(load : H), J v⟫ := (discreteStokes_inner J K hJ v v).symm
+    _ ≤ ‖(load : H)‖ * ‖J v‖ := real_inner_le_norm _ _
+    _ = _ := by change b * a = a * b; ring
+  have hgn : L v ^ 3 ≤ C * a * G v ^ 2 := by
+    simpa only [map_zero, sub_zero] using hGN v (0 : H)
+  have hsquare : G v ^ 2 ≤ gradientCoefficient C ^ 2 * (‖v‖ * b) := by
+    have hh := pow_le_pow_left₀ (apply_nonneg G _) gradient 2
+    rwa [mul_pow, Real.sq_sqrt (by positivity)] at hh
+  have hc : 0 ≤ gradientCoefficient C := by unfold gradientCoefficient; positivity
+  apply le_sqrt_mul_of_sq_le (by positivity) (mul_nonneg ha hb)
+  apply le_of_cube_bound (sq_nonneg (C * gradientCoefficient C ^ 2)) (mul_nonneg ha hb)
+  calc
+    (L v ^ 2) ^ 3 = (L v ^ 3) ^ 2 := by ring
+    _ ≤ (C * a * G v ^ 2) ^ 2 := pow_le_pow_left₀ (by positivity) hgn 2
+    _ ≤ (C * a * (gradientCoefficient C ^ 2 * (‖v‖ * b))) ^ 2 := by gcongr
+    _ = (C * gradientCoefficient C ^ 2) ^ 2 * (a ^ 2 * b ^ 2) * ‖v‖ ^ 2 := by ring
+    _ ≤ (C * gradientCoefficient C ^ 2) ^ 2 * (a ^ 2 * b ^ 2) * (a * b) := by gcongr
     _ = _ := by ring
-  have hInterp : W z ^ 4 ≤ (C ^ 4 * M) * (a * b ^ 3) := calc
-    _ ≤ C * ‖J z‖ * q z ^ 3 := hInterpMass _
-    _ ≤ C * (M * a) * (C * b) ^ 3 := by gcongr
-    _ = _ := by ring
-  have hSupRCube : L r ^ 3 ≤ (C * D * (1 + C) ^ 2) * (h ^ 2 * b) * W z ^ 2 := calc
-    _ ≤ C * ‖J r‖ * W r ^ 2 := hGN (load : H)
-    _ ≤ C * (D * h ^ 2 * b) * ((1 + C) * W z) ^ 2 := by
-      have hz0 := apply_nonneg W z
-      have hr0 := apply_nonneg W r
-      gcongr
-    _ = _ := by ring
-  have hSupR : L r ^ 2 ≤ (1 + B) * (a * b) := by
-    apply le_of_cube_bound hB (mul_nonneg ha hb)
-    have hr0 := apply_nonneg L r
-    calc
-      _ = (L r ^ 3) ^ 2 := by ring
-      _ ≤ ((C * D * (1 + C) ^ 2) * (h ^ 2 * b) * W z ^ 2) ^ 2 := by gcongr
-      _ = (C * D * (1 + C) ^ 2) ^ 2 * (h ^ 2 * b) ^ 2 * W z ^ 4 := by ring
-      _ ≤ (C * D * (1 + C) ^ 2) ^ 2 * (D * a) ^ 2 * ((C ^ 4 * M) * (a * b ^ 3)) := by
-        gcongr
-      _ = _ := by dsimp only [B]; ring
-  have hSupWLinear : L w ≤ (C * (R + D)) * (h * b) := calc
-    _ ≤ (C / h) * ‖J w‖ := hInvSup w
-    _ ≤ (C / h) * ((R + D) * h ^ 2 * b) := by gcongr
-    _ = _ := by field_simp
-  have hSupW : L w ^ 2 ≤ (C * (R + D)) ^ 2 * D * (a * b) := calc
-    _ ≤ ((C * (R + D)) * (h * b)) ^ 2 := by
-      have hn := apply_nonneg L (w : V)
-      gcongr
-    _ = (C * (R + D)) ^ 2 * (h ^ 2 * b) * b := by ring
-    _ ≤ (C * (R + D)) ^ 2 * (D * a) * b := by gcongr
-    _ = _ := by ring
-  have hP := massProjection_stability J K hJ F hh hC hInverse hFmass1 hFenergyStable
-  have hGradZ : ‖z‖ ≤ (D + C) * ‖v‖ := by
-    simpa only [D, pow_two] using reconstruction_gradient J K hJ
-      (by positivity : 0 ≤ C * C + C) hP v
-  have hGradF : G (F z) ^ 2 ≤ C ^ 4 * (D + C) * (‖v‖ * b) := calc
-    _ ≤ (C * W z) ^ 2 := by
-      have hn := apply_nonneg G (F z : V)
-      gcongr
-      exact (hGradient _).trans (hFstable4 (load : H))
-    _ = C ^ 2 * W z ^ 2 := by ring
-    _ ≤ C ^ 2 * (C * ‖z‖ * q z) := by
-      exact mul_le_mul_of_nonneg_left (hInterpEnergy _) (sq_nonneg _)
-    _ ≤ C ^ 2 * (C * ((D + C) * ‖v‖) * (C * b)) := by gcongr
-    _ = _ := by ring
-  have hGradW : G w ^ 2 ≤ C ^ 2 * (2 * D) ^ 2 * (‖v‖ * b) := calc
-    _ ≤ (C / h) * ‖w‖ ^ 2 := hInvGrad _
-    _ ≤ (C / h) * (2 * D * h * b) ^ 2 := by gcongr
-    _ = C * (2 * D) ^ 2 * (h * b) * b := by field_simp
-    _ ≤ C * (2 * D) ^ 2 * (C * ‖v‖) * b := by gcongr
-    _ = _ := by ring
-  constructor
-  · have hz := le_sqrt_mul_of_sq_le (by positivity : 0 ≤ C ^ 2 * M) (by positivity) hSupZ
-    have hr := le_sqrt_mul_of_sq_le (by positivity : 0 ≤ 1 + B) (by positivity) hSupR
-    have hw := le_sqrt_mul_of_sq_le (by positivity : 0 ≤ (C * (R + D)) ^ 2 * D)
-      (by positivity) hSupW
-    calc
-      L v = L (z - r + w) := congrArg L hDecomp
-      _ ≤ L (z - r) + L w := map_add_le_add L _ _
-      _ ≤ (L z + L r) + L w := add_le_add_right (seminorm_sub_le L _ _) _
-      _ ≤ _ := by
-        rw [add_mul, add_mul]
-        exact add_le_add (add_le_add hz hr) hw
-  · have hf := le_sqrt_mul_of_sq_le (by positivity : 0 ≤ C ^ 4 * (D + C))
-      (by positivity) hGradF
-    have hw := le_sqrt_mul_of_sq_le (by positivity : 0 ≤ C ^ 2 * (2 * D) ^ 2)
-      (by positivity) hGradW
-    calc
-      G v = G ((F z : V) + w) := by rw [hDecomp, show z - r = (F z : V) by
-        dsimp [r]
-        abel]
-      _ ≤ G (F z) + G w := map_add_le_add G _ _
-      _ ≤ _ := by
-        rw [add_mul]
-        exact add_le_add hf hw
 
 end DiscreteSobolev
 

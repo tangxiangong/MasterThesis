@@ -1,3 +1,4 @@
+import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Analysis.Normed.Group.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -50,38 +51,6 @@ theorem abel_variation_bound (K : ℕ → V →ₗ[ℝ] W) (f : ℕ → V) (n : 
   exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun _ _ => hK _ _)
 end AbelSummation
 
-/-- The dimensionless multiplier in the LRIa accumulated kernel at spectral
-argument `x = τ μ`. Its estimates apply to positive arguments. -/
-noncomputable def lriaMultiplier (x : ℝ) : ℝ :=
-  1 / (Real.exp x - 1) - 1 / x
-
-/-- At a positive argument the absolute LRIa multiplier is bounded by both
-one and the reciprocal of the argument. -/
-theorem lria_multiplier_bound {x : ℝ} (hx : 0 < x) :
-    |lriaMultiplier x| ≤ min 1 (1 / x) := by
-  have he : 0 < Real.exp x - 1 := sub_pos.mpr (Real.one_lt_exp_iff.mpr hx)
-  have hp : x ≤ Real.exp x - 1 := by linarith only [Real.add_one_le_exp x]
-  have hn : 1 / (Real.exp x - 1) ≤ 1 / x := one_div_le_one_div_of_le hx hp
-  have hneg : lriaMultiplier x ≤ 0 := sub_nonpos.mpr hn
-  rw [abs_of_nonpos hneg]
-  apply le_min
-  · have h := Real.add_one_le_exp (-x)
-    rw [Real.exp_neg] at h
-    have hmul := (le_div_iff₀ (Real.exp_pos x)).mp (show -x + 1 ≤ 1 / Real.exp x from
-      by simpa [one_div] using h)
-    have hprod : Real.exp x - 1 ≤ x * Real.exp x := by nlinarith only [hmul]
-    have hdiv : 1 / x ≤ Real.exp x / (Real.exp x - 1) :=
-      (div_le_div_iff₀ hx he).mpr (by simpa [mul_comm] using hprod)
-    have heq : Real.exp x / (Real.exp x - 1) = 1 + 1 / (Real.exp x - 1) := by
-      field_simp [he.ne']
-      ring
-    unfold lriaMultiplier
-    rw [heq] at hdiv
-    linarith only [hdiv]
-  · unfold lriaMultiplier
-    have : 0 ≤ 1 / (Real.exp x - 1) := by positivity
-    linarith
-
 private theorem geom_telescope (r : ℝ) (n : ℕ) :
     (∑ j ∈ Finset.range n, r ^ j * (1 - r)) = 1 - r ^ n := by
   induction n with
@@ -90,92 +59,85 @@ private theorem geom_telescope (r : ℝ) (n : ℕ) :
     rw [Finset.sum_range_succ, ih, pow_succ]
     ring
 
-/-- Exact spectral formula for the `n`-term LRIa kernel with positive
-step `τ` and eigenvalue `μ`. -/
-theorem lria_kernel_identity {τ μ : ℝ} (hτ : 0 < τ) (hμ : 0 < μ) (n : ℕ) :
-    (∑ j ∈ Finset.range n, Real.exp (-(τ * μ)) ^ j *
-        (τ * Real.exp (-(τ * μ)) - (1 - Real.exp (-(τ * μ))) / μ)) =
-      τ * lriaMultiplier (τ * μ) * (1 - Real.exp (-(n : ℝ) * (τ * μ))) := by
-  have hx : 0 < τ * μ := mul_pos hτ hμ
-  have he : 0 < Real.exp (τ * μ) - 1 := sub_pos.mpr (Real.one_lt_exp_iff.mpr hx)
-  have he' := (Real.exp_pos (τ * μ)).ne'
-  have hfactor :
-      τ * Real.exp (-(τ * μ)) - (1 - Real.exp (-(τ * μ))) / μ =
-        τ * lriaMultiplier (τ * μ) * (1 - Real.exp (-(τ * μ))) := by
-    rw [lriaMultiplier, Real.exp_neg]
-    field_simp [hτ.ne', hμ.ne', he.ne', he']
-  rw [show -(n : ℝ) * (τ * μ) = (n : ℝ) * (-(τ * μ)) by ring, Real.exp_nat_mul]
-  rw [← geom_telescope (Real.exp (-(τ * μ))) n, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [hfactor]
-  ring
+/-- Scalar rectangle-rule error on `n` intervals of length `τ`,
+using the decaying Stokes mode with eigenvalue `μ`. -/
+noncomputable def frozenRectangleError (τ μ : ℝ) (n : ℕ) : ℝ :=
+  ∑ j ∈ Finset.range n, Real.exp (-(τ * μ)) ^ j *
+    (τ * Real.exp (-(τ * μ)) - (1 - Real.exp (-(τ * μ))) / μ)
 
-/-- Uniform weighted bound on the LRIa spectral kernel. For `0 ≤ ω ≤ 1`,
-multiplication by `μ^ω` costs exactly the factor `τ^(1-ω)`. -/
-theorem lria_kernel_bound {τ μ ω : ℝ} (hτ : 0 < τ) (hμ : 0 < μ)
+private theorem frozen_rectangle_enclosure {τ μ : ℝ} (hτ : 0 < τ) (hμ : 0 < μ) (n : ℕ) :
+    0 ≤ -frozenRectangleError τ μ n ∧
+      -frozenRectangleError τ μ n ≤ τ * (1 - Real.exp (-(τ * μ)) ^ n) ∧
+      -frozenRectangleError τ μ n ≤ (1 - Real.exp (-(τ * μ)) ^ n) / μ := by
+  let r := Real.exp (-(τ * μ))
+  have hr : 0 ≤ r := (Real.exp_pos _).le
+  have hright : τ * r ≤ (1 - r) / μ := by
+    apply (le_div_iff₀ hμ).mpr
+    have h := mul_le_mul_of_nonneg_right (Real.add_one_le_exp (τ * μ)) hr
+    have he : Real.exp (τ * μ) * r = 1 := by
+      simp only [r, ← Real.exp_add, add_neg_cancel, Real.exp_zero]
+    linarith only [h, he, show τ * r * μ = τ * μ * r by ring]
+  have hleft : (1 - r) / μ ≤ τ := by
+    apply (div_le_iff₀ hμ).mpr
+    have h := Real.add_one_le_exp (-(τ * μ))
+    change -(τ * μ) + 1 ≤ r at h
+    linarith only [h]
+  have hsum : -frozenRectangleError τ μ n =
+      ∑ j ∈ Finset.range n, r ^ j * ((1 - r) / μ - τ * r) := by
+    unfold frozenRectangleError
+    rw [← Finset.sum_neg_distrib]
+    apply Finset.sum_congr rfl
+    intro j _
+    change -(r ^ j * (τ * r - (1 - r) / μ)) = _
+    ring
+  rw [hsum]
+  change 0 ≤ _ ∧ _ ≤ τ * (1 - r ^ n) ∧ _ ≤ (1 - r ^ n) / μ
+  refine ⟨Finset.sum_nonneg (fun _ _ => mul_nonneg (pow_nonneg hr _) (sub_nonneg.mpr hright)), ?_, ?_⟩
+  · rw [← geom_telescope r n, Finset.mul_sum]
+    apply Finset.sum_le_sum
+    intro j _
+    rw [mul_left_comm]
+    exact mul_le_mul_of_nonneg_left (by linarith only [hleft]) (pow_nonneg hr _)
+  · rw [← geom_telescope r n, Finset.sum_div]
+    apply Finset.sum_le_sum
+    intro j _
+    rw [mul_div_assoc]
+    exact mul_le_mul_of_nonneg_left (sub_le_self _ (mul_nonneg hτ.le hr)) (pow_nonneg hr _)
+
+/-- Right and left rectangle sums enclose the integrated mode.
+Their gap is at most one time step, and the integrated mode is bounded
+above by its integral over the whole positive half-line. These two
+bounds give the uniform estimate in the fractional Stokes norm. -/
+theorem frozen_rectangle_weighted_bound {τ μ ω : ℝ} (hτ : 0 < τ) (hμ : 0 < μ)
     (hω₀ : 0 ≤ ω) (hω₁ : ω ≤ 1) (n : ℕ) :
-    μ ^ ω * |τ * lriaMultiplier (τ * μ) * (1 - Real.exp (-(n : ℝ) * (τ * μ)))| ≤
-      τ ^ (1 - ω) := by
+    μ ^ ω * |frozenRectangleError τ μ n| ≤ τ ^ (1 - ω) := by
+  obtain ⟨hneg, hτsum, hμsum⟩ := frozen_rectangle_enclosure hτ hμ n
+  have hr : 0 ≤ Real.exp (-(τ * μ)) ^ n := by positivity
+  have hτ' : -frozenRectangleError τ μ n ≤ τ :=
+    hτsum.trans (by nlinarith only [mul_nonneg hτ.le hr])
+  have hμ' : -frozenRectangleError τ μ n ≤ 1 / μ :=
+    hμsum.trans (div_le_div_of_nonneg_right (by linarith only [hr]) hμ.le)
+  rw [abs_of_nonpos (neg_nonneg.mp hneg)]
   let x := τ * μ
   have hx : 0 < x := mul_pos hτ hμ
-  have hd := lria_multiplier_bound hx
-  have hf : x ^ ω * |lriaMultiplier x| ≤ 1 := by
-    by_cases h : x ≤ 1
-    · have p := Real.rpow_le_one hx.le h hω₀
-      calc
-        x ^ ω * |lriaMultiplier x| ≤ 1 * 1 :=
-          mul_le_mul p (hd.trans (min_le_left _ _)) (abs_nonneg _) zero_le_one
-        _ = 1 := by ring
-    · have p := Real.rpow_le_rpow_of_exponent_le (le_of_lt (lt_of_not_ge h)) hω₁
-      rw [Real.rpow_one] at p
-      calc
-        x ^ ω * |lriaMultiplier x| ≤ x * (1 / x) :=
-          mul_le_mul p (hd.trans (min_le_right _ _)) (abs_nonneg _) hx.le
-        _ = 1 := by field_simp
-  have hn : -(n : ℝ) * x ≤ 0 := mul_nonpos_of_nonpos_of_nonneg (by simp) hx.le
-  have hp : 0 ≤ 1 - Real.exp (-(n : ℝ) * x) := by
-    rw [sub_nonneg, Real.exp_le_one_iff]
-    exact hn
-  have hp' : 1 - Real.exp (-(n : ℝ) * x) ≤ 1 := by
-    linarith only [Real.exp_pos (-(n : ℝ) * x)]
   have hsplit : μ ^ ω * τ = τ ^ (1 - ω) * x ^ ω := by
     rw [show x = τ * μ from rfl, Real.mul_rpow hτ.le hμ.le, ← mul_assoc,
       ← Real.rpow_add hτ, sub_add_cancel, Real.rpow_one, mul_comm]
-  change μ ^ ω * |τ * lriaMultiplier x * (1 - Real.exp (-(n : ℝ) * x))| ≤ _
-  rw [abs_mul, abs_mul, abs_of_pos hτ, abs_of_nonneg hp]
-  calc
-    μ ^ ω * (τ * |lriaMultiplier x| * (1 - Real.exp (-(n : ℝ) * x))) =
-        (μ ^ ω * τ) * |lriaMultiplier x| * (1 - Real.exp (-(n : ℝ) * x)) := by ring
-    _ =
-        τ ^ (1 - ω) * (x ^ ω * |lriaMultiplier x| * (1 - Real.exp (-(n : ℝ) * x))) := by
-      rw [hsplit]
-      ring
-    _ ≤ τ ^ (1 - ω) * (1 * 1) :=
-      mul_le_mul_of_nonneg_left (mul_le_mul hf hp' hp zero_le_one) (Real.rpow_nonneg hτ.le _)
-    _ = _ := by ring
-
-/-- The positive-spectrum LRIa kernel acts diagonally in the orthonormal
-basis. The squared norm with `μ^ω` weights is bounded by the squared
-unweighted input norm times `τ^(1-ω)^2`. -/
-theorem diagonal_lria_kernel_bound {ι : Type*} [Fintype ι]
-    {τ ω : ℝ} (hτ : 0 < τ) (hω₀ : 0 ≤ ω) (hω₁ : ω ≤ 1)
-    (μ y : ι → ℝ) (hμ : ∀ j, 0 < μ j) (n : ℕ) :
-    (∑ j, (μ j ^ ω * (τ * lriaMultiplier (τ * μ j) *
-      (1 - Real.exp (-(n : ℝ) * (τ * μ j)))) * y j) ^ 2) ≤
-      (τ ^ (1 - ω)) ^ 2 * ∑ j, y j ^ 2 := by
-  rw [Finset.mul_sum]
-  apply Finset.sum_le_sum
-  intro j _
-  let k := μ j ^ ω * (τ * lriaMultiplier (τ * μ j) * (1 - Real.exp (-(n : ℝ) * (τ * μ j))))
-  have h : |k| ≤ τ ^ (1 - ω) := by
-    dsimp only [k]
-    rw [abs_mul, abs_of_nonneg (Real.rpow_nonneg (hμ j).le _)]
-    exact lria_kernel_bound hτ (hμ j) hω₀ hω₁ n
-  have hs := pow_le_pow_left₀ (abs_nonneg k) h 2
-  rw [sq_abs] at hs
-  rw [mul_pow]
-  exact mul_le_mul_of_nonneg_right hs (sq_nonneg _)
+  by_cases h : x ≤ 1
+  · calc
+      _ ≤ μ ^ ω * τ := mul_le_mul_of_nonneg_left hτ' (by positivity)
+      _ = τ ^ (1 - ω) * x ^ ω := hsplit
+      _ ≤ _ := mul_le_of_le_one_right (by positivity) (Real.rpow_le_one hx.le h hω₀)
+  · have hp := Real.rpow_le_rpow_of_exponent_le (le_of_lt (lt_of_not_ge h)) hω₁
+    rw [Real.rpow_one] at hp
+    have he : μ ^ ω * (1 / μ) = τ ^ (1 - ω) * (x ^ ω / x) := by
+      rw [← mul_div_assoc (τ ^ (1 - ω)) (x ^ ω) x, ← hsplit]
+      dsimp [x]
+      field_simp [hτ.ne', hμ.ne']
+    calc
+      _ ≤ μ ^ ω * (1 / μ) := mul_le_mul_of_nonneg_left hμ' (by positivity)
+      _ = _ := he
+      _ ≤ _ := mul_le_of_le_one_right (by positivity) ((div_le_one hx).mpr hp)
 
 /-- At a real spectral argument `x`, the energy removed from a unit mode
 is at least `2 * x` times its filtered energy. -/

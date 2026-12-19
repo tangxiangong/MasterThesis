@@ -17,9 +17,10 @@ noncomputable def interpolationConstant (C : ℝ) :=
   let D := C*(1+C)
   max C (max 1 (D^2+2*D^2*Real.sqrt D))
 
-/-- The continuous embeddings still enter with their individual
-Sobolev constants. Both discrete interpolation estimates are derived by
-the Stokes lift and Fortin approximation. -/
+omit [CompleteSpace E] in
+/-- Given a discrete Stokes lift, the continuous Sobolev constants and
+the mesh estimates, derive both discrete interpolation bounds by
+cell averaging with the uniform constant `interpolationConstant C`. -/
 theorem spatial_norms_from_lift (J : H ≃L[ℝ] V) (mass : V →ₗᵢ[ℝ] E) (energy : H →ₗᵢ[ℝ] X)
     (inc : X →L[ℝ] E) (S : Submodule ℝ X) (grad4 : Seminorm ℝ X)
     (l4 : V → ℝ) (linf : Seminorm ℝ V) (h C : ℝ) (hh : 0 < h) (hc : 1 ≤ C)

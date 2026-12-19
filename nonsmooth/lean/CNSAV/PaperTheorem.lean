@@ -1,4 +1,7 @@
 import CNSAV.ExactTemporal
+import CNSAV.MixedProduct
+import CNSAV.BoundedRatio
+import CNSAV.SpatialEvolution
 import CNSAV.WeakTime
 import CNSAV.ExplicitMesh
 import CNSAV.FiniteElementTheorem
@@ -47,95 +50,24 @@ def SobolevInputs.enlarge
 
 end
 
-set_option maxHeartbeats 1400000 in
-/-- Additional coupled strong-stability and mixed-space theorem on the manuscript's explicit graded
-mesh. The same projected initial datum supplies both the exact Galerkin
-trajectory and the numerical solution. The only PDE-independent
-existence input is the named finite-dimensional ODE continuation theorem.
-Hill–Süli is used only for the total continuous-space velocity estimate. -/
-theorem main_on_explicit_mixed_mesh (T κ ν γ C E₀ ε : ℝ)
-    (hT : 0 < T) (hκ : 4 < κ) (hν : 0 < ν) (hγ : 0 < γ) (hC : 1 ≤ C)
-    (hE : 0 ≤ E₀) (he : 0 < ε) (he₁ : ε ≤ 1/2) :
-    ∃ c > 0, ∃ M ≥ 0, ∀ {H V X E Q Ω F : Type}
-      [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
-      [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V] [FiniteDimensional ℝ V]
-      [NormedAddCommGroup X] [InnerProductSpace ℝ X]
-      [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
-      [AddCommGroup Q] [Module ℝ Q]
-      [MeasurableSpace Ω] [NormedAddCommGroup F] [InnerProductSpace ℝ F]
-      (N : ℕ) (h χ : ℝ) (J : H ≃L[ℝ] V) (mass : V →ₗᵢ[ℝ] E)
-      (energy : H →ₗᵢ[ℝ] X) (inc : X →L[ℝ] E)
-      (Xh : Submodule ℝ X) (Qh : Submodule ℝ Q) (divergenceTest : X →ₗ[ℝ] Q →ₗ[ℝ] ℝ)
-      (grad4 : Seminorm ℝ X) (linf : Seminorm ℝ V) (l4 : V → ℝ) (μ : Measure Ω)
-      (b : H →L[ℝ] H →L[ℝ] StrongDual ℝ H) (u₀ : solenoidalSpace divergenceTest),
-      let t := gridNode T κ N
-      let τ := gridTau T κ N
-      let z₀ := energyProjection J mass (inc (u₀:X))
-      0 < h → h ≤ 1 → τ ≤ 1 → τ^2 ≤ c*h^χ →
-      MixedStokesLiftAssumptions J mass energy inc Xh Qh divergenceTest grad4 h C →
-      SobolevInputs (F := F) J mass energy inc grad4 linf l4 μ b h C ε χ →
-      ‖(u₀:X)‖ ≤ E₀ → FiniteODEContinuation V →
-      ∃ (w y η ξ : ℝ → H) (U : ℕ → V) (S : ℕ → ℝ),
-        (w 0=z₀ ∧ (∀ x,HasDerivAt w (y x) x) ∧ (∀ x,HasDerivAt y (η x) x) ∧
-          (∀ x,HasDerivAt η (ξ x) x) ∧ Continuous ξ ∧
-          (∀ x,J (y x)+ν • stokesOperator J (J (w x))+convectionOperator J b (J (w x)) (J (w x))=0)) ∧
-        Trajectory (N+2) t ν γ (J z₀) (fun u v => stiffnessForm J u v)
-          (fun u v z => convectionForm J b u v z) U S ∧
-        (∀ U' S',Trajectory (N+2) t ν γ (J z₀) (fun u v => stiffnessForm J u v)
-          (fun u v z => convectionForm J b u v z) U' S' →
-          ∀ i ≤ N+2,U' i=U i ∧ S' i=S i) ∧
-        (∀ i ≤ N+2,jointEnergy J w t γ U S i+errorDissipation N J w t ν γ U S ≤ M*τ^4) ∧
-        (∀ i ≤ N+2,‖J.symm (U i)‖^2+(S i)^2 ≤ M) ∧
-        (∀ i ≤ N+2,Real.sqrt (min 1 (t i))*(linf (U i))^2 ≤ M) ∧
-        strongSum (N+2) t J U S ≤ M ∧
-        (∀ (u : ℝ → E) (h1 : E → ℝ) (Cs : ℝ), 0 ≤ Cs → (∀ v,0 ≤ h1 v) →
-          HillSuliSpatialError u (fun x => mass (J (w x))) h1 h Cs T →
-          ∀ i, 0 < i → i ≤ N+2 →
-            ‖u (t i)-mass (U i)‖ ≤ Real.sqrt M*τ^2+Cs*h^2*(min 1 (t i))^(-(1/2:ℝ)) ∧
-            |Real.exp (-γ*t i)-S i| ≤ Real.sqrt M*τ^2) := by
-  obtain ⟨Cδ,hδ,mesh⟩ := explicit_mesh_for_time_estimates hT hκ
-  let D := mixedLiftConstant C
-  have C0 := zero_le_one.trans hC
-  have dC : C ≤ D := by dsimp [D,mixedLiftConstant]; nlinarith only [sq_nonneg C]
-  have d1 : 1 ≤ D := mixed_lift_constant_ge_one C C0
-  have kp : 0 < κ := by linarith only [hκ]
-  obtain ⟨c,hc,M,hM,est⟩ := main_from_finite_element_assumptions
-    T ν γ D E₀ (Real.exp 1*κ*(T^(1/κ)/T)) ((1+Real.exp 1)^2) (Real.exp 1/2) 2 (gridExponent κ) Cδ ε
-    hT hν hγ d1 hE (by positivity) (grid_exponent_range hκ).1 (by positivity) hδ he he₁
-  refine ⟨c,hc,M,hM,?_⟩
-  intro H V X E Q Ω F _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ N h χ J mass energy inc Xh Qh d grad4 linf l4 μ b u₀
-    t τ z₀ hh hh₁ tau coupled mixed spatial initial continuation
-  have ⟨taupos, equal, startup, grd⟩ := mesh N
-  have data : FiniteElementAssumptions (F := F) J mass energy inc (solenoidalSpace d)
-      grad4 linf l4 μ b h D ε χ :=
-    ⟨spatial.enlarge hh dC,mixedStokesLiftData mixed hh hC⟩
-  have skew (v : H) : b v v v=0 := by
-    have h := data.convection (J v) (J v) (J v)
-    simp [convectionForm] at h
-    exact h
-  obtain ⟨w,y,η,ξ,hw₀,hw,hy,hη,cξ,ode⟩ := semidiscrete_existence continuation J b z₀ ν hν.le skew
-  obtain ⟨U,S,sol,unique⟩ := trajectory_exists_unique J b (N+2) t grd.increasing ν γ hν.le hγ.le (J z₀)
-  have bound := est N τ h χ t J mass energy inc (solenoidalSpace d) grad4 linf l4 μ b u₀ w y η ξ U S
-    hh hh₁ taupos tau coupled grd equal (startup tau) data initial hw₀ hw hy hη cξ ode (by simpa only [hw₀] using sol)
-  exact ⟨w,y,η,ξ,U,S,⟨hw₀,hw,hy,hη,cξ,ode⟩,sol,unique,bound⟩
-
-set_option maxHeartbeats 1500000 in
-/-- On any two-sided graded mesh, exactly divergence-free spatial data
-give uniform nodal energy norms, history, weak time differences, localized
-joint error and integrated dissipation. The time threshold and all bounds
-precede the spatial mesh and the number of time steps. ODE continuation
-supplies the exact Galerkin trajectory; the external spatial error estimate
-is used only for comparison with the continuous velocity. -/
-theorem main_on_graded_exact_mesh (T α G Dg R Pg g V₀ S₀ ν γ C E₀ : ℝ)
+set_option maxHeartbeats 2200000 in
+/-- The two-sided graded-mesh theorem for both spatial regimes. The time
+threshold and the joint error bound precede all mesh choices. The index χ
+selects the supplied Sobolev data only. No ratio enters the nodal, history,
+weak time-difference or prefix error conclusions. A prescribed bound Kτ
+on τ²/h gives the separate strong estimates. The continuous velocity
+comparison follows from the evolution data with constant Cx. -/
+theorem main_on_graded_mixed_mesh (T α G Dg R Pg g V₀ S₀ ν γ C E₀ : ℝ)
     (hT : 0 < T) (ar : 3/4 < α ∧ α < 1) (hG : 0 ≤ G) (hR : 0 ≤ R) (hg : 0 < g) (hν : 0 < ν) (hγ : 0 < γ) (hC : 1 ≤ C) (hE : 0 ≤ E₀) :
-    ∃ τ₀ > 0, ∃ M ≥ 0, ∀ {H V X E Q Ω F : Type}
+    ∃ τ₀ > 0, ∃ M ≥ 0, ∀ Kτ Cx : ℝ, 0 ≤ Kτ → 0 ≤ Cx →
+    ∃ B ≥ 0, ∃ Csp ≥ 0, ∀ {H V X E Q Ω F : Type}
       [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
       [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V] [FiniteDimensional ℝ V]
       [NormedAddCommGroup X] [InnerProductSpace ℝ X]
       [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
       [AddCommGroup Q] [Module ℝ Q]
       [MeasurableSpace Ω] [NormedAddCommGroup F] [InnerProductSpace ℝ F]
-      (N : ℕ) (t : ℕ → ℝ) (τ h : ℝ) (J : H ≃L[ℝ] V) (mass : V →ₗᵢ[ℝ] E)
+      (N : ℕ) (t : ℕ → ℝ) (τ h χ : ℝ) (J : H ≃L[ℝ] V) (mass : V →ₗᵢ[ℝ] E)
       (energy : H →ₗᵢ[ℝ] X) (inc : X →L[ℝ] E)
       (Xh : Submodule ℝ X) (Qh : Submodule ℝ Q) (divergenceTest : X →ₗ[ℝ] Q →ₗ[ℝ] ℝ)
       (grad4 : Seminorm ℝ X) (linf : Seminorm ℝ V) (l4 : V → ℝ) (μ : Measure Ω)
@@ -143,8 +75,8 @@ theorem main_on_graded_exact_mesh (T α G Dg R Pg g V₀ S₀ ν γ C E₀ : ℝ
       let z₀ := energyProjection J mass (inc (u₀:X))
       TwoSidedMesh N t T τ α G Dg R Pg g V₀ S₀ → 0 < h → τ ≤ τ₀ →
       MixedStokesLiftAssumptions J mass energy inc Xh Qh divergenceTest grad4 h C →
-      SobolevInputs (F := F) J mass energy inc grad4 linf l4 μ b h C (1/2) 1 →
-      ‖(u₀:X)‖ ≤ E₀ → FiniteODEContinuation V →
+      SobolevInputs (F := F) J mass energy inc grad4 linf l4 μ b h C ((2*α-3/2)/4) χ →
+      ‖(u₀:X)‖ ≤ E₀ →
       ∃ (w y η ξ : ℝ → H) (U : ℕ → V) (S : ℕ → ℝ),
         (w 0=z₀ ∧ (∀ x,HasDerivAt w (y x) x) ∧ (∀ x,HasDerivAt y (η x) x) ∧
           (∀ x,HasDerivAt η (ξ x) x) ∧ Continuous ξ ∧
@@ -159,12 +91,18 @@ theorem main_on_graded_exact_mesh (T α G Dg R Pg g V₀ S₀ ν γ C E₀ : ℝ
         (∀ i < N+2, ‖massDual J ((1/stepSize t i) • (U (i+1)-U i))‖+
            |(S (i+1)-S i)/stepSize t i| ≤ M) ∧
         (∀ i ≤ N+2, jointEnergy J w t γ U S i ≤ M*τ^4*(min 1 (t i))^(4*α-3)) ∧
-        (∀ i ≤ N+2, jointEnergy J w t γ U S i+errorDissipation N J w t ν γ U S ≤ M*τ^4) ∧
-        (∀ (u : ℝ → E) (h1 : E → ℝ) (Cs : ℝ), 0 ≤ Cs → (∀ v,0 ≤ h1 v) →
-          HillSuliSpatialError u (fun x => mass (J (w x))) h1 h Cs T →
+        (∀ m ≤ N+2, ∀ i ≤ m,
+          jointEnergy J w t γ U S i + prefixDissipation m J w t ν γ U S ≤
+            M*τ^4*(min 1 (t m))^(4*α-3)) ∧
+        (τ^2 ≤ Kτ*h →
+          (∀ i ≤ N+2, ‖J.symm (U i)‖^2+(S i)^2 ≤ B) ∧
+          (∀ i ≤ N+2, Real.sqrt (min 1 (t i))*(linf (U i))^2 ≤ B) ∧
+          strongSum (N+2) t J U S ≤ B) ∧
+        (∀ (u : ℝ → E) (h1 : Seminorm ℝ E),
+          SpatialEvolutionData u (fun x => J (w x)) mass h1 h T Cx →
           ∀ i, 0 < i → i ≤ N+2 →
           ‖u (t i)-mass (U i)‖ ≤ Real.sqrt M*τ^2*(min 1 (t i))^(2*α-3/2)+
-            Cs*h^2*(min 1 (t i))^(-(1/2:ℝ)) ∧
+            Csp*h^2*(min 1 (t i))^(-(1/2:ℝ)) ∧
           |Real.exp (-γ*t i)-S i| ≤ Real.sqrt M*τ^2*(min 1 (t i))^(2*α-3/2)) := by
   let D := mixedLiftConstant C
   have c0 := zero_le_one.trans hC
@@ -177,8 +115,8 @@ theorem main_on_graded_exact_mesh (T α G Dg R Pg g V₀ S₀ ν γ C E₀ : ℝ
   let L := (C*E₀)^2+ν*P^2
   have hp : 0 ≤ P := by dsimp [P]; positivity
   have hL : 0 ≤ L := by dsimp [L]; positivity
-  obtain ⟨A,hA,τ₀,ht,method⟩ := exact_temporal_on_graded_mesh (D := Dg)
-    (P := Pg) (V₀ := V₀) (S₀ := S₀) hT ar hG hR hg hν hγ hK hL (sq_nonneg C)
+  obtain ⟨A,hA,τ₀,ht,method⟩ := temporal_on_graded_mesh (D := Dg)
+    (P := Pg) (V₀ := V₀) (S₀ := S₀) hT ar hG hR hg hν hγ hK hL (show 0 ≤ 3*C^2 by positivity)
   let Y := (1+2*R)*A
   let F := Real.exp (γ*T)
   let Z := Real.sqrt (L+1)
@@ -188,9 +126,16 @@ theorem main_on_graded_exact_mesh (T α G Dg R Pg g V₀ S₀ ν γ C E₀ : ℝ
   have tY : 0 ≤ T*Y^2 := by positivity
   have mA : A ≤ M := by dsimp [M]; linarith
   have hm : 0 ≤ M := hA.trans mA
-  refine ⟨τ₀,ht,M,hm,?_⟩
-  intro H V X E Q Ω Fv _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ N t τ h J mass energy inc Xh Qh d grad4 linf l4 μ b u₀
-    z₀ geometry hh small mixed spatial initial continuation
+  refine ⟨min 1 τ₀,lt_min zero_lt_one ht,M,hm,?_⟩
+  intro Kτ Cx hr hx
+  have cs0 := zero_le_one.trans cs1
+  let Cinv := Cs*(1+ν+1/Real.sqrt ν)
+  obtain ⟨B,hB,strong⟩ := bounded_ratio_stability T ν γ K L G Dg R Pg α A Cinv Kτ V₀
+    hT hν hγ.le hK hL hG ar hR hA (by dsimp [Cinv]; positivity) hr
+  obtain ⟨Csp,hsp,spatialComparison⟩ := spatial_evolution_error hT hx
+  refine ⟨B,hB,Csp,hsp,?_⟩
+  intro H V X E Q Ω Fv _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ N t τ h χ J mass energy inc Xh Qh d grad4 linf l4 μ b u₀
+    z₀ geometry hh small mixed spatial initial
   have lift := mixedStokesLiftData mixed hh hC
   have data := spatial.enlarge hh dC
   let g4 := fun v => grad4 (energy (J.symm v))
@@ -198,12 +143,18 @@ theorem main_on_graded_exact_mesh (T α G Dg R Pg g V₀ S₀ ν γ C E₀ : ℝ
     data.poincare data.fields.l4_nonneg data.embed4 data.interpolate4 data.continuousGN
   have space := controls J b l4 g4 linf data.fields.advective data.fields.divergencePairing norms
     data.fields.derive_pairings data.convection
-  have exactDiv : ∀ v, spatial.fields.divergence v =ᵐ[μ] 0 := by
-    rcases spatial.regime with h | h
-    · exact h.2
-    · norm_num at h
-  have quad := exact_quadratic_energy J b spatial.fields exactDiv spatial.interpolate4 spatial.convection
-  obtain ⟨w,y,η,ξ,hw₀,hw,hy,hη,cξ,ode⟩ := semidiscrete_existence continuation J b z₀ ν hν.le (fun v => space.skew v v)
+  have quad : PredictorControl J (convectionForm J b) α (3*C^2) := by
+    rcases spatial.regime with ⟨_,div⟩ | ⟨_,⟨embedding⟩⟩
+    · left
+      intro v z
+      apply (exact_quadratic_energy J b spatial.fields div spatial.interpolate4 spatial.convection v z).trans
+      unfold energyNorm
+      have hq : C^2 ≤ 3*C^2 := by linarith [sq_nonneg C]
+      gcongr
+    · right
+      exact mixed_product_from_fields J b spatial.fields c0
+        (by linarith [ar.1]) (by linarith [ar.2]) embedding spatial.convection
+  obtain ⟨w,y,η,ξ,hw₀,hw,hy,hη,cξ,ode⟩ := semidiscrete_existence J b z₀ ν hν.le (fun v => space.skew v v)
   have mesh := geometry.toMeshBounds
   obtain ⟨U,S,sol,unique⟩ := trajectory_exists_unique J b (N+2) t mesh.increasing ν γ hν.le hγ.le (J z₀)
   have mass₀ := (projection_mass_stable J mass (inc (u₀:X))).trans
@@ -214,24 +165,38 @@ theorem main_on_graded_exact_mesh (T α G Dg R Pg g V₀ S₀ ν γ C E₀ : ℝ
     (le_add_of_nonneg_right (mul_nonneg hν.le (sq_nonneg P)))
   have energySq : ν*‖z₀‖^2 ≤ L := (mul_le_mul_of_nonneg_left
     (pow_le_pow_left₀ (norm_nonneg _) energy₀ 2) hν.le).trans (le_add_of_nonneg_left (sq_nonneg _))
-  obtain ⟨nodes,localE,diss⟩ := method N t τ J b w y η ξ U S geometry small space quad hw hy hη cξ ode
+  obtain ⟨nodes,localE,diss⟩ := method N t τ J b w y η ξ U S geometry (small.trans (min_le_right _ _)) space quad hw hy hη cξ ode
     (hw₀ ▸ massSq) (hw₀ ▸ energySq) (hw₀ ▸ sol)
   obtain ⟨hist,weak⟩ := history_and_weak_time mesh J b hν.le hγ.le hA hR hK sol
     (add_le_add_right massSq 1) nodes space.energyDual
   refine ⟨w,y,η,ξ,U,S,⟨hw₀,hw,hy,hη,cξ,ode⟩,sol,unique,fun i hi => (nodes i hi).trans mA,
     hist.trans (by change T*Y^2 ≤ M; dsimp [M]; linarith),
-    fun i hi => (weak i hi).trans (by change W ≤ M; dsimp [M]; linarith),?_,?_,?_⟩
+    fun i hi => (weak i hi).trans (by change W ≤ M; dsimp [M]; linarith),?_,?_,?_,?_⟩
   · intro i hi
     exact (localE i hi).trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right mA (by positivity))
       (Real.rpow_nonneg (le_min zero_le_one (by rw [← mesh.zero]; exact mesh.increasing.monotone (Nat.zero_le _))) _))
-  · intro i hi
+  · intro m hmN i hi
     have p : 0 ≤ 4*α-3 := by linarith [ar.1]
-    have s0 : 0 ≤ min 1 (t i) := le_min zero_le_one (by rw [← mesh.zero]; exact mesh.increasing.monotone (Nat.zero_le _))
-    have unit := Real.rpow_le_one s0 (min_le_left _ _) p
-    have e := (localE i hi).trans (mul_le_mul_of_nonneg_left unit (mul_nonneg hA (pow_nonneg geometry.tau_pos.le 4)))
+    have s0 : 0 ≤ min 1 (t i) :=
+      le_min zero_le_one (by rw [← mesh.zero]; exact mesh.increasing.monotone (Nat.zero_le _))
+    have step := Real.rpow_le_rpow s0 (min_le_min_left 1 (mesh.increasing.monotone hi)) p
+    have big := mul_le_mul_of_nonneg_left step (mul_nonneg hA (pow_nonneg geometry.tau_pos.le 4))
     have m2 : 2*A ≤ M := by dsimp [M]; linarith
-    linarith only [e,diss,mul_le_mul_of_nonneg_right m2 (show 0 ≤ τ^4 by positivity)]
-  · intro u h1 Csp cs hn spatialError i hi index
+    have sm := s0.trans (min_le_min_left 1 (mesh.increasing.monotone hi))
+    linarith only [(localE i (hi.trans hmN)).trans big,diss m hmN,
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right m2 (show 0 ≤ τ^4 by positivity))
+        (Real.rpow_nonneg sm (4*α-3))]
+  · intro ratio
+    have dCs : D ≤ Cs := le_max_left _ _
+    have inv := inverse_control_from_estimates J linf h ν Cs hh hν cs0
+      (fun v => (lift.inverse v).trans (mul_le_mul_of_nonneg_right
+        (div_le_div_of_nonneg_right dCs hh.le) (norm_nonneg _)))
+      (fun v => (data.maximumInverse v).trans (mul_le_mul_of_nonneg_right
+        (div_le_div_of_nonneg_right dCs hh.le) (norm_nonneg _))) norms.agmon
+    exact strong N τ h g S₀ t J b linf w y η ξ U S hh (small.trans (min_le_left _ _))
+      ratio geometry space inv hw hy hη cξ ode (hw₀ ▸ massSq) (hw₀ ▸ energySq) (hw₀ ▸ sol) localE
+  · intro u h1 evolution i hi index
+    have spatialError := spatialComparison u (fun x => J (w x)) mass h1 h hh.le evolution
     let σ := min 1 (t i)
     let μt := 2*α-3/2
     have sp : 0 < σ := lt_min zero_lt_one (by rw [← mesh.zero]; exact mesh.increasing hi)
@@ -246,27 +211,26 @@ theorem main_on_graded_exact_mesh (T α G Dg R Pg g V₀ S₀ ν γ C E₀ : ℝ
         apply bd.trans_eq; ring)
     have dom : t i ∈ Set.Ioc 0 T := ⟨sp.trans_le (min_le_right _ _),by
       rw [← mesh.endTime]; exact mesh.increasing.monotone index⟩
-    have vel := total_velocity_error (U := mass (U i)) (τ := τ) (L := Real.sqrt M*σ^μt) spatialError dom hh.le cs hn (by
+    have vel := total_velocity_error (U := mass (U i)) (τ := τ) (L := Real.sqrt M*σ^μt) spatialError dom hh.le hsp (fun v => apply_nonneg h1 v) (by
       simpa only [← mass.map_sub,mass.norm_map] using rate.1)
     exact ⟨vel.trans_eq (by ring),rate.2.trans_eq (by ring)⟩
 
-set_option maxHeartbeats 1500000 in
-/-- On the explicit graded mesh, exactly divergence-free spatial data
-give uniform nodal energy norms, history, weak time differences, localized
-joint error and integrated dissipation. The time threshold and all bounds
-precede the spatial mesh and the number of time steps. ODE continuation
-supplies the exact Galerkin trajectory; the external spatial error estimate
-is used only for comparison with the continuous velocity. -/
-theorem main_on_explicit_exact_mesh (T κ ν γ C E₀ : ℝ)
+/-- Specialization to the explicit grid with κ > 4. Both mixed and exact
+divergence data give localized error and dissipation bounds. The fixed
+ratio constant Kτ enters only the implication for stronger norms. The
+continuous comparison uses the same Galerkin trajectory and requires
+the projection, regularity and flow data in SpatialEvolutionData. -/
+theorem main_on_explicit_mixed_mesh (T κ ν γ C E₀ : ℝ)
     (hT : 0 < T) (hκ : 4 < κ) (hν : 0 < ν) (hγ : 0 < γ) (hC : 1 ≤ C) (hE : 0 ≤ E₀) :
-    ∃ τ₀ > 0, ∃ M ≥ 0, ∀ {H V X E Q Ω F : Type}
+    ∃ τ₀ > 0, ∃ M ≥ 0, ∀ Kτ Cx : ℝ, 0 ≤ Kτ → 0 ≤ Cx →
+    ∃ B ≥ 0, ∃ Csp ≥ 0, ∀ {H V X E Q Ω F : Type}
       [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
       [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V] [FiniteDimensional ℝ V]
       [NormedAddCommGroup X] [InnerProductSpace ℝ X]
       [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
       [AddCommGroup Q] [Module ℝ Q]
       [MeasurableSpace Ω] [NormedAddCommGroup F] [InnerProductSpace ℝ F]
-      (N : ℕ) (h : ℝ) (J : H ≃L[ℝ] V) (mass : V →ₗᵢ[ℝ] E)
+      (N : ℕ) (h χ : ℝ) (J : H ≃L[ℝ] V) (mass : V →ₗᵢ[ℝ] E)
       (energy : H →ₗᵢ[ℝ] X) (inc : X →L[ℝ] E)
       (Xh : Submodule ℝ X) (Qh : Submodule ℝ Q) (divergenceTest : X →ₗ[ℝ] Q →ₗ[ℝ] ℝ)
       (grad4 : Seminorm ℝ X) (linf : Seminorm ℝ V) (l4 : V → ℝ) (μ : Measure Ω)
@@ -276,8 +240,8 @@ theorem main_on_explicit_exact_mesh (T κ ν γ C E₀ : ℝ)
       let z₀ := energyProjection J mass (inc (u₀:X))
       0 < h → τ ≤ τ₀ →
       MixedStokesLiftAssumptions J mass energy inc Xh Qh divergenceTest grad4 h C →
-      SobolevInputs (F := F) J mass energy inc grad4 linf l4 μ b h C (1/2) 1 →
-      ‖(u₀:X)‖ ≤ E₀ → FiniteODEContinuation V →
+      SobolevInputs (F := F) J mass energy inc grad4 linf l4 μ b h C ((2*gridExponent κ-3/2)/4) χ →
+      ‖(u₀:X)‖ ≤ E₀ →
       ∃ (w y η ξ : ℝ → H) (U : ℕ → V) (S : ℕ → ℝ),
         (w 0=z₀ ∧ (∀ x,HasDerivAt w (y x) x) ∧ (∀ x,HasDerivAt y (η x) x) ∧
           (∀ x,HasDerivAt η (ξ x) x) ∧ Continuous ξ ∧
@@ -292,20 +256,29 @@ theorem main_on_explicit_exact_mesh (T κ ν γ C E₀ : ℝ)
         (∀ i < N+2, ‖massDual J ((1/stepSize t i) • (U (i+1)-U i))‖+
            |(S (i+1)-S i)/stepSize t i| ≤ M) ∧
         (∀ i ≤ N+2, jointEnergy J w t γ U S i ≤ M*τ^4*(min 1 (t i))^(4*gridExponent κ-3)) ∧
-        (∀ i ≤ N+2, jointEnergy J w t γ U S i+errorDissipation N J w t ν γ U S ≤ M*τ^4) ∧
-        (∀ (u : ℝ → E) (h1 : E → ℝ) (Cs : ℝ), 0 ≤ Cs → (∀ v,0 ≤ h1 v) →
-          HillSuliSpatialError u (fun x => mass (J (w x))) h1 h Cs T →
+        (∀ m ≤ N+2, ∀ i ≤ m,
+          jointEnergy J w t γ U S i + prefixDissipation m J w t ν γ U S ≤
+            M*τ^4*(min 1 (t m))^(4*gridExponent κ-3)) ∧
+        (τ^2 ≤ Kτ*h →
+          (∀ i ≤ N+2, ‖J.symm (U i)‖^2+(S i)^2 ≤ B) ∧
+          (∀ i ≤ N+2, Real.sqrt (min 1 (t i))*(linf (U i))^2 ≤ B) ∧
+          strongSum (N+2) t J U S ≤ B) ∧
+        (∀ (u : ℝ → E) (h1 : Seminorm ℝ E),
+          SpatialEvolutionData u (fun x => J (w x)) mass h1 h T Cx →
           ∀ i, 0 < i → i ≤ N+2 →
           ‖u (t i)-mass (U i)‖ ≤ Real.sqrt M*τ^2*(min 1 (t i))^(2*gridExponent κ-3/2)+
-            Cs*h^2*(min 1 (t i))^(-(1/2:ℝ)) ∧
+            Csp*h^2*(min 1 (t i))^(-(1/2:ℝ)) ∧
           |Real.exp (-γ*t i)-S i| ≤ Real.sqrt M*τ^2*(min 1 (t i))^(2*gridExponent κ-3/2)) := by
 
   have kp : 0 < κ := by linarith
-  obtain ⟨τ₀,ht,M,hm,est⟩ := main_on_graded_exact_mesh T (gridExponent κ)
+  obtain ⟨τ₀,ht,M,hm,est⟩ := main_on_graded_mixed_mesh T (gridExponent κ)
     (Real.exp 1*κ*(T^(1/κ)/T)) ((1+Real.exp 1)^2) (Real.exp 1/2) 2
     (((T/2)^(1/κ)/T)/2) (κ*(T^(1/κ)/T)) (T/(T/2)^(1/κ)) ν γ C E₀
     hT (grid_exponent_range hκ) (by positivity) (by positivity) (by positivity) hν hγ hC hE
-  exact ⟨τ₀,ht,M,hm,fun N h J mass energy inc Xh Qh d grad4 linf l4 μ b u₀ =>
-    est N _ _ h J mass energy inc Xh Qh d grad4 linf l4 μ b u₀ (explicit_two_sided_mesh hT hκ N)⟩
+  refine ⟨τ₀,ht,M,hm,?_⟩
+  intro Kτ Cx hr hx
+  obtain ⟨B,hB,Csp,hsp,applyGrid⟩ := est Kτ Cx hr hx
+  exact ⟨B,hB,Csp,hsp,fun N h χ J mass energy inc Xh Qh d grad4 linf l4 μ b u₀ =>
+    applyGrid N _ _ h χ J mass energy inc Xh Qh d grad4 linf l4 μ b u₀ (explicit_two_sided_mesh hT hκ N)⟩
 
 end CNSAV

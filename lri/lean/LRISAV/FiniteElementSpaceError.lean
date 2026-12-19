@@ -3,7 +3,7 @@ import LRISAV.ContinuousMild
 import LRISAV.FiniteElementGeometry
 import LRISAV.FiniteElementTime
 import LRISAV.IntegratedFilter
-import LRISAV.RealContour
+import LRISAV.RealTimeFlow
 import LRISAV.SpatialConvection
 
 /-! Identification of the common spatial error proof with the physical Dirichlet mesh. -/
@@ -514,10 +514,9 @@ private theorem finite_element_trajectory_uniform {T C L₀ : ℝ}
   have hLady (a : massSpace J K) : M.velocity4 (D a) ^ 2 ≤ C * ‖a‖ * ‖D a‖ := by
     simpa only [D, energyCoordinate_coe] using M.ladyzhenskaya (D a)
   have hConvection := projectedConvection_bounds J K hJ M.fortin M.graphRegularity M.supNorm
-    M.sobolev4 M.grad4 M.velocity4 raw M.mesh_pos hC₀ M.graph_nonneg M.stokes_regularity
-    M.fortin_mass1 M.fortin_energy_stable M.fortin_mass2 M.fortin_energy2
-    M.fortin_sobolev4_stable M.inverse_energy M.inverse_sup M.inverse_grad4 M.continuous_agmon
-    M.continuous_gn M.interp_mass M.interp_energy M.gradient_le_sobolev4 hprod₁ hprod₄ htri hLady
+    M.grad4 M.velocity4 raw M.mesh_pos hC₀ M.graph_nonneg M.stokes_regularity
+    M.fortin_energy2 M.inverse_energy M.cell_gradients M.continuous_gn M.interp_energy
+    hprod₁ hprod₄ htri hLady
   have hA (v : massSpace J K) : ⟪A v, v⟫ = 1 * ‖D v‖ ^ 2 := by
     simpa only [one_mul] using massStokes_inner_self J K hJ v
   have hSkew (a v : massSpace J K) : ⟪B a v, v⟫ = 0 := by
@@ -563,19 +562,16 @@ theorem finite_element_space_error {T C L₀ Mref : ℝ}
       ∀ t ∈ Icc 0 T, ‖(U t : H) - J (ref.velocity t)‖ ≤ Cx * h ^ 2 ∧
         ‖(energyCoordinate J K hJ (U t) : V) - ref.velocity t‖ ≤ Cgrad * h := by
   have hC₀ : 0 ≤ C := by linarith
-  let θ := 3 * Real.pi / 4
-  have hθ₁ : Real.pi / 2 < θ := by dsimp [θ]; linarith [Real.pi_pos]
-  have hθ₂ : θ < Real.pi := by dsimp [θ]; linarith [Real.pi_pos]
   obtain ⟨Md, hMd, hDiscrete⟩ := finite_element_trajectory_uniform hT hC hL₀
   obtain ⟨Mr, hMr, hReference⟩ := StrongGalerkinLimit.reference_bounds_uniform hT hMref
   let Ck := (C ^ 2 * C + C) * C
-  let Cg := stokesContourConstant θ * Ck
+  let Cg := 7 * Ck
   let Mf := L₀ + (1 + Real.sqrt T) * Mr
   let Cb := C * (agmonCoefficient C * Md + C * Mr)
   let Cx := 2 * ((2 * Ck + 2 * Cg) * Mf) * Real.exp (8 * Cb * (Cb + 1) * T)
   let Cgrad := C * (Cx + Ck * Mr) + C ^ 2 * Mr
   have hnCk : 0 ≤ Ck := by dsimp [Ck]; positivity
-  have hnCg : 0 ≤ Cg := mul_nonneg (stokesContourConstant_nonneg hθ₁ hθ₂) hnCk
+  have hnCg : 0 ≤ Cg := mul_nonneg (by norm_num) hnCk
   have hnMf : 0 ≤ Mf := by dsimp [Mf]; positivity
   have hnCb : 0 ≤ Cb := by dsimp [Cb, agmonCoefficient]; positivity
   have hnCx : 0 ≤ Cx := by dsimp [Cx]; positivity
@@ -634,14 +630,9 @@ theorem finite_element_space_error {T C L₀ Mref : ℝ}
       exact real_inverse_heat_contractive b Ka hKa htpos
   have hG (t : ℝ) (ht : t ∈ Icc 0 T) :
       ‖integratedStokes Kh (Eh t) - integratedStokes Ka (E t)‖ ≤ Cg * h ^ 2 := by
-    rcases ht.1.eq_or_lt with ht₀ | htpos
-    · rw [← ht₀, hEh₀, hE₀]
-      simp only [integratedStokes, hProj, one_mul, sub_self, norm_zero]
-      positivity
-    · rw [hEhEq t htpos, hEEq t htpos]
-      exact (real_integrated_stokes_contour_bound b Kh Ka hKh hKa htpos hθ₁ hθ₂).trans <|
-        (mul_le_mul_of_nonneg_left hDelta (stokesContourConstant_nonneg hθ₁ hθ₂)).trans_eq (by
-          dsimp [Cg]; ring)
+    have hflow := (real_time_stokes_comparison J K hJ b E hE₀ hEEq ht.1).2
+    exact hflow.trans ((mul_le_mul_of_nonneg_left hDelta (by norm_num)).trans_eq (by
+      dsimp [Cg]; ring))
   have hEzero : E 0 * Ka = Ka := by simp [hE₀]
   have hEhzero : Eh 0 * Kh = Kh := by rwa [hEh₀]
   have prim (t : ℝ) (ht : 0 ≤ t) := real_inverse_heat_difference_integral b Kh Ka hKh hKa Eh E

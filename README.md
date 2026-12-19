@@ -12,7 +12,7 @@
    - 修正能量耗散项中的梯度与平方、相容误差项的符号和辅助变量的端点平均因子，采用积分余项公式，并在非线性误差估计中使用测试函数的梯度范数。
    - [英文勘误 PDF](correction/chapter5_smooth_corrigendum.pdf) · [Typst 源码](correction/chapter5_smooth_corrigendum.typ)
 3. **第 5 章非光滑初值扩展与形式化验证（`nonsmooth/`，由 GPT-6.2 Astra 完成）**
-   - 对无散度 $H^1_0$ 初值，精确无散度有限元空间在与 $h$ 无关的时间步长阈值下满足节点 $H^1$ 稳定性，局部联合平方误差为 $O(\tau^4\sigma(t_n)^{4\alpha-3})$。附加网格耦合条件给出更强的离散范数估计，并覆盖一般混合元。
+   - 对无散度 $H^1_0$ 初值和 $3/4<\alpha<1$ 的分级网格，满足文中假设的精确和弱无散度空间均在与 $h$ 无关的小步长下具有节点 $H^1$ 稳定性。截至 $t_n$ 的最大联合平方误差与累计耗散之和为 $O(\tau^4\sigma(t_n)^{4\alpha-3})$。额外的加权最大范数与 Stokes 估计以 $\tau^2/h$ 有界为充分条件。Lean 已证明两类空间的无耦合时间误差界。空间误差证明以投影误差方程、连续解正则性、空间逼近和对流项估计为输入。
    - 配套 **Lean 4.24.0 + Mathlib** 形式化证明工程（[本地构建与公理审计记录](nonsmooth/lean/verification.txt)）以及 **Julia / Gridap**（Taylor–Hood 与 Scott–Vogelius 有限元）数值验证包。
 4. **两种低正则性指数积分格式（`lri/`）**：研究无滑移边界条件下速度的一阶误差估计。[独立文章](lri/lri_sav_error_analysis.pdf) · [Lean 证明](lri/lean/) · [Julia 包](lri/DirichletLRISAV/)
 
@@ -41,10 +41,10 @@ MasterThesis/
 │   ├── chapter5_smooth_corrigendum.typ          # 英文勘误稿 Typst 源码
 │   └── chapter5_smooth_corrigendum.pdf          # 英文勘误稿 PDF
 ├── nonsmooth/                      # 第 5 章非光滑初值分析、Lean 形式化与 Julia 验证（由 GPT-6.2 Astra 完成）
-│   ├── README.md                   # 非光滑分卷详细说明（实现细节、Lean 映射、实验数据解读）
+│   ├── README.md                   # 非光滑初值结果、形式化范围与数值实验说明
 │   ├── nonsmooth_cn_sav.typ / .pdf               # 英文完整手稿（Typst）
 │   ├── lean/                       # Lean 4.24.0 形式化验证工程与 verification.txt
 │   └── GradedCNSAV/                # Julia / Gridap 分级 CN–SAV 求解器、测试与 results/
 ├── lri/                            # 两种低正则性指数积分格式的误差分析、Lean 证明与 Julia 实验
-└── .github/workflows/lean.yml      # Lean 4 自动构建与公理审计 CI
+└── .github/workflows/              # 两个 Lean 工程的自动构建与公理审计
 ```

@@ -763,45 +763,23 @@ theorem projectedConvection_norm (B : massSpace J K →L[ℝ] massSpace J K →L
     ‖projectedConvection J K B a b‖ ≤ ‖B a b‖ :=
   (massSpace J K).norm_orthogonalProjection_apply_le (B a b)
 
-/-- The common coefficient in the discrete Agmon inequality. -/
-noncomputable def agmonCoefficient (C : ℝ) : ℝ :=
-  let D := C ^ 2
-  let R := (C ^ 2 * C + C) * C
-  let M := 1 + R * D
-  let B := (C * D * (1 + C) ^ 2) ^ 2 * (C ^ 4 * M) * D ^ 2
-  Real.sqrt (C ^ 2 * M) + Real.sqrt (1 + B) + Real.sqrt ((C * (R + D)) ^ 2 * D)
-
-/-- The common coefficient in the discrete gradient interpolation inequality. -/
-noncomputable def gradientCoefficient (C : ℝ) : ℝ :=
-  Real.sqrt (C ^ 4 * (C ^ 2 + C)) + Real.sqrt (C ^ 2 * (2 * C ^ 2) ^ 2)
-
 set_option maxHeartbeats 1500000 in
 /-- Discrete Agmon and gradient interpolation turn the ambient Hölder
 bounds into the three convection bounds needed by Galerkin regularity.
 The only constants come from the common Fortin, Stokes, inverse and
 continuous interpolation bounds. The gradient norm is weighted by
-the fixed viscosity. Finite-p Fortin stability is used on Stokes
-reconstructions, and the Gagliardo–Nirenberg bound on their Fortin
-errors. These estimates only evaluate the auxiliary seminorms on
-the span of the reconstructed and discrete velocities. -/
-theorem projectedConvection_bounds (F : V →ₗ[ℝ] K) (q : V → ℝ) (L W G Q : Seminorm ℝ V)
+the fixed viscosity. Element averages of reconstructed gradients
+supply the discrete Sobolev bounds. -/
+theorem projectedConvection_bounds (F : V →ₗ[ℝ] K) (q : V → ℝ) (L G Q : Seminorm ℝ V)
     (raw : massSpace J K →L[ℝ] massSpace J K →L[ℝ] H)
     {h C : ℝ} (hh : 0 < h) (hC : 0 ≤ C)
     (hq : ∀ f, 0 ≤ q (J.adjoint f)) (hreg : ∀ f, q (J.adjoint f) ≤ C * ‖f‖)
-    (hFmass1 : ∀ x, ‖J (x - F x)‖ ≤ C * h * ‖x‖)
-    (hFenergyStable : ∀ x, ‖F x‖ ≤ C * ‖x‖)
-    (hFmass2 : ∀ f, ‖J (J.adjoint f - F (J.adjoint f))‖ ≤ C * h ^ 2 * q (J.adjoint f))
     (hFenergy2 : ∀ f, ‖J.adjoint f - F (J.adjoint f)‖ ≤ C * h * q (J.adjoint f))
-    (hFstable4 : ∀ f, W (F (J.adjoint f)) ≤ C * W (J.adjoint f))
     (hInverse : ∀ w : K, ‖w‖ ≤ (C / h) * ‖J w‖)
-    (hInvSup : ∀ w : K, L w ≤ (C / h) * ‖J w‖)
-    (hInvGrad : ∀ w : K, G w ^ 2 ≤ (C / h) * ‖w‖ ^ 2)
-    (hAgmon : ∀ f, L (J.adjoint f) ^ 2 ≤ C * ‖J (J.adjoint f)‖ * q (J.adjoint f))
-    (hGN : ∀ f, L (J.adjoint f - F (J.adjoint f)) ^ 3 ≤
-      C * ‖J (J.adjoint f - F (J.adjoint f))‖ * W (J.adjoint f - F (J.adjoint f)) ^ 2)
-    (hInterpMass : ∀ f, W (J.adjoint f) ^ 4 ≤ C * ‖J (J.adjoint f)‖ * q (J.adjoint f) ^ 3)
-    (hInterpEnergy : ∀ f, W (J.adjoint f) ^ 2 ≤ C * ‖J.adjoint f‖ * q (J.adjoint f))
-    (hGradient : ∀ x, G x ≤ W x) :
+    (cells : CellGradientData J K q G h C)
+    (hGN : ∀ (v : K) f, L ((v : V) - J.adjoint f) ^ 3 ≤
+      C * ‖J ((v : V) - J.adjoint f)‖ * G ((v : V) - J.adjoint f) ^ 2)
+    (hInterpEnergy : ∀ f, G (J.adjoint f) ^ 2 ≤ C * ‖J.adjoint f‖ * q (J.adjoint f)) :
     let D := energyCoordinate J K hJ
     let A := massStokes J K hJ
     let B := projectedConvection J K raw
@@ -826,8 +804,8 @@ theorem projectedConvection_bounds (F : V →ₗ[ℝ] K) (q : V → ℝ) (L W G 
   have hs (a : massSpace J K) :
       L (D a) ≤ agmonCoefficient C * Real.sqrt (‖a‖ * ‖A a‖) ∧
       G (D a) ≤ gradientCoefficient C * Real.sqrt (‖D a‖ * ‖A a‖) := by
-    have h := discrete_sobolev J K hJ F q L W G hh hC hq hreg hFmass1 hFenergyStable hFmass2
-      hFenergy2 hFstable4 hInverse hInvSup hInvGrad hAgmon hGN hInterpMass hInterpEnergy hGradient (D a)
+    have h := discrete_sobolev J K hJ F q L G hh hC hq hreg
+      hFenergy2 hInverse cells hGN hInterpEnergy (D a)
     have h₁ : J (D a) = (a : H) := energyCoordinate_coe J K hJ a
     have h₂ : discreteStokes J K hJ (D a) = A a := rfl
     simpa [agmonCoefficient, gradientCoefficient, h₁, h₂] using h
@@ -878,30 +856,22 @@ supplies the Fortin and inverse inequalities with one common constant
 `L₀`. The norm of the energy coordinate includes the fixed viscosity.
 The convection hypotheses are tested and norm bounds on the ambient
 integral load, prior to projection onto the velocity space. The
-Fortin stability and interpolation assumptions involving stronger
+element averages and interpolation assumptions involving stronger
 norms are scoped to the reconstructed and discrete velocities. -/
 theorem finite_element_galerkin_uniform {T C L₀ : ℝ} (hT : 0 ≤ T) (hC : 0 ≤ C) (hL₀ : 0 ≤ L₀) :
     ∃ M ≥ 0, ∀ {V H : Type} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
       [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace V] [CompleteSpace H]
       (J : V →L[ℝ] H) (K : Submodule ℝ V) [FiniteDimensional ℝ K] (hJ : Function.Injective J)
-      (F : V →ₗ[ℝ] K) (q : V → ℝ) (L W G Q : Seminorm ℝ V)
+      (F : V →ₗ[ℝ] K) (q : V → ℝ) (L G Q : Seminorm ℝ V)
       (raw : massSpace J K →L[ℝ] massSpace J K →L[ℝ] H)
       (h : ℝ), 0 < h →
       (∀ f, 0 ≤ q (J.adjoint f)) → (∀ f, q (J.adjoint f) ≤ C * ‖f‖) →
-      (∀ x, ‖J (x - F x)‖ ≤ C * h * ‖x‖) →
-      (∀ x, ‖F x‖ ≤ C * ‖x‖) →
-      (∀ f, ‖J (J.adjoint f - F (J.adjoint f))‖ ≤ C * h ^ 2 * q (J.adjoint f)) →
       (∀ f, ‖J.adjoint f - F (J.adjoint f)‖ ≤ C * h * q (J.adjoint f)) →
-      (∀ f, W (F (J.adjoint f)) ≤ C * W (J.adjoint f)) →
       (∀ w : K, ‖w‖ ≤ (C / h) * ‖J w‖) →
-      (∀ w : K, L w ≤ (C / h) * ‖J w‖) →
-      (∀ w : K, G w ^ 2 ≤ (C / h) * ‖w‖ ^ 2) →
-      (∀ f, L (J.adjoint f) ^ 2 ≤ C * ‖J (J.adjoint f)‖ * q (J.adjoint f)) →
-      (∀ f, L (J.adjoint f - F (J.adjoint f)) ^ 3 ≤
-        C * ‖J (J.adjoint f - F (J.adjoint f))‖ * W (J.adjoint f - F (J.adjoint f)) ^ 2) →
-      (∀ f, W (J.adjoint f) ^ 4 ≤ C * ‖J (J.adjoint f)‖ * q (J.adjoint f) ^ 3) →
-      (∀ f, W (J.adjoint f) ^ 2 ≤ C * ‖J.adjoint f‖ * q (J.adjoint f)) →
-      (∀ x, G x ≤ W x) →
+      CellGradientData J K q G h C →
+      (∀ (v : K) f, L ((v : V) - J.adjoint f) ^ 3 ≤
+        C * ‖J ((v : V) - J.adjoint f)‖ * G ((v : V) - J.adjoint f) ^ 2) →
+      (∀ f, G (J.adjoint f) ^ 2 ≤ C * ‖J.adjoint f‖ * q (J.adjoint f)) →
       let D := energyCoordinate J K hJ
       let A := massStokes J K hJ
       let B := projectedConvection J K raw
@@ -929,8 +899,7 @@ theorem finite_element_galerkin_uniform {T C L₀ : ℝ} (hT : 0 ≤ T) (hC : 0 
   have hK₀ : 0 ≤ K₀ := by dsimp [K₀]; positivity
   obtain ⟨M, hM, hγ⟩ := galerkin_uniform_regularity (ν := 1) (C := Cb) hT (by norm_num) hCb hK₀
   refine ⟨M, hM, ?_⟩
-  intro V H _ _ _ _ _ _ J K _ hJ F q L W G Q raw h hh hq hreg hFmass1 hFenergyStable
-    hFmass2 hFenergy2 hFstable4 hInverse hInvSup hInvGrad hAgmon hGN hInterpMass hInterpEnergy hGradient
+  intro V H _ _ _ _ _ _ J K _ hJ F q L G Q raw h hh hq hreg hFenergy2 hInverse cells hGN hInterpEnergy
   dsimp only
   intro hskew hprod1 hprod4 htri hLady f₀ hf₀ hu₀
   let A := massStokes J K hJ
@@ -942,9 +911,8 @@ theorem finite_element_galerkin_uniform {T C L₀ : ℝ} (hT : 0 ≤ T) (hC : 0 
   have hb a b : ⟪B a b, b⟫ = 0 := (projectedConvection_test J K raw a b b).trans (hskew a b)
   obtain ⟨U, hU₀, hU⟩ := galerkin_trajectory_exists A B u₀ hT
     (fun u => by rw [hA]; positivity) hb
-  have hdata := projectedConvection_bounds J K hJ F q L W G Q raw hh hC hq hreg hFmass1
-    hFenergyStable hFmass2 hFenergy2 hFstable4 hInverse hInvSup hInvGrad hAgmon hGN
-    hInterpMass hInterpEnergy hGradient hprod1 hprod4 htri hLady
+  have hdata := projectedConvection_bounds J K hJ F q L G Q raw hh hC hq hreg
+    hFenergy2 hInverse cells hGN hInterpEnergy hprod1 hprod4 htri hLady
   have hmass : ‖U 0‖ ≤ K₀ := by
     rw [hU₀]
     exact ((massSpace J K).norm_orthogonalProjection_apply_le _).trans

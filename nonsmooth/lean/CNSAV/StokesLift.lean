@@ -3,7 +3,7 @@ import CNSAV.SpatialAssembly
 namespace CNSAV
 open scoped RealInnerProductSpace
 
-variable {H V X E : Type*}
+variable {H V E : Type*} {X : Type u}
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
     [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
     [NormedAddCommGroup X] [InnerProductSpace ℝ X]
@@ -51,6 +51,30 @@ theorem projection_mass_stable (J : H ≃L[ℝ] V) (mass : V →ₗᵢ[ℝ] E) (
     ‖J (energyProjection J mass u)‖ ≤ ‖u‖ := by
   simpa only [sub_zero,map_zero] using projection_mass_error J mass u 0
 
+/-- Tensor coordinates for the continuous and broken gradients used in the
+Stokes lifting argument. The tensor space carries the L² and L⁴
+seminorms on the fields to which the estimates are applied. The average
+acts on tensors and may produce discontinuous fields. -/
+structure CellGradientData (X : Type u) [NormedAddCommGroup X] [NormedSpace ℝ X] where
+  /-- Common space for velocity gradients and their elementwise averages. -/
+  Tensors : Type u
+  /-- Additive structure of the tensor fields. -/
+  [tensorAddCommGroup : AddCommGroup Tensors]
+  /-- Real scalar multiplication on the tensor fields. -/
+  [tensorModule : Module ℝ Tensors]
+  /-- Gradient of a velocity in energy coordinates. -/
+  gradient : X →ₗ[ℝ] Tensors
+  /-- The componentwise mean on each element. -/
+  average : Tensors →ₗ[ℝ] Tensors
+  /-- The L² seminorm of a tensor field. -/
+  l2 : Seminorm ℝ Tensors
+  /-- The L⁴ seminorm on the tensor fields of interest. -/
+  l4 : Seminorm ℝ Tensors
+  /-- The energy norm is the L² norm of the velocity gradient. -/
+  gradient_l2 : ∀ z, l2 (gradient z) = ‖z‖
+
+attribute [local instance] CellGradientData.tensorAddCommGroup CellGradientData.tensorModule
+
 /-- Inputs from the Stokes lifting part of the manuscript. X is the
 continuous Dirichlet energy space and E the ambient L² space. The
 continuous solenoidal subspace is S. The Fortin map is restricted to
@@ -66,19 +90,32 @@ structure StokesLiftData (J : H ≃L[ℝ] V) (mass : V →ₗᵢ[ℝ] E) (energy
   pressureH1 : V → ℝ
   commuting : ∀ z, inc (energy z)=mass (J z)
   inverse : ∀ v, energyNorm J v ≤ C/h*‖v‖
-  gradientInverse : ∀ v : H, grad4 (energy v) ≤ (C/Real.sqrt h)*‖v‖
   fortinL2 : ∀ z : S,‖inc (z:X)-mass (J (fortin z))‖ ≤ C*h*‖(z:X)‖
   fortinH1 : ∀ z : S,‖fortin z‖ ≤ C*‖(z:X)‖
-  fortinOrderTwo : ∀ v,‖(lift v:X)-energy (fortin (lift v))‖ ≤ C*h*h2 v
-  fortinW14 : ∀ v,grad4 (energy (fortin (lift v))) ≤ C*grad4 (lift v:X)
+  /-- Coordinates for the elementwise decomposition of the gradient. -/
+  cells : CellGradientData X
+  /-- The tensor seminorm agrees with the discrete velocity gradient seminorm. -/
+  discreteGrad4 : ∀ v : H, cells.l4 (cells.gradient (energy v)) = grad4 (energy v)
+  /-- The cell mean contracts the L⁴ seminorm of the smooth lift. -/
+  average_l4 : ∀ v, cells.l4 (cells.average (cells.gradient (lift v:X))) ≤ grad4 (lift v:X)
+  /-- Elementwise Poincaré controls the L² remainder of the cell mean. -/
+  average_l2_error : ∀ v, cells.l2 (cells.gradient (lift v:X) -
+    cells.average (cells.gradient (lift v:X))) ≤ C*h*h2 v
+  /-- The difference between a discrete gradient and the cell mean is
+  piecewise polynomial and satisfies the L²-to-L⁴ inverse estimate. -/
+  cell_inverse : ∀ (w : H) v,
+    let r := cells.gradient (energy w) - cells.average (cells.gradient (lift v:X))
+    cells.l4 r ≤ (C/Real.sqrt h)*cells.l2 r
   regularity : ∀ v, h2 v+pressureH1 v ≤ C*‖stokesOperator J v‖
   pressure_nonneg : ∀ v, 0 ≤ pressureH1 v
-  continuousTest : ∀ v,‖(lift v:X)‖^2=⟪mass (stokesOperator J v),inc (lift v:X)⟫
   mixedProjectionTest : ∀ v z, ⟪projection v,z⟫=⟪stokesOperator J v,J z⟫
   stokesApprox : ∀ v,‖(lift v:X)-energy (projection v)‖ ≤ C*h*(h2 v+pressureH1 v)
   continuousGN : ∀ v, grad4 (lift v:X) ≤ C*Real.sqrt (‖(lift v:X)‖*h2 v)
 
 set_option maxHeartbeats 900000 in
+omit [CompleteSpace E] in
+/-- Bound the discrete L⁴ gradient using the mixed Stokes lift, elementwise averaging and the
+energy inverse estimate. The constant is independent of mesh size. -/
 theorem gradient_from_stokes_lift (J : H ≃L[ℝ] V) (mass : V →ₗᵢ[ℝ] E) (energy : H →ₗᵢ[ℝ] X)
     (inc : X →L[ℝ] E) (S : Submodule ℝ X) (grad4 : Seminorm ℝ X) (h C : ℝ)
     (hh : 0 < h) (hc : 1 ≤ C) (data : StokesLiftData J mass energy inc S grad4 h C) (v : V) :
@@ -87,73 +124,83 @@ theorem gradient_from_stokes_lift (J : H ≃L[ℝ] V) (mass : V →ₗᵢ[ℝ] E
       Real.sqrt (energyNorm J v*‖stokesOperator J v‖) := by
   let D := C*(1+C)
   let z : X := data.lift v
-  let F := energy (data.fortin (data.lift v))
   let A := stokesOperator J v
-  let P := energyProjection J mass (inc z)
+  let g := data.cells.gradient (energy (J.symm v))
+  let q := data.cells.gradient z
+  let q₀ := data.cells.average q
   have c0 := zero_le_one.trans hc
   have d0 : 0 ≤ D := by dsimp [D]; positivity
   have dc : C ≤ D := by dsimp [D]; nlinarith only [sq_nonneg C]
   have dcc : C^2 ≤ D := by dsimp [D]; linarith only [c0]
-  have d1 := hc.trans dc
   have projected : data.projection v=J.symm v := by
     apply ext_inner_right ℝ
     intro w
     rw [data.mixedProjectionTest,test_stokesOperator,ContinuousLinearEquiv.symm_apply_apply]
-  have Pb : ‖P‖ ≤ D*‖z‖ :=
-    projection_energy_stable J mass _ (data.fortin (data.lift v)) ‖z‖ h C hh c0 data.inverse
-      (data.fortinL2 _) (data.fortinH1 _)
-  have eq : ‖z‖^2=⟪J.symm v,P⟫ := by
-    calc
-      ‖z‖^2 = ⟪mass A,inc z⟫ := data.continuousTest v
-      _ = ⟪inc z,mass A⟫ := real_inner_comm _ _
-      _ = ⟪J P,A⟫ := (test_energyProjection J mass (inc z) A).symm
-      _ = ⟪A,J P⟫ := real_inner_comm _ _
-      _ = _ := by rw [test_stokesOperator,ContinuousLinearEquiv.symm_apply_apply]
-  have test : ‖z‖^2 ≤ D*energyNorm J v*‖z‖ := by
-    rw [eq]
-    have h₁ := (real_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left Pb (norm_nonneg (J.symm v)))
-    change _ ≤ _ at h₁
-    unfold energyNorm
-    linarith only [h₁]
   have zr : data.h2 v ≤ C*‖A‖ := by
     linarith only [data.regularity v,data.pressure_nonneg v]
-  have hAv : h*‖A‖ ≤ D*energyNorm J v := by
+  have hAv : h*‖A‖ ≤ C*energyNorm J v := by
     have w := stokes_inverse J (C/h) (div_nonneg c0 hh.le) data.inverse v
     have w' := mul_le_mul_of_nonneg_left w hh.le
-    have w'' := mul_le_mul_of_nonneg_right dc (norm_nonneg (J.symm v))
     rw [← mul_assoc,mul_div_cancel₀ _ hh.ne'] at w'
-    exact w'.trans w''
-  have zA : data.h2 v ≤ D*‖A‖ := zr.trans (mul_le_mul_of_nonneg_right dc (norm_nonneg _))
-  have proj : ‖z-energy (J.symm v)‖ ≤ D*h*‖A‖ := by
+    exact w'
+  have proj : ‖z-energy (J.symm v)‖ ≤ C^2*h*‖A‖ := by
     have q := data.stokesApprox v
     rw [projected] at q
     have r := mul_le_mul_of_nonneg_left (data.regularity v) (mul_nonneg c0 hh.le)
-    nlinarith only [q,r,mul_le_mul_of_nonneg_right dcc (by positivity : 0 ≤ h*‖A‖)]
-  have fortin : ‖z-F‖ ≤ D*h*‖A‖ := by
-    have q := data.fortinOrderTwo v
-    have r := mul_le_mul_of_nonneg_left zr (mul_nonneg c0 hh.le)
-    change ‖z-F‖ ≤ _ at q
-    nlinarith only [q,r,mul_le_mul_of_nonneg_right dcc (by positivity : 0 ≤ h*‖A‖)]
-  have tri : ‖energy (J.symm v)-F‖ ≤ ‖z-energy (J.symm v)‖+‖z-F‖ := by
-    simpa only [dist_eq_norm,norm_sub_rev (energy (J.symm v)) z] using dist_triangle (energy (J.symm v)) z F
-  have gradTri : grad4 (energy (J.symm v)) ≤ grad4 F+grad4 (energy (J.symm v)-F) := by
-    have div := map_add_le_add grad4 (energy (J.symm v)-F) F
-    simpa only [sub_add_cancel,add_comm (grad4 (energy (J.symm v)-F))] using div
-  have gradF : grad4 F ≤ D*Real.sqrt (‖z‖*data.h2 v) := by
-    have h₁ := data.fortinW14 v
-    have h₂ := mul_le_mul_of_nonneg_left (data.continuousGN v) c0
-    change grad4 F ≤ C*grad4 z at h₁
-    change C*grad4 z ≤ C*(C*Real.sqrt (‖z‖*data.h2 v)) at h₂
-    nlinarith only [h₁,h₂,mul_le_mul_of_nonneg_right dcc (Real.sqrt_nonneg (‖z‖*data.h2 v))]
-  have gradR : grad4 (energy (J.symm v)-F) ≤ (D/Real.sqrt h)*‖energy (J.symm v)-F‖ := by
-    have h₁ := data.gradientInverse (J.symm v-data.fortin (data.lift v))
-    rw [← energy.norm_map, map_sub] at h₁
-    have m := mul_le_mul_of_nonneg_right
-      (div_le_div_of_nonneg_right dc (Real.sqrt_nonneg h)) (norm_nonneg (energy (J.symm v)-F))
-    exact h₁.trans m
-  exact lifted_gradient hh d1 (norm_nonneg _) (norm_nonneg A) (norm_nonneg z)
-    test zA proj fortin tri (gradTri.trans (add_le_add gradF gradR)) hAv
+    nlinarith only [q,r]
+  have energy_nonneg : 0 ≤ energyNorm J v := norm_nonneg _
+  have liftBound : ‖z‖ ≤ (1+C^3)*energyNorm J v := by
+    have triangle : ‖z‖ ≤ ‖z-energy (J.symm v)‖+energyNorm J v := by
+      simpa only [dist_eq_norm,sub_zero,energy.norm_map,energyNorm] using
+        dist_triangle z (energy (J.symm v)) 0
+    have bound := mul_le_mul_of_nonneg_left hAv (sq_nonneg C)
+    nlinarith only [triangle,proj,bound]
+  have liftGrad : Real.sqrt (‖z‖*data.h2 v) ≤ D*Real.sqrt (energyNorm J v*‖A‖) := by
+    have product := mul_le_mul zr liftBound (norm_nonneg z) (mul_nonneg c0 (norm_nonneg A))
+    have gap : C*(1+C^3) ≤ D^2 := by
+      dsimp [D]
+      nlinarith only [mul_nonneg c0 (sub_nonneg.mpr hc),pow_nonneg c0 3]
+    have p := mul_le_mul_of_nonneg_right gap (mul_nonneg energy_nonneg (norm_nonneg A))
+    have b : ‖z‖*data.h2 v ≤ D^2*(energyNorm J v*‖A‖) := by
+      nlinarith only [product,p]
+    simpa only [Real.sqrt_mul (sq_nonneg D),Real.sqrt_sq d0] using Real.sqrt_le_sqrt b
+  have averageError : data.cells.l2 (q-q₀) ≤ D*h*‖A‖ := by
+    have er := data.average_l2_error v
+    have bd := mul_le_mul_of_nonneg_left zr (mul_nonneg c0 hh.le)
+    change data.cells.l2 (q-q₀) ≤ _ at er
+    nlinarith only [er,bd,mul_le_mul_of_nonneg_right dcc (by positivity : 0 ≤ h*‖A‖)]
+  have tri : data.cells.l2 (g-q₀) ≤ ‖z-energy (J.symm v)‖+data.cells.l2 (q-q₀) := by
+    have id : data.cells.l2 (g-q) = ‖z-energy (J.symm v)‖ := by
+      dsimp only [g,q]
+      rw [← map_sub,data.cells.gradient_l2,norm_sub_rev]
+    simpa only [sub_add_sub_cancel,id] using map_add_le_add data.cells.l2 (g-q) (q-q₀)
+  have gradTri : grad4 (energy (J.symm v)) ≤ data.cells.l4 q₀+data.cells.l4 (g-q₀) := by
+    rw [← data.discreteGrad4]
+    change data.cells.l4 g ≤ _
+    simpa only [sub_add_cancel,add_comm (data.cells.l4 (g-q₀))] using
+      (map_add_le_add data.cells.l4 (g-q₀) q₀)
+  have gradAverage : data.cells.l4 q₀ ≤ D*Real.sqrt (‖z‖*data.h2 v) :=
+    ((data.average_l4 v).trans (data.continuousGN v)).trans
+      (mul_le_mul_of_nonneg_right dc (Real.sqrt_nonneg _))
+  have gradR : data.cells.l4 (g-q₀) ≤ (D/Real.sqrt h)*data.cells.l2 (g-q₀) :=
+    (data.cell_inverse (J.symm v) v).trans
+      (mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right dc (Real.sqrt_nonneg h)) (apply_nonneg _ _))
+  have rem : data.cells.l2 (g-q₀) ≤ 2*D*h*‖A‖ := by
+    have bound := mul_le_mul_of_nonneg_right dcc (by positivity : 0 ≤ h*‖A‖)
+    linarith only [tri,proj,averageError,bound]
+  have absorbed := lift_absorption hh.le (norm_nonneg A) energy_nonneg d0
+    (hAv.trans (mul_le_mul_of_nonneg_right dc energy_nonneg))
+  have coeff : (D/Real.sqrt h)*(2*D*h*‖A‖) = 2*D^2*(Real.sqrt h*‖A‖) := by
+    field_simp [(Real.sqrt_pos.mpr hh).ne']
+    rw [Real.sq_sqrt hh.le]
+  have inverseBound := mul_le_mul_of_nonneg_left rem (div_nonneg d0 (Real.sqrt_nonneg h))
+  rw [coeff] at inverseBound
+  nlinarith only [gradTri,gradAverage,gradR,inverseBound,
+    mul_le_mul_of_nonneg_left liftGrad d0,
+    mul_le_mul_of_nonneg_left absorbed (by positivity : 0 ≤ 2*D^2)]
 
+/-- Derive the discrete L∞ bound from the gradient estimate and
+the continuous Gagliardo–Nirenberg inequality in sixth powers. -/
 theorem agmon_from_gradient (J : H ≃L[ℝ] V) (linf : Seminorm ℝ V) (grad4 : V → ℝ)
     (C : ℝ) (hc : 1 ≤ C) (hg : ∀ v,0 ≤ grad4 v)
     (grad : ∀ v,grad4 v ≤ C*Real.sqrt (energyNorm J v*‖stokesOperator J v‖))

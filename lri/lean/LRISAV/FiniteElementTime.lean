@@ -98,8 +98,6 @@ structure DirichletFEMesh (μ : Measure E) (J : V →L[ℝ] H) (K : Submodule �
   graphRegularity : V → ℝ
   /-- The velocity essential-supremum seminorm. -/
   regularSup : Seminorm ℝ (regularVelocitySpace J K)
-  /-- The W¹,⁴ Sobolev seminorm. -/
-  regularSobolev4 : Seminorm ℝ (regularVelocitySpace J K)
   /-- The gradient L⁴ seminorm. -/
   regularGrad4 : Seminorm ℝ (regularVelocitySpace J K)
   /-- The velocity L⁴ seminorm. -/
@@ -112,41 +110,28 @@ structure DirichletFEMesh (μ : Measure E) (J : V →L[ℝ] H) (K : Submodule �
   stokes_regularity : ∀ f, graphRegularity (J.adjoint f) ≤ C * ‖f‖
   /-- The order-h Fortin approximation in the mass norm. -/
   fortin_mass1 : ∀ x, ‖J (x - fortin x)‖ ≤ C * h * ‖x‖
-  /-- H¹ stability of the Fortin projection in the energy norm. -/
-  fortin_energy_stable : ∀ x, ‖fortin x‖ ≤ C * ‖x‖
   /-- The order-h² Fortin mass error on reconstructed velocities. -/
   fortin_mass2 :
     ∀ f, ‖J (J.adjoint f - fortin (J.adjoint f))‖ ≤ C * h ^ 2 * graphRegularity (J.adjoint f)
   /-- The order-h Fortin gradient error on reconstructed velocities. -/
   fortin_energy2 :
     ∀ f, ‖J.adjoint f - fortin (J.adjoint f)‖ ≤ C * h * graphRegularity (J.adjoint f)
-  /-- Finite exponent W¹,⁴ stability of the Fortin map. -/
-  fortin_sobolev4_regular : ∀ f,
-    regularSobolev4 (regularDiscreteVelocity J K (fortin (J.adjoint f))) ≤
-      C * regularSobolev4 (regularReconstruction J K f)
   /-- The conforming finite element gradient inverse inequality. -/
   inverse_energy : ∀ w : K, ‖w‖ ≤ (C / h) * ‖J w‖
-  /-- The finite element L∞ inverse inequality in two dimensions. -/
-  inverse_sup_regular : ∀ w : K, regularSup (regularDiscreteVelocity J K w) ≤ (C / h) * ‖J w‖
-  /-- The squared gradient-L⁴ inverse inequality in two dimensions. -/
-  inverse_grad4_regular : ∀ w : K, regularGrad4 (regularDiscreteVelocity J K w) ^ 2 ≤
-    (C / h) * ‖w‖ ^ 2
+  /-- Cell gradients, their averages and the local polynomial inverse estimate. -/
+  cell_gradients : CellGradientData J K graphRegularity
+    (regularGrad4.comp (regularProjection J K)) h C
   /-- Continuous Agmon on the Stokes domain, in squared form. -/
   continuous_agmon_regular : ∀ f, regularSup (regularReconstruction J K f) ^ 2 ≤
     C * ‖J (J.adjoint f)‖ * graphRegularity (J.adjoint f)
-  /-- The continuous Gagliardo–Nirenberg inequality for the Fortin
-  remainder, in cubed form. -/
-  continuous_gn_regular : ∀ f,
-    let r := regularReconstruction J K f - regularDiscreteVelocity J K (fortin (J.adjoint f))
-    regularSup r ^ 3 ≤ C * ‖J (r : V)‖ * regularSobolev4 r ^ 2
-  /-- Continuous interpolation between L² and H², in fourth-power form. -/
-  interp_mass_regular : ∀ f, regularSobolev4 (regularReconstruction J K f) ^ 4 ≤
-    C * ‖J (J.adjoint f)‖ * graphRegularity (J.adjoint f) ^ 3
-  /-- Continuous interpolation between H¹ and H² in squared form. -/
-  interp_energy_regular : ∀ f, regularSobolev4 (regularReconstruction J K f) ^ 2 ≤
+  /-- Gagliardo–Nirenberg on the discrete velocities and their differences
+  from Stokes reconstructions. -/
+  continuous_gn_regular : ∀ (v : K) f,
+    let r := regularDiscreteVelocity J K v - regularReconstruction J K f
+    regularSup r ^ 3 ≤ C * ‖J (r : V)‖ * regularGrad4 r ^ 2
+  /-- The continuous gradient-L⁴ interpolation bound on reconstructions. -/
+  interp_energy_regular : ∀ f, regularGrad4 (regularReconstruction J K f) ^ 2 ≤
     C * ‖J.adjoint f‖ * graphRegularity (J.adjoint f)
-  /-- The gradient L⁴ seminorm is bounded by the W¹,⁴ Sobolev norm. -/
-  gradient_le_sobolev4_regular : ∀ x, regularGrad4 x ≤ regularSobolev4 x
   /-- Continuous Ladyzhenskaya restricted to the conforming velocities. -/
   ladyzhenskaya_regular : ∀ w : K,
     regularVelocity4 (regularDiscreteVelocity J K w) ^ 2 ≤ C * ‖J w‖ * ‖w‖
@@ -184,10 +169,6 @@ All physical estimates below use it only on the regularity subspace. -/
 noncomputable def supNorm (M : DirichletFEMesh μ J K hJ i h C) : Seminorm ℝ V :=
   M.regularSup.comp (regularProjection J K)
 
-/-- Algebraic extension of the physical W¹,⁴ seminorm. -/
-noncomputable def sobolev4 (M : DirichletFEMesh μ J K hJ i h C) : Seminorm ℝ V :=
-  M.regularSobolev4.comp (regularProjection J K)
-
 /-- Algebraic extension of the physical gradient-L⁴ seminorm. -/
 noncomputable def grad4 (M : DirichletFEMesh μ J K hJ i h C) : Seminorm ℝ V :=
   M.regularGrad4.comp (regularProjection J K)
@@ -200,10 +181,6 @@ private theorem supNorm_regular (M : DirichletFEMesh μ J K hJ i h C)
     (w : regularVelocitySpace J K) : M.supNorm (w : V) = M.regularSup w := by
   simp [supNorm, Seminorm.comp_apply]
 
-private theorem sobolev4_regular (M : DirichletFEMesh μ J K hJ i h C)
-    (w : regularVelocitySpace J K) : M.sobolev4 (w : V) = M.regularSobolev4 w := by
-  simp [sobolev4, Seminorm.comp_apply]
-
 private theorem grad4_regular (M : DirichletFEMesh μ J K hJ i h C)
     (w : regularVelocitySpace J K) : M.grad4 (w : V) = M.regularGrad4 w := by
   simp [grad4, Seminorm.comp_apply]
@@ -212,28 +189,6 @@ private theorem velocity4_regular (M : DirichletFEMesh μ J K hJ i h C)
     (w : regularVelocitySpace J K) : M.velocity4 (w : V) = M.regularVelocity4 w := by
   simp [velocity4, Seminorm.comp_apply]
 
-/-- Apply the physical Fortin W¹,⁴ stability to Stokes reconstructions. -/
-theorem fortin_sobolev4_stable (M : DirichletFEMesh μ J K hJ i h C) (f : H) :
-    M.sobolev4 (M.fortin (J.adjoint f)) ≤ C * M.sobolev4 (J.adjoint f) := by
-  change M.sobolev4 (regularDiscreteVelocity J K (M.fortin (J.adjoint f)) : V) ≤
-    C * M.sobolev4 (regularReconstruction J K f : V)
-  rw [M.sobolev4_regular, M.sobolev4_regular]
-  exact M.fortin_sobolev4_regular f
-
-/-- The essential-supremum inverse bound on the discrete subspace. -/
-theorem inverse_sup (M : DirichletFEMesh μ J K hJ i h C) (w : K) :
-    M.supNorm w ≤ (C / h) * ‖J w‖ := by
-  change M.supNorm (regularDiscreteVelocity J K w : V) ≤ _
-  rw [M.supNorm_regular]
-  exact M.inverse_sup_regular w
-
-/-- The squared gradient-L⁴ inverse bound on the discrete subspace. -/
-theorem inverse_grad4 (M : DirichletFEMesh μ J K hJ i h C) (w : K) :
-    M.grad4 w ^ 2 ≤ (C / h) * ‖w‖ ^ 2 := by
-  change M.grad4 (regularDiscreteVelocity J K w : V) ^ 2 ≤ _
-  rw [M.grad4_regular]
-  exact M.inverse_grad4_regular w
-
 /-- The continuous Agmon estimate on Stokes reconstructions. -/
 theorem continuous_agmon (M : DirichletFEMesh μ J K hJ i h C) (f : H) :
     M.supNorm (J.adjoint f) ^ 2 ≤ C * ‖J (J.adjoint f)‖ * M.graphRegularity (J.adjoint f) := by
@@ -241,35 +196,22 @@ theorem continuous_agmon (M : DirichletFEMesh μ J K hJ i h C) (f : H) :
   rw [M.supNorm_regular]
   exact M.continuous_agmon_regular f
 
-/-- Gagliardo–Nirenberg on the Fortin remainder of a reconstruction. -/
-theorem continuous_gn (M : DirichletFEMesh μ J K hJ i h C) (f : H) :
-    let r := J.adjoint f - M.fortin (J.adjoint f)
-    M.supNorm r ^ 3 ≤ C * ‖J r‖ * M.sobolev4 r ^ 2 := by
-  let r := regularReconstruction J K f -
-    regularDiscreteVelocity J K (M.fortin (J.adjoint f))
-  change M.supNorm (r : V) ^ 3 ≤ C * ‖J (r : V)‖ * M.sobolev4 (r : V) ^ 2
-  rw [M.supNorm_regular, M.sobolev4_regular]
-  exact M.continuous_gn_regular f
+/-- Gagliardo–Nirenberg on the conforming difference between a
+discrete velocity and a Stokes reconstruction. -/
+theorem continuous_gn (M : DirichletFEMesh μ J K hJ i h C) (v : K) (f : H) :
+    let r := (v : V) - J.adjoint f
+    M.supNorm r ^ 3 ≤ C * ‖J r‖ * M.grad4 r ^ 2 := by
+  let r := regularDiscreteVelocity J K v - regularReconstruction J K f
+  change M.supNorm (r : V) ^ 3 ≤ C * ‖J (r : V)‖ * M.grad4 (r : V) ^ 2
+  rw [M.supNorm_regular, M.grad4_regular]
+  exact M.continuous_gn_regular v f
 
-/-- The mass-to-W¹,⁴ interpolation on Stokes reconstructions. -/
-theorem interp_mass (M : DirichletFEMesh μ J K hJ i h C) (f : H) :
-    M.sobolev4 (J.adjoint f) ^ 4 ≤ C * ‖J (J.adjoint f)‖ * M.graphRegularity (J.adjoint f) ^ 3 := by
-  change M.sobolev4 (regularReconstruction J K f : V) ^ 4 ≤ _
-  rw [M.sobolev4_regular]
-  exact M.interp_mass_regular f
-
-/-- The energy-to-W¹,⁴ interpolation on Stokes reconstructions. -/
+/-- The gradient-L⁴ interpolation estimate on Stokes reconstructions. -/
 theorem interp_energy (M : DirichletFEMesh μ J K hJ i h C) (f : H) :
-    M.sobolev4 (J.adjoint f) ^ 2 ≤ C * ‖J.adjoint f‖ * M.graphRegularity (J.adjoint f) := by
-  change M.sobolev4 (regularReconstruction J K f : V) ^ 2 ≤ _
-  rw [M.sobolev4_regular]
+    M.grad4 (J.adjoint f) ^ 2 ≤ C * ‖J.adjoint f‖ * M.graphRegularity (J.adjoint f) := by
+  change M.grad4 (regularReconstruction J K f : V) ^ 2 ≤ _
+  rw [M.grad4_regular]
   exact M.interp_energy_regular f
-
-/-- Both algebraic extensions use the same projection, so their ordering
-is inherited from the physical seminorms on the regularity subspace. -/
-theorem gradient_le_sobolev4 (M : DirichletFEMesh μ J K hJ i h C) (v : V) :
-    M.grad4 v ≤ M.sobolev4 v :=
-  M.gradient_le_sobolev4_regular (regularProjection J K v)
 
 /-- The Ladyzhenskaya bound restricted to the actual discrete velocities. -/
 theorem ladyzhenskaya (M : DirichletFEMesh μ J K hJ i h C) (w : K) :
@@ -319,11 +261,9 @@ theorem graphSobolev (M : DirichletFEMesh μ J K hJ i h C) (hC : 0 ≤ C)
   dsimp only
   let D := energyCoordinate J K hJ
   let A := massStokes J K hJ
-  have ht := discrete_sobolev J K hJ M.fortin M.graphRegularity M.supNorm M.sobolev4 M.grad4
-    M.mesh_pos hC M.graph_nonneg M.stokes_regularity M.fortin_mass1 M.fortin_energy_stable
-    M.fortin_mass2 M.fortin_energy2 M.fortin_sobolev4_stable M.inverse_energy M.inverse_sup
-    M.inverse_grad4 M.continuous_agmon M.continuous_gn M.interp_mass M.interp_energy
-    M.gradient_le_sobolev4 (D v)
+  have ht := discrete_sobolev J K hJ M.fortin M.graphRegularity M.supNorm M.grad4
+    M.mesh_pos hC M.graph_nonneg M.stokes_regularity M.fortin_energy2 M.inverse_energy
+    M.cell_gradients M.continuous_gn M.interp_energy (D v)
   have h₁ : J (D v) = (v : H) := energyCoordinate_coe J K hJ v
   have h₂ : discreteStokes J K hJ (D v) = A v := rfl
   simpa [agmonCoefficient, gradientCoefficient, h₁, h₂] using ht
@@ -367,15 +307,15 @@ end DirichletFEMesh
 
 set_option maxHeartbeats 3000000 in
 set_option synthInstance.maxHeartbeats 200000 in
-/-- The physical Galerkin trajectory yields the uniform nodal, gradient
-and dissipation bounds for both SAV variants. The constants
-is chosen before the mesh, spaces, physical coefficients and numerical
+/-- The physical Galerkin trajectory yields the uniform nodal, gradient,
+convection-stage and dissipation bounds for both SAV variants.
+The constants precede the mesh, spaces, physical coefficients and numerical
 trajectory. The hypotheses are those of DirichletFEMesh, and the proof
 derives skew cancellation and the nonlinear and graph bounds from them. -/
 theorem finite_element_sav_bounds {T C L₀ β : ℝ}
     (hT : 0 < T) (hC : 1 ≤ C) (hL₀ : 0 ≤ L₀)
     (hβ₀ : 1 / 2 < β) (hβ₁ : β < 1) :
-    ∃ Ctime ≥ 0, ∃ τg > 0, ∃ Cgrad ≥ 0, ∃ Cinc ≥ 0, ∀ {V H E : Type}
+    ∃ Ctime ≥ 0, ∃ τg > 0, ∃ Cgrad ≥ 0, ∃ Cinc ≥ 0, ∃ Cstage ≥ 0, ∀ {V H E : Type}
       [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
       [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
       [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E] [MeasurableSpace E]
@@ -393,6 +333,11 @@ theorem finite_element_sav_bounds {T C L₀ β : ℝ}
           IsTrajectory (massStokesFlow J K hJ τ).toLinearMap
             (convectionLinear B) j v S N τ (τ * T⁻¹) →
           (∀ n ≤ N, ‖v n - U ((n : ℝ)*τ)‖ + |savError (τ*T⁻¹) S n| ≤ Ctime*τ) ∧
+          (τ ≤ τg → ∀ n ≤ N,
+            let E := (massStokesFlow J K hJ τ).toLinearMap
+            let x := stageFilter E j (v n) - U ((n : ℝ) * τ)
+            let dx := energyCoordinate J K hJ x
+            ‖dx‖ + M.supNorm (dx : V) ≤ Cstage * Real.sqrt τ) ∧
           (∀ (gu : ℕ → V) (Cspace : ℝ), τ ≤ τg → (N : ℝ)*τ = T → 0 ≤ Cspace →
             let G := K.subtypeL.comp (energyCoordinate J K hJ)
             (∀ n ≤ N, ‖G (U ((n : ℝ)*τ)) - gu n‖ ≤ Cspace*h) →
@@ -408,10 +353,10 @@ theorem finite_element_sav_bounds {T C L₀ β : ℝ}
   have hAg : 0 ≤ agmonCoefficient C := by unfold agmonCoefficient; positivity
   have hLower : 0 < lower := inv_pos.mpr (sq_pos_of_pos hCp)
   obtain ⟨Mreg, hMreg, huniform⟩ := finite_element_galerkin_uniform hT.le hC₀ hL₀
-  obtain ⟨Ct, hCt, τg, hτg, Cgrad, hCgrad, Cinc, hCinc, htime⟩ := semidiscrete_sav_bounds (ν := 1) (C := Cb)
+  obtain ⟨Ct, hCt, τg, hτg, Cgrad, hCgrad, Cinc, hCinc, Cstage, hCstage, htime⟩ := semidiscrete_sav_bounds (ν := 1) (C := Cb)
     (A₀ := agmonCoefficient C) (K := C) (L₀ := Mreg) hT (by norm_num)
     hLower hCb hAg hC₀ hMreg hβ₀ hβ₁
-  refine ⟨Ct, hCt, τg, hτg, Cgrad, hCgrad, Cinc, hCinc, ?_⟩
+  refine ⟨Ct, hCt, τg, hτg, Cgrad, hCgrad, Cinc, hCinc, Cstage, hCstage, ?_⟩
   intro V H E _ _ _ _ _ _ _ _ _ _ μ J K _ hJ i h M f₀ hf₀ hm₀
   dsimp only
   let D := energyCoordinate J K hJ
@@ -453,16 +398,12 @@ theorem finite_element_sav_bounds {T C L₀ β : ℝ}
   have hLady (a : massSpace J K) : M.velocity4 (D a) ^ 2 ≤ C * ‖a‖ * ‖D a‖ := by
     simpa only [D, energyCoordinate_coe] using M.ladyzhenskaya (D a)
   have hdata := projectedConvection_bounds J K hJ M.fortin M.graphRegularity M.supNorm
-    M.sobolev4 M.grad4 M.velocity4 raw M.mesh_pos hC₀ M.graph_nonneg M.stokes_regularity
-    M.fortin_mass1 M.fortin_energy_stable M.fortin_mass2 M.fortin_energy2
-    M.fortin_sobolev4_stable M.inverse_energy M.inverse_sup M.inverse_grad4 M.continuous_agmon
-    M.continuous_gn M.interp_mass M.interp_energy M.gradient_le_sobolev4
+    M.grad4 M.velocity4 raw M.mesh_pos hC₀ M.graph_nonneg M.stokes_regularity
+    M.fortin_energy2 M.inverse_energy M.cell_gradients M.continuous_gn M.interp_energy
     hbound1 hbound4 htrilinear hLady
   obtain ⟨U, hU₀, hUdata⟩ := huniform J K hJ M.fortin M.graphRegularity M.supNorm
-    M.sobolev4 M.grad4 M.velocity4 raw h M.mesh_pos M.graph_nonneg M.stokes_regularity
-    M.fortin_mass1 M.fortin_energy_stable M.fortin_mass2 M.fortin_energy2
-    M.fortin_sobolev4_stable M.inverse_energy M.inverse_sup M.inverse_grad4 M.continuous_agmon
-    M.continuous_gn M.interp_mass M.interp_energy M.gradient_le_sobolev4
+    M.grad4 M.velocity4 raw h M.mesh_pos M.graph_nonneg M.stokes_regularity
+    M.fortin_energy2 M.inverse_energy M.cell_gradients M.continuous_gn M.interp_energy
     hrawSkew hbound1 hbound4 htrilinear hLady f₀ hf₀ hm₀
   have hU : ∀ t ∈ Icc 0 T, HasDerivWithinAt U (galerkinField A B (U t)) (Icc 0 T) t :=
     fun t ht => (hUdata.1 t ht).1
@@ -486,11 +427,11 @@ theorem finite_element_sav_bounds {T C L₀ β : ℝ}
   refine ⟨U, hU₀, hU, ?_⟩
   intro j v S N τ hτ hgrid hv₀ hS₀ hmethod
   let G := K.subtypeL.comp D
-  have ⟨hnode, hg⟩ := htime A B G qh U (massStokes_symmetric J K hJ)
+  have ⟨hnode, hstage, hg⟩ := htime A B G qh U (massStokes_symmetric J K hJ)
     (M.stokes_coercive hCp) henergy hskew hdata.1 hdata.2.1 hdata.2.2
     hAgmon hFirst hLast hU hU₀Norm hA₀Norm j v S N τ hτ hgrid
     (hv₀.trans hU₀.symm) hS₀ hmethod
-  refine ⟨hnode, ?_⟩
+  refine ⟨hnode, hstage, ?_⟩
   intro gu Cspace hτg' hgrid' hCspace hspace
   exact hg gu h Cspace hτg' hgrid' M.mesh_pos.le hCspace hspace
 
@@ -517,7 +458,7 @@ theorem finite_element_sav_temporal {T C L₀ β : ℝ}
           IsTrajectory (massStokesFlow J K hJ τ).toLinearMap
             (convectionLinear B) j v S N τ (τ * T⁻¹) →
           ∀ n ≤ N, ‖v n - U ((n : ℝ) * τ)‖ + |savError (τ * T⁻¹) S n| ≤ Ctime * τ) := by
-  obtain ⟨Ct, hCt, _, _, _, _, _, _, bounds⟩ := finite_element_sav_bounds hT hC hL₀ hβ₀ hβ₁
+  obtain ⟨Ct, hCt, _, _, _, _, _, _, _, _, bounds⟩ := finite_element_sav_bounds hT hC hL₀ hβ₀ hβ₁
   refine ⟨Ct, hCt, ?_⟩
   intro V H E _ _ _ _ _ _ _ _ _ _ μ J K _ hJ i h M f₀ hf₀ hm₀
   obtain ⟨U, hU₀, hU, hEst⟩ := bounds M f₀ hf₀ hm₀

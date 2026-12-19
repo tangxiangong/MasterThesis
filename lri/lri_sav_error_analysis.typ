@@ -51,7 +51,7 @@
 #show raw: set text(font: "DejaVu Sans Mono", size: 8.2pt)
 #let statement(name, body) = block(above: 0.85em, below: 0.7em, breakable: true)[
   #set par(first-line-indent: 0pt)
-  *#name* #body
+  *#name.* #body
 ]
 #let proof(body) = block(above: 0.4em, below: 0.7em, breakable: true)[
   #set par(first-line-indent: 0pt)
@@ -61,7 +61,6 @@
 #let cite(n) = super([\[#n\]])
 
 
-
 #align(center)[
   #text(size: 18pt, weight: "bold", hyphenate: false, title-lines.join(linebreak()))
 
@@ -69,18 +68,18 @@
 #v(0.9em)
 #block(inset: (x: 9pt, y: 8pt), stroke: (left: 1.2pt + rgb("555555")))[
   #set par(first-line-indent: 0pt, leading: 0.45em)
-  *Abstract.* We study two low-regularity exponential integrators with a scalar auxiliary variable for the two-dimensional incompressible Navier–Stokes equations with no-slip boundary conditions. The first scheme, LRIa-SAV, applies the Stokes semigroup to the convective force. The second, LRIb-SAV, evaluates convection at the velocity after the Stokes semigroup step. For initial data in the domain of the Stokes operator and conforming, exactly divergence-free finite elements satisfying the stated Fortin estimates, both schemes have maximum nodal velocity error $O(tau+h^2)$ in $L^2$ and scalar error $O(tau)$. The constants are independent of the time step $tau$ and mesh size $h$. The proof controls accumulated time-discretization defects and uses a fractional-norm bound at the stages where convection is evaluated. Both schemes have an exact modified-energy balance for every positive step. For both methods, the gradient of $E_h(tau)v_h^(n-1)$ converges at rate $O(tau^(1/2)+h)$. The same rate holds for the gradient of the LRIa node $v_h^n$. For LRIb, a polynomial no-slip initial velocity on the square gives a nodal gradient error that diverges under mesh refinement at a fixed, sufficiently small time step.
+  *Abstract.* We study two low-regularity exponential integrators with a scalar auxiliary variable for the two-dimensional incompressible Navier–Stokes equations with no-slip boundary conditions. The first scheme, LRIa-SAV, applies the Stokes semigroup to the convective force. The second, LRIb-SAV, evaluates convection at the velocity after the Stokes semigroup step. For initial data in the domain of the Stokes operator and conforming, exactly divergence-free finite elements satisfying the stated approximation estimates, both schemes have maximum nodal velocity error $O(tau+h^2)$ in $L^2$ and scalar error $O(tau)$. The constants are independent of the time step $tau$ and mesh size $h$. Both convection stages satisfy the same recurrence. An accumulated quadrature estimate gives their $L^2$ error, and one Stokes step controls their $H^1$ and $L^infinity$ errors. Both schemes have an exact modified-energy balance for every positive step. For both methods, the gradient of $E_h (tau)v_h^(n-1)$ converges at rate $O(tau^(1/2)+h)$. The same rate holds for the gradient of the LRIa node $v_h^n$. For LRIb, a polynomial no-slip initial velocity on the square gives a nodal gradient error that diverges under mesh refinement at a fixed, sufficiently small time step.
 
   *Keywords:* #article-keywords.join("; ").
 ]
 
 = Introduction and main result
 
-We study two time discretizations of the unforced two-dimensional Navier–Stokes equations with no-slip boundary data. Each couples a Stokes semigroup step to a scalar auxiliary variable (SAV). At a velocity $v$, LRIa uses $E_tau B(v,v)$ and LRIb uses $B(E_tau v,E_tau v)$, where $E_tau$ is the Stokes semigroup over one time step. This difference affects the boundary regularity of the numerical nodes. We show that both placements nevertheless give first-order velocity convergence in the nodal $L^2$ norm, uniformly in the finite element mesh.
+We analyze the two time discretizations proposed in Section 7.2.4 of Tang’s thesis for the unforced two-dimensional Navier–Stokes equations with no-slip boundary data.#cite(1) Each couples a Stokes semigroup step to a scalar auxiliary variable (SAV). At a velocity $v$, LRIa uses $E_tau B(v,v)$ and LRIb uses $B(E_tau v,E_tau v)$, where $E_tau$ is the Stokes semigroup over one time step. This difference affects the boundary regularity of the numerical nodes. We show that both placements nevertheless give first-order velocity convergence in the nodal $L^2$ norm, uniformly in the finite element mesh.
 
-The essential change in the analysis is to estimate the accumulated consistency error. Under Dirichlet conditions, a projected convection field need not have zero tangential trace. A strong local defect bound of order $tau^2$ is therefore an inappropriate starting assumption for a general smooth no-slip solution. Nevertheless, the endpoint-quadrature defects contain a difference of semigroup operators. Summation by parts retains that structure and gives an accumulated $L^2$ defect of order $tau$. The necessary time variation of the nonlinear force follows from the Navier–Stokes equation and $H^2$ initial data; it is not imposed as an independent high-order regularity assumption.
+The essential change in the analysis is to estimate the accumulated consistency error. Under Dirichlet conditions, a projected convection field need not have zero tangential trace. A strong local defect bound of order $tau^2$ is therefore an inappropriate starting assumption for a general smooth no-slip solution. On each spectral component the Stokes semigroup is decreasing. For a constant force, the rectangle rule therefore has a total error of at most one time step times the force norm. Summation by parts extends this estimate to forces of bounded variation. The equation supplies that variation for $u_0 in D(A)$.
 
-The scalar auxiliary variable gives an unconditional energy bound, but that fact alone is not a nonlinear convergence theorem. We complete the argument in two stages. First, a fractional norm controls LRIa time nodes and the LRIb stages $E_tau v^n$ uniformly in the mesh. Second, these bounds make the convection locally Lipschitz from the velocity $L^2$ norm into the energy dual space. An integrable semigroup kernel and the scalar error equation then prove the sharp nodal estimate.
+The two nonlinear evaluation stages, $v^n$ for LRIa and $E_tau v^n$ for LRIb, obey the same velocity recursion. We compare both with the unfiltered solution at $t_n$. The extra filter in LRIb contributes an initial error of order $tau$. A single estimate in $L^2$ then suffices. Smoothing over the last step gives the stage bounds used in that estimate, and the explicit velocity formula recovers the LRIb node.
 
 #block(breakable: false)[
   #statement[Theorem A (principal fully discrete conclusion)][
@@ -93,11 +92,11 @@ The scalar auxiliary variable gives an unconditional energy bound, but that fact
   ]
 ]
 
-The spatial velocity estimate @v3-sp-spatial-error supplies the $h^2$ term. The accumulated-defect estimate uses the time variation of the projected force in $L^2$. The spatial argument uses $H^2$ Stokes regularity and Fortin stability at $p=2,4$.
+The spatial velocity estimate @v3-sp-spatial-error supplies the $h^2$ term. The accumulated-defect estimate uses the time variation of the projected force in $L^2$. The spatial argument uses $H^2$ Stokes regularity and an elementwise average of the reconstructed gradient.
 
-The gradient conclusions are stated separately. For LRIa, the nodal gradient error is $O(tau^(1/2)+h)$. For both methods this order holds for the gradient of $E_h(tau)v_h^(n-1)$. For LRIb, a full no-slip finite element node need not have a uniform $H^1$ limit as $h$ tends to zero with $tau$ fixed. Appendix A establishes this obstruction by exhibiting smooth initial data for which the first continuous LRIb node has nonzero tangential trace.
+The gradient conclusions are stated separately. For LRIa, the nodal gradient error is $O(tau^(1/2)+h)$. For both methods this order holds for the gradient of $E_h (tau)v_h^(n-1)$. For LRIb, a full no-slip finite element node need not have a uniform $H^1$ limit as $h$ tends to zero with $tau$ fixed. Appendix A establishes this obstruction by exhibiting smooth initial data for which the first continuous LRIb node has nonzero weak tangential trace.
 
-Related low-regularity constructions and their motivation are described by Li, Ma, and Schratz.#cite(1) Their semi-implicit nonlinear update differs from the two SAV methods studied here. The proof below analyzes the latter directly. The SAV construction itself is consistent with the general framework of Shen, Xu, and Yang.#cite(2)
+Related low-regularity constructions and their motivation are described by Li, Ma, and Schratz.#cite(2) Their semi-implicit nonlinear update differs from the two SAV methods studied here. The proof below analyzes the latter directly. The SAV construction itself is consistent with the general framework of Shen, Xu, and Yang.#cite(3)
 
 = Dirichlet problem and notation
 
@@ -124,12 +123,12 @@ $
 $ <v3-stokes-half>
 Its positive spectral lower bound permits homogeneous graph norms. Constants may depend on $nu$, $Omega$, $T$, the initial data, and the fixed mesh-family constants. They are not claimed to remain bounded as $nu$ tends to zero.
 
-For zero-trace solenoidal arguments define
+For $a,b,c in V$, define the trilinear form below. The displayed $H$-valued formula for $B$ applies when $(a dot nabla)b in L^2$, in particular when $a in V inter L^infinity$.
 $
   b(a,b,c)=((a dot nabla)b,c), quad
   B(a,b)=bb(P)((a dot nabla)b).
 $ <v3-convection>
-Integration by parts gives $b(a,b,c)=-b(a,c,b)$ and $b(a,b,b)=0$. On an exactly divergence-free discrete kernel, the skew-symmetrized convection form agrees with $b$. With $F(t)=B(u(t),u(t))$, the projected equation and mild formula are
+In general $B(a,b)$ acts on $V$ by $lr(⟨B(a,b),c⟩)=b(a,b,c)$. Integration by parts gives $b(a,b,c)=-b(a,c,b)$ and $b(a,b,b)=0$. On an exactly divergence-free discrete kernel, the skew-symmetrized convection form agrees with $b$. With $F(t)=B(u(t),u(t))$, the projected equation and mild formula are
 $
   u_t+A u+F=0, \
   u(t+tau)=E(tau)u(t)-integral_0^tau E(tau-r)F(t+r) dif r.
@@ -162,18 +161,18 @@ $ <both-filters>
 For $ell in {"a","b"}$, the scheme is
 $
                 v^n & =w_n-tau (S^n/s_n)f_(ell,n), \
-  (S^n-S^(n-1))/tau & =-S^n/T+s_n^(-1)(f_(ell,n),v^n).
+  (S^n-S^(n-1))/tau & =-S^n/T+s_n^(-1) (f_(ell,n),v^n).
 $ <both-schemes>
 The force choices in @both-filters define LRIa-SAV and LRIb-SAV, respectively. A standard initialization is $S^0=1$ and, in finite elements, $v_h^0=P_h u_0$.
 
-Both fully discrete updates belong to $V_h subset H_0^1 (Omega)^2$ and enforce homogeneous Dirichlet data at every node. In the continuous realization, LRIa has an outer smoothing step. The unmodified continuous LRIb update is naturally an $H$-valued update: its projected nonlinear term need not have zero tangential trace. Thus its time-only $L^2$ estimate must not be described as a proof that every continuous LRIb time node belongs to $V$. This issue does not occur for the conforming fully discrete velocities.
+Both fully discrete updates belong to $V_h subset H_0^1 (Omega)^2$. In continuous space $E_tau:H arrow D(A)$ for $tau>0$. Beginning with $u_0 in D(A)$, the LRIa update stays in $D(A)$ by induction. For LRIb, $w_n in D(A)$ whenever $v^(n-1) in H$. Hence both force formulas are $H$-valued at every step. The continuous LRIb node belongs to $H$ and may have nonzero tangential trace, as shown in Appendix A.
 
 == Scalar elimination and unique solvability
 
 #statement[Proposition (one explicit scalar solve)][
   Given the preceding numerical values, define $f=f_(ell,n)$ and $w=w_n$. Then the scheme has the unique solution
   $
-    S^n=(S^(n-1)+tau s_n^(-1)(f,w)) /
+    S^n=(S^(n-1)+tau s_n^(-1) (f,w)) /
     (1+tau/T+tau^2s_n^(-2)norm(f)^2), quad
     v^n=w-tau(S^n/s_n)f.
   $ <scalar-elimination>
@@ -231,21 +230,20 @@ The solvability and energy identities above remain valid, and LRIb scalar positi
 
 == Finite element hypotheses
 
-Let $X_h subset H_0^1 (Omega)^2$ and $Q_h subset L_0^2 (Omega)$ be finite element spaces on a shape-regular, quasiuniform mesh of size $h$. Assume
+Let $X_h subset H_0^1 (Omega)^2$ and $Q_h subset L_0^2 (Omega)$ be fixed-degree finite element spaces on a shape-regular, quasiuniform mesh of size $h$. Assume
 $
   nabla dot X_h subset Q_h, quad
-  nabla dot Pi_h v=P_(Q_h)(nabla dot v),
+  nabla dot Pi_h v=P_(Q_h) (nabla dot v),
 $ <v3-sp-fortin-commute>
-where $P_(Q_h)$ is the $L^2$ projection onto $Q_h$. The Fortin map satisfies the approximation and stability estimates
+where $P_(Q_h)$ is the $L^2$ projection onto $Q_h$. On zero-trace fields of the indicated regularity, the Fortin map $Pi_h:H_0^1 (Omega)^2 arrow X_h$ satisfies
 $
-  norm(v-Pi_h v)+h norm(nabla(v-Pi_h v)) & <=C h^s norm(v)_(H^s), quad 1<=s<=2, \
-                  norm(Pi_h v)_(W^(1,p)) & <=C_p norm(v)_(W^(1,p)), quad 1<p<infinity.
+  norm(v-Pi_h v)+h norm(nabla(v-Pi_h v))<=C h^s norm(v)_(H^s), quad s=1,2.
 $ <v3-sp-fortin-bounds>
-The argument below uses $p=2$ and $p=4$. Define
+Define
 $
   V_h={v_h in X_h:(nabla dot v_h,q_h)=0 quad "for all" quad q_h in Q_h}.
 $ <v3-sp-kernel>
-The inclusion in @v3-sp-fortin-commute implies $V_h subset V$ and $Pi_h V subset V_h$. Thus every velocity in $V_h$ is exactly divergence-free and satisfies the full zero trace. Ordinary continuous-pressure Taylor–Hood and MINI spaces do not automatically realize this inclusion; the selected family must satisfy @v3-sp-fortin-commute and @v3-sp-fortin-bounds. Stable exactly divergence-free constructions on barycentric refinements are discussed in reference #cite(3).
+The inclusion in @v3-sp-fortin-commute implies $V_h subset V$ and $Pi_h V subset V_h$. Thus every velocity in $V_h$ is exactly divergence-free and satisfies the full zero trace. Ordinary continuous-pressure Taylor–Hood and MINI spaces do not automatically realize this inclusion; the selected family must satisfy @v3-sp-fortin-commute and @v3-sp-fortin-bounds. Stable exactly divergence-free constructions on barycentric refinements are discussed in reference #cite(4).
 
 Let $P_h:L^2 (Omega)^2 arrow V_h$ be the orthogonal $L^2$ projection. Define the discrete Stokes and convection operators by
 $
@@ -288,7 +286,7 @@ $ <v3-sp-ritz>
     norm(nabla(P_h v-Pi_h v))
     <=C h^(-1)norm(v-Pi_h v)<=C norm(v)_(H^1).
   $
-  Fortin stability proves the first part of @v3-sp-projection-stability, initially on $D(A)$ and then on $V$ by density. Its second part follows by testing against $V_h$ and integrating by parts. Finally, the variational definition of $A_h$ and the finite element inverse inequality give @v3-sp-inverse.
+  The case $s=1$ of @v3-sp-fortin-bounds bounds $norm(nabla Pi_h v)$ by $C norm(nabla v)$, proving the first part of @v3-sp-projection-stability. Its second part follows by testing against $V_h$ and integrating by parts. Finally, the variational definition of $A_h$ and the finite element inverse inequality give @v3-sp-inverse.
 ]
 
 #block(breakable: false)[
@@ -302,48 +300,26 @@ $ <v3-sp-ritz>
 ]
 
 #proof[
-  Set $g_h=A_h v_h$ and reconstruct $v=A^(-1)g_h$. Then $R_h v=v_h$ and $norm(v)_(H^2)<=C norm(g_h)$. Write $a=norm(v_h)$ and $b=norm(g_h)$. The projection and inverse estimates imply
+  Write $b=norm(A_h v_h)$ and reconstruct $v=A^(-1) A_h v_h$. Then $R_h v=v_h$ and $norm(v)_(H^2)<=C b$. By @v3-sp-ritz-error and @v3-sp-inverse,
   $
-    norm(v)<=a+C h^2 b<=C a, quad h^2 b<=C a.
-  $ <v3-sp-reconstruction-l2>
-  The continuous Agmon inequality bounds $norm(v)_(L^infinity)$ by $C a^(1/2)b^(1/2)$. To control the Fortin error $r=v-Pi_h v$, use the two-dimensional Gagliardo–Nirenberg inequality and the $W^(1,4)$ stability in @v3-sp-fortin-bounds:
+    norm(nabla v)<=norm(nabla v_h)+C h b<=C norm(nabla v_h).
   $
-    norm(r)_(L^infinity) & <=C norm(r)^(1/3)norm(r)_(W^(1,4))^(2/3) \
-                         & <=C(h^2 b)^(1/3)norm(v)_(W^(1,4))^(2/3).
-  $ <v3-sp-fortin-gn>
-  Continuous interpolation gives $norm(v)_(W^(1,4))<=C norm(v)^(1/4)norm(v)_(H^2)^(3/4)$. Consequently,
+  Let $P_0$ average each component on each cell. It is contractive in $L^4$, and the elementwise Poincaré inequality gives $norm(nabla v-P_0 nabla v)<=C h b$. Apply the polynomial inverse inequality to $nabla v_h-P_0 nabla v$ on each cell and sum. This yields
   $
-    norm(r)_(L^infinity)
-    <=C h^(2/3)a^(1/6)b^(5/6)
-    <=C a^(1/2)b^(1/2),
-  $ <v3-sp-fortin-linfty>
-  where the last step uses $h^2b<=C a$. The remaining discrete difference satisfies
-  $
-    norm(v_h-Pi_h v)_(L^infinity)
-    <=C h^(-1)norm(v_h-Pi_h v)
-    <=C h b<=C a^(1/2)b^(1/2).
-  $ <v3-sp-discrete-remainder>
-  Decomposing $v_h=v+(Pi_h v-v)+(v_h-Pi_h v)$ proves the first estimate in @v3-sp-discrete-sobolev. Thus it follows from finite-$p$ Fortin stability without a maximum-norm interpolation hypothesis.
-
-  To obtain the gradient estimate, first use the stability of $P_h$:
-  $
-    nu norm(nabla v)^2 & =(g_h,v)=(g_h,P_h v) \
-                       & =nu(nabla v_h, nabla P_h v)
-                         <=C nu norm(nabla v_h)norm(nabla v).
-  $ <v3-sp-reconstruction-h1>
-  Poincaré's inequality therefore gives $norm(v)_(H^1)<=C norm(nabla v_h)$. Fortin stability and continuous interpolation imply
-  $
-    norm(nabla Pi_h v)_(L^4)
-    <=C norm(v)_(H^1)^(1/2)norm(v)_(H^2)^(1/2)
+    norm(nabla v_h)_(L^4)
+    & <=norm(nabla v)_(L^4)+C h^(-1/2)norm(nabla v_h-P_0 nabla v) \
+    & <=C norm(nabla v)^(1/2)b^(1/2)+C h^(1/2)b
     <=C norm(nabla v_h)^(1/2)b^(1/2).
   $
-  For the discrete remainder, the $L^4$ inverse estimate, the $H^1$ projection errors, and @v3-sp-inverse give
+  This proves the gradient estimate. The two-dimensional Gagliardo–Nirenberg inequality for zero-trace functions gives the other estimate directly,
   $
-    norm(nabla(v_h-Pi_h v))_(L^4) & <=C h^(-1/2)norm(nabla(v_h-Pi_h v)) \
-                                  & <=C h^(1/2)b
-                                    <=C norm(nabla v_h)^(1/2)b^(1/2).
+    norm(v_h)_(L^infinity)
+    & <=C norm(v_h)^(1/3) norm(nabla v_h)_(L^4)^(2/3) \
+    & <=C (norm(v_h) norm(nabla v_h) b)^(1/3)
+    <=C norm(v_h)^(1/2)b^(1/2).
   $
-  Adding the two terms proves the second estimate in @v3-sp-discrete-sobolev. The proof concerns discrete graph norms and makes no assertion that an arbitrary conforming finite element function is globally $H^2$.
+  The last inequality follows from
+  $nu norm(nabla v_h)^2=(A_h v_h,v_h)<=b norm(v_h)$.
 ]
 
 == Uniform bounds for the actual semidiscrete trajectory
@@ -358,7 +334,7 @@ with $u_0 in D(A)$. This trajectory supplies the reference values for temporal e
   #statement[Lemma (uniform graph and time-derivative bounds)][
     The solution of @v3-sp-galerkin-ode exists on $[0,T]$ and satisfies
     $
-      sup_(0<=t<=T)(norm(U_h (t))_(H^1)+norm(A_h U_h (t))+norm(U'_h (t)))
+      sup_(0<=t<=T) (norm(U_h (t))_(H^1)+norm(A_h U_h (t))+norm(U'_h (t)))
       <=C,
     $ <v3-sp-uniform-graph>
     $
@@ -396,7 +372,7 @@ with $u_0 in D(A)$. This trajectory supplies the reference values for temporal e
     sup_(0<=t<=T)norm(w_h (t))^2
     +integral_0^T norm(nabla w_h (t))^2 dif t<=C.
   $ <v3-sp-w-bound>
-  Testing the Galerkin equation with $U_h(t)$ now yields a pointwise $H^1$ estimate:
+  Testing the Galerkin equation with $U_h (t)$ now yields a pointwise $H^1$ estimate:
   $
     nu norm(nabla U_h (t))^2
     =-(w_h (t),U_h (t))<=norm(w_h (t))norm(U_h (t))<=C.
@@ -426,15 +402,9 @@ with $u_0 in D(A)$. This trajectory supplies the reference values for temporal e
   $
     norm(f'_h) & <=norm(w_h)_(L^4)norm(nabla U_h)_(L^4)
                  +norm(U_h)_(L^infinity)norm(nabla w_h) \
-               & <=C(norm(nabla w_h)^(1/2)+norm(nabla w_h)).
+               & <=C norm(nabla w_h).
   $ <v3-sp-force-derivative>
-  Here @v3-sp-discrete-sobolev, @v3-sp-uniform-graph, and Ladyzhenskaya's inequality were used. Writing $g(t)=norm(nabla w_h (t))$, we obtain
-  $
-    integral_0^T norm(f'_h)^2 dif t
-    <=C integral_0^T (g+g^2)dif t
-    <=C(T^(1/2)norm(g)_(L^2)+norm(g)_(L^2)^2)<=C.
-  $
-  Cauchy–Schwarz yields the total-variation bound. This is an $H$-valued time estimate; it does not assert that the projected convection has zero tangential trace.
+  Indeed, $H_0^1$ embeds into $L^4$, and @v3-sp-discrete-sobolev and @v3-sp-uniform-graph control the two factors involving $U_h$. Now apply @v3-sp-time-energy and Cauchy–Schwarz in time.
 ]
 
 == Spatial approximation of the velocity
@@ -452,41 +422,51 @@ with $u_0 in D(A)$. This trajectory supplies the reference values for temporal e
 
 
 #proof[
-  We first compare the linear Stokes solution operators on $H$. Write $K=A^(-1)$ and $K_h=A_h^(-1)P_h$, and extend $E_h(t)$ to $H$ by $tilde(E)_h(t)=E_h(t)P_h$. The Ritz identity implies $K_h=R_h K$ and hence $norm(K_h-K)_(H arrow H)<=C h^2$. Put
+  *Linear flow.* Put $tilde(E)_h (t)=E_h (t)P_h$ and $D(t)=tilde(E)_h (t)-E(t)$. We first show
   $
-    G(t)=integral_0^t E(r) dif r, quad G_h(t)=integral_0^t tilde(E)_h(r) dif r.
+    norm(D(t)z)<=C h^2 norm(A z), quad z in D(A), quad 0<=t<=T.
+  $ <v3-sp-linear-flow>
+  For $w(s)=E(s)z$, let $r(s)=(R_h-P_h)w(s)$ and $d(s)=tilde(E)_h (s)z-P_h w(s)$. By the Ritz identity,
   $
-  We claim that $norm(G_h(t)-G(t))_(H arrow H)<=C h^2$ uniformly in $t$. On the complexification of $H$, set $cal(R)(z)=K(I+z K)^(-1)$ and define $cal(R)_h(z)$ analogously using $K_h$. For $abs(arg z)<=theta$, where $pi/2<theta<pi$ is fixed, spectral calculus for nonnegative operators bounds both inverse factors in
+    d'+A_h d=A_h r, quad d(0)=0, quad
+    norm(r(s))+s norm(r'(s))<=C h^2 norm(A z) quad (s>0).
   $
-    cal(R)_h(z)-cal(R)(z)=(I+z K_h)^(-1)(K_h-K)(I+z K)^(-1)
+  Indeed, $R_h-P_h=P_h (R_h-I)$ and $norm(A w(s))+s norm(A w'(s))<=C norm(A z)$ by spectral calculus. Split the integral for $d(t)$ at $t/2$ and integrate by parts on the second half,
   $
-  by a constant depending only on $theta$. The Laplace transform of $G_h-G$ is $(cal(R)_h-cal(R))/z$. For $t>0$, invert it on the two rays $arg z=plus.minus theta$, $abs(z)>=1/t$, joined by the arc $abs(z)=1/t$, $abs(arg z)<=theta$. For a positive Stokes eigenvalue $mu$, the scalar identity $1/(z(z+mu))=mu^(-1)(1/z-1/(z+mu))$ reduces this formula to the usual contour inversion for exponentials.#cite(6) The spectral theorem then gives the operator formula. The integral of $abs(exp(z t))/abs(z)$ against arc length is bounded uniformly in $t$: the arc contributes at most $2 theta exp(1)$ and each ray at most $integral_1^infinity (exp(r cos theta)/r) dif r$. This proves the claim, with $G_h(0)=G(0)=0$ at the initial time.
+    d(t) & =integral_0^(t/2) A_h E_h (t-s)r(s) dif s+r(t)-E_h (t/2)r(t/2) \
+         & quad -integral_(t/2)^t E_h (t-s)r'(s) dif s.
+  $
+  The two integrals are bounded by $C h^2 norm(A z)$ since $norm(A_h E_h (t-s))<=C/(t-s)$ and each half contributes a factor $ln 2$. Best approximation bounds $P_h w(t)-w(t)$, proving @v3-sp-linear-flow also at $t=0$.
 
-  Since $K-G(t)=E(t)K$ and $K_h-G_h(t)=E_h(t)K_h$, the initial-data difference equals
+  The time integral $G(t)=integral_0^t D(s) dif s$ has the same order on all of $H$. Indeed, for $z=A^(-1)g$ the Ritz identity gives
   $
-    (tilde(E)_h(t)-E(t))u_0
-    = E_h(t)(P_h-R_h)u_0 + (K_h-K-G_h(t)+G(t))A u_0.
-  $
-  Its norm is at most $C h^2 norm(A u_0)$ by contractivity, best approximation, and @v3-sp-ritz-error.
+    G(t)g=(I-E_h (t))(R_h-P_h)z+(P_h-I)z-D(t)z.
+  $ <v3-sp-integrated-flow>
+  Thus $norm(G(t)g)<=C h^2 norm(g)$ by @v3-sp-linear-flow and @v3-sp-ritz-error.
 
-  For the exact solution put $f=B(u,u)$. The continuous counterparts of @v3-sp-uniform-graph and @v3-sp-force-bv give a bounded $H^2$ norm of $u$ and $f' in L^1(0,T;H)$. Indeed, applying the differentiated energy estimate @v3-sp-differentiated-energy to Stokes spectral Galerkin approximations gives bounds for the time derivative in $L^infinity(0, T; H) inter L^2(0,T;V)$. The continuous Agmon inequality and @v3-stokes-h2 give the graph bound as in @v3-sp-graph-absorption. Passing to the strong solution and applying the product estimate in @v3-sp-force-derivative gives the asserted force variation. Interpolating continuity in $H$ with the uniform $H^2$ bound gives continuity in $H^s$ for $1<s<2$. In two dimensions this identifies the initial force as $f(0)=B(u_0,u_0)$ in $H$. Write $D(t)=G_h(t)-G(t)$. Integration by parts expresses the common-force convolution as
+  *Continuous reference.* The bounds @v3-sp-uniform-graph–@v3-sp-force-bv hold for $u$ and $f=B(u,u)$ as well. To see this, project the equation and $u_0$ onto the first $m$ Stokes eigenvectors. The projection commutes with $A$ and contracts its graph norm. The preceding energy estimates apply with the continuous Agmon and gradient inequalities. The resulting uniform $H^2$ bound and Lipschitz continuity in $H$ give compactness in $C([0,T];H^s)$ for $1<s<2$ by interpolation and compact embedding. In particular, the convective products converge in $C([0,T];L^2)$ along a subsequence. Testing against each eigenvector gives the equation in the limit. The difference estimate used in @v3-sp-differentiated-energy gives uniqueness. Weak compactness passes the derivative bounds to the limit, including $f' in L^2 (0,T;H)$. Finally,
   $
-    integral_0^t (tilde(E)_h(t-r)-E(t-r)) f(r) dif r
-    =D(t)f(0)+integral_0^t D(t-r)f'(r) dif r.
+    u_t (t)=E(t)(-A u_0-f(0))-integral_0^t E(t-r)f'(r) dif r
   $
-  Both terms are $O(h^2)$ uniformly on $[0,T]$.
+  follows by differentiating the mild formula after a change of variables. This gives a continuous representative in $H$ for $u_t$ and hence for $A u=-u_t-f$ up to $t=0$.
 
-  It remains to control the difference in the convection forces in the two mild solutions. Put $e=U_h-u$. Pairing $B_h(U_h,U_h)-P_h f$ with $chi_h in V_h$ and integrating by parts gives
+  *Comparison of the mild solutions.* The initial term is bounded by @v3-sp-linear-flow. For the common force, integration by parts gives
+  $
+    integral_0^t D(t-r) f(r) dif r=G(t)f(0)+integral_0^t G(t-r)f'(r) dif r.
+  $
+  Both terms are $O(h^2)$ by @v3-sp-integrated-flow and the force variation bound.
+
+  It remains to control the difference in the convection forces in the two mild solutions. Put $e=U_h-u$. Pairing $B_h (U_h,U_h)-P_h f$ with $chi_h in V_h$ and integrating by parts gives
   $-b(e,chi_h,U_h)-b(u,chi_h,e)$. Its absolute value is at most
   $(norm(U_h)_(L^infinity)+norm(u)_(L^infinity))norm(e)norm(nabla chi_h)$.
-  The graph and Agmon bounds thus control the discrete energy-dual norm of the force difference by $C norm(e)$. The spectral bound $norm(A_h^(1/2)E_h(r))<=C r^(-1/2)$ in the mild equation now yields
+  The graph and Agmon bounds thus control the discrete energy-dual norm of the force difference by $C norm(e)$. The spectral bound $norm(A_h^(1/2)E_h (r))<=C r^(-1/2)$ in the mild equation now yields
   $
     norm(e(t))<=C h^2+C integral_0^t (t-r)^(-1/2)norm(e(r)) dif r.
   $
   Iterating this inequality once convolves the kernel with itself, giving the constant $pi$. Ordinary Gronwall then gives $sup_t norm(e(t))<=C h^2$. Finally, $U_h-R_h u$ has $L^2$ norm of order $h^2$. The mesh inverse inequality controls its $H^1$ norm by $C h$, and @v3-sp-ritz-error controls $R_h u-u$ by the same order.
 ]
 
-For related estimates on spatial Navier–Stokes approximation and initial-time regularity, see Heywood and Rannacher.#cite(4)
+For related estimates on spatial Navier–Stokes approximation and initial-time regularity, see Heywood and Rannacher.#cite(5)
 
 For any nodal approximation $v_h^n$, the spatial and temporal errors separate as
 $
@@ -502,366 +482,154 @@ Thus the base spatial orders remain $h^2$ and $h$. Using the actual semidiscrete
 
 = Temporal convergence without a mesh restriction
 
-== A common operator framework
+== A common stage for both schemes
 
-Write $L=A$ for the Dirichlet Stokes operator and $cal(B)=B$ in the continuous realization, or $L=A_h$ and $cal(B)=B_h$ in the Galerkin realization. Let
+Use $L=A$, $cal(B)=B$, $U=u$ in continuous space and $L=A_h$, $cal(B)=B_h$, $U=U_h$ on the discrete kernel. Write $E_t=exp(-t L)$, $E=E_tau$, $F(a)=cal(B)(a,a)$, $U_n=U(t_n)$ and $f(t)=F(U(t))$. Set $f_k=f(t_k)$. The previous section gives
 $
-  E_t=exp(-t L), quad E=E_tau,
-  quad U'+L U+cal(B)(U,U)=0,
-$ <v3-t-reference-ode>
-and write $U_n=U(t_n)$ and $f(t)=cal(B)(U(t),U(t))$. In the Galerkin case, $U=U_h$ is the actual semidiscrete trajectory from the preceding section. The estimates proved there give
-$
-  sup_(0<=t<=T)(norm(U(t))+norm(L U(t))+norm(U'(t)))
-  +sup_(0<=t<=T)norm(f(t))
-  +integral_0^T norm(f'(t))dif t<=M.
+  sup_(0<=t<=T) (norm(L U(t))+norm(U'(t))+norm(f(t)))
+  +integral_0^T norm(f'(t)) dif t<=C.
 $ <v3-t-reference-bounds>
-The continuous analogues follow from the same two-dimensional energy and differentiated-energy argument for $u_0 in D(A)$. The temporal proof uses precisely @v3-t-reference-bounds, together with the continuous or discrete Agmon and trilinear estimates. In the Galerkin case their constants are independent of $h$, as established in @v3-sp-discrete-sobolev, @v3-sp-uniform-graph, and @v3-sp-force-bv. In particular, no bound on $U'$ in $H^2$ and no zero-trace condition on $f$ is imposed.
-
-The operator $L$ is positive and self-adjoint, with a spectral lower bound independent of $h$. Define
+In particular, $norm(U_n-U_(n-1))+norm((I-E)U_n)<=C tau$. Define the stage at which the next convection is evaluated by
 $
-  norm(g)_(-1)=norm(L^(-1/2)g), quad
-  norm(v)_X=norm(L^beta v), quad 1/2<beta<1,
-  quad gamma=1-beta.
-$ <v3-t-fractional-space>
-The viscosity is included in these graph norms. One fixed choice, such as $beta=3/4$, suffices throughout.
-
-#statement[Lemma (fractional graph embedding)][
-  Uniformly in the Galerkin dimension,
-  $
-    norm(v)_(L^infinity)+norm(v)_(H^1)<=C_beta norm(v)_X,
-  $ <v3-t-fractional-embedding>
-  and
-  $
-    norm(cal(B)(a,b))<=C_beta norm(a)_X norm(b)_X.
-  $ <v3-t-bilinear-X>
-  Moreover,
-  $
-    norm(L^beta E_t)_(H arrow H)<=C_beta t^(-beta),
-    quad norm(E_t g)<=C t^(-1/2)norm(g)_(-1).
-  $ <v3-t-smoothing>
-]
-#proof[
-  Let $lambda_0>0$ be a common spectral lower bound, and let $P_k$ project onto the spectral band $[2^k lambda_0,2^(k+1)lambda_0)$. The Agmon inequality gives
-  $
-    norm(P_k v)_(L^infinity)
-    <=C(2^k lambda_0)^(1/2)norm(P_k v).
-  $
-  Summing the bands and applying Cauchy–Schwarz,
-  $
-    norm(v)_(L^infinity)
-    <=C sum_(k>=0)(2^k lambda_0)^(1/2-beta)norm(L^beta P_k v)
-    <=C_beta norm(L^beta v).
-  $
-  The squared weights are summable because $beta>1/2$. The $H^1$ bound follows from the spectral comparison of $L^(1/2)$ and $L^beta$. This proof is uniform in the number of bands. The product estimate follows from
-  $ norm(cal(B)(a,b))<=norm(a)_(L^infinity)norm(nabla b). $
-  The smoothing bounds follow directly from spectral calculus. In particular, the kernel $t^(-beta)$ is integrable because $beta<1$.
-]
-
-== Accumulated consistency of LRIa
-
-Define the exact-input velocity defect by
-$
-  U_n=E U_(n-1)-tau E f(t_(n-1))+R_(a,n),
-$ <v3-t-a-defect>
-and its accumulated version by
-$
-  chi_(a,n)=sum_(k=1)^n E^(n-k)R_(a,k).
-$ <v3-t-a-accumulated>
-
-#statement[Lemma (spectral cancellation and accumulated LRIa defects)][
-  Under @v3-t-reference-bounds,
-  $
-    max_n norm(chi_(a,n))<=C tau,
-    quad max_n norm(chi_(a,n))_X<=C_beta tau^(1-beta).
-  $ <v3-t-a-accumulated-bound>
-  No membership of $f$ in $D(L^(1/2))$ or $D(L)$ is required.
-]
-#proof[
-  Set
-  $
-    Q_a=tau E-L^(-1)(I-E),
-    quad K_m=sum_(ell=0)^(m-1)E^ell Q_a.
-  $ <v3-t-a-kernel>
-  At a spectral value $lambda$, with $x=tau lambda$, the multiplier of $K_m$ is exactly
-  $
-    K_m (lambda)
-    =tau(1/(exp(x)-1)-1/x)(1-exp(-m x)).
-  $ <v3-t-a-multiplier>
-  The expression in parentheses is bounded in absolute value by $C min(1, x^(-1))$. Thus, for every fixed $0<=omega<1$,
-  $
-    norm(L^omega K_m)_(H arrow H)<=C_omega tau^(1-omega),
-  $ <v3-t-kernel-bound>
-  uniformly in $m$ and in the spectrum of $L$.
-
-  The exact mild equation splits the one-step defect into
-  $
-    R_(a,n)=Q_a f(t_(n-1))+cal(V)_n,
-  $
-  where
-  $
-    cal(V)_n=-integral_0^tau E_(tau-r)
-    (f(t_(n-1)+r)-f(t_(n-1)))dif r.
-  $ <v3-t-variation-defect>
-  Write $f_k=f(t_k)$. Abel summation gives the exact identity
-  $
-    sum_(k=1)^n E^(n-k)Q_a f_(k-1)
-    =K_n f_0+sum_(k=1)^(n-1)K_(n-k)(f_k-f_(k-1)).
-  $ <v3-t-abel>
-  The bounded variation of $f$ and @v3-t-kernel-bound control this term by $C_omega tau^(1-omega)$ after applying $L^omega$.
-
-  Combine the variation integrals before estimating them:
-  $
-    sum_(k=1)^n E^(n-k)cal(V)_k
-    =-sum_(k=1)^n integral_(t_(k-1))^(t_k)
-    E_(t_n-t)(f(t)-f(t_(k-1)))dif t.
-  $
-  Replace the force difference by the integral of $f'$ and exchange the order of integration. For each fixed derivative time in one step, the remaining integral of $(t_n-t)^(-omega)$ is at most
-  $ tau^(1-omega)/(1-omega). $
-  Therefore
-  $
-    norm(L^omega sum_(k=1)^n E^(n-k)cal(V)_k)
-    <=C_omega tau^(1-omega)integral_0^T norm(f'(t))dif t.
-  $
-  Taking $omega=0$ and $omega=beta$ proves the two bounds. The cancellation in @v3-t-a-multiplier is what permits a first-order accumulated $L^2$ defect without a first-order semigroup increment bound for each unsmoothed force value.
-]
-
-== Consistency at the LRIb semigroup stage
-
-Let
-$
-  g_(n-1)=cal(B)(E U_(n-1),E U_(n-1)),
-  quad U_n=E U_(n-1)-tau g_(n-1)+R_(b,n).
-$ <v3-t-b-defect>
-The two defect definitions imply
-$
-  R_(b,n)=R_(a,n)+tau(g_(n-1)-E f_(n-1)).
-$ <v3-t-defect-relation>
-For LRIb we will propagate the stages $E v^n$. Its relevant accumulated defect is therefore
-$
-  chi_(b,n)=sum_(k=1)^n E^(n-k+1)R_(b,k).
-$ <v3-t-b-accumulated>
-
-#statement[Lemma (accumulated defects for the LRIb stages $E v^n$)][
-  Under @v3-t-reference-bounds,
-  $
-    max_n norm(chi_(b,n))<=C tau,
-    quad max_n norm(chi_(b,n))_X<=C_beta tau^(1-beta).
-  $ <v3-t-b-accumulated-bound>
-  The nodal one-step defect also satisfies the elementary bound
-  $ norm(R_(b,n))<=C tau. $ <v3-t-b-raw-local>
-]
-#proof[
-  From @v3-t-defect-relation,
-  $
-    chi_(b,n) & =E chi_(a,n)
-                +tau sum_(k=1)^n E^(n-k+1)(I-E)f_(k-1) \
-              & quad +tau sum_(k=1)^n E^(n-k+1)(g_(k-1)-f_(k-1)).
-  $ <v3-t-b-split>
-  The partial sums of the middle kernel are exactly $tau E(I-E^m)$. Their operator norms from $H$ to $H$ and from $H$ to $X$ are bounded by $C tau$ and $C_beta tau^(1-beta)$, respectively. Abel summation and the force variation bound apply as before.
-
-  For the last sum, put $delta=(E-I)U$. The uniform graph bound gives
-  $
-    norm(delta)<=C tau, quad norm(delta)_(H^1)<=C tau^(1/2).
-  $ <v3-t-reference-filter-increment>
-  Both $U$ and $E U$ have uniform graph norms and hence uniform $L^infinity$ norms. Integration by parts yields
-  $
-    norm(cal(B)(E U,E U)-cal(B)(U,U))_(-1)
-    <=C norm(delta)<=C tau.
-  $ <v3-t-b-filter-negative>
-  The continuous or discrete trilinear estimate with the other factor in a bounded graph-norm set gives, independently,
-  $
-    norm(cal(B)(E U,E U)-cal(B)(U,U))
-    <=C norm(delta)_(H^1)<=C tau^(1/2).
-  $ <v3-t-b-filter-strong>
-  Apply the second smoothing estimate in @v3-t-smoothing to @v3-t-b-filter-negative. Since
-  $ tau sum_(m=1)^n (m tau)^(-1/2)<=C_T, $
-  the last sum in @v3-t-b-split is $O(tau)$ in $H$. Apply the first smoothing estimate to @v3-t-b-filter-strong to bound it in $X$ by $C tau^(1/2)$, which is at most $C tau^(1-beta)$ for $tau<=1$ and $beta>1/2$. The lag is always at least one time step, so no unsmoothed final term occurs in this stage estimate. The first term in @v3-t-b-split is covered by @v3-t-a-accumulated-bound.
-
-  Finally, the mild equation gives $norm(U_n-E U_(n-1))<=C tau$, and $norm(g_(n-1))<=C$. These facts prove @v3-t-b-raw-local. This local $O(tau)$ bound will be used only to recover the nodal velocity from the semigroup stage; it is not summed over time steps.
-]
-
-== Scalar consistency
-
-Set $s_n=exp(-t_n/T)$ and define
-$
-  f_(a,n)^ast=E f_(n-1), quad f_(b,n)^ast=g_(n-1),
-$ <v3-t-exact-forces>
-$
-  (s_n-s_(n-1))/tau
-  =-s_n/T+s_n^(-1)(f_(j,n)^ast,U_n)+epsilon_(j,n),
-  quad j in {a,b}.
-$ <v3-t-scalar-defect>
-
-#statement[Lemma (scalar defect without nonlinear trace compatibility)][
-  For both variants,
-  $ abs(epsilon_(j,n))<=C tau. $ <v3-t-scalar-defect-bound>
-]
-#proof[
-  The backward difference defect of $s(t)=exp(-t/T)$ is $O(tau)$. For LRIa, skew symmetry gives $(f_(n-1),U_(n-1))=0$, and self-adjointness gives
-  $
-    (E f_(n-1),U_n)=(f_(n-1),E U_n-U_(n-1)).
-  $
-  The second factor has norm at most
-  $ norm(U_n-U_(n-1))+norm((E-I)U_(n-1))<=C tau $
-  by @v3-t-reference-bounds. For LRIb, $(g_(n-1),E U_(n-1))=0$, whereas $norm(g_(n-1))<=C$ and $norm(U_n-E U_(n-1))<=C tau$. Thus both scalar pairings are $O(tau)$. Use $s_n^(-1)<=exp(1)$ to conclude.
-]
-
-== One common numerical stage equation
-
-Define numerical and reference stages by
-$
-      Y_n=v^n, quad V_n=U_n && "for LRIa-SAV", \
-  Y_n=E v^n, quad V_n=E U_n && "for LRIb-SAV".
+  Y_n=cases(
+    v^n & "for LRIa",
+    E v^n & "for LRIb".
+  )
+  quad x_n=Y_n-U_n, quad eta_n=S^n-s_n.
 $ <v3-t-stage-definitions>
-Applying $E$ to the nodal LRIb velocity update shows that both numerical stage sequences satisfy the same equation:
+At index $n$ both stages are compared with the unfiltered $U_n$. Applying $E$ to the LRIb update and using the LRIa update directly gives
 $
-  Y_n=E Y_(n-1)-tau(S^n/s_n)E cal(B)(Y_(n-1),Y_(n-1)).
+  Y_n=E Y_(n-1)-tau (S^n/s_n) E F(Y_(n-1)).
 $ <v3-t-common-stage>
-The reference one-step defect is $R_(a,n)$ for LRIa and $E R_(b,n)$ for LRIb, so the accumulated defects are exactly those already estimated.
+Thus, for $v^0=U_0$, $S^0=1$, the initial error $x_0$ is zero for LRIa and $(E-I)U_0$ for LRIb. In both cases $norm(x_0)<=C tau$ and $eta_0=0$. The two scalars still obey their respective equations in @both-schemes.
 
-Initialize the numerical velocity with the reference initial value and take $S^0=1$. Put
+For later use write
 $
-  x_n=Y_n-V_n, quad eta_n=S^n-s_n,
-  quad e_n=v^n-U_n,
-$ <v3-t-stage-errors>
+  M(a)=norm(a)_(L^infinity)+norm(a)_(H^1), quad norm(g)_(-1)=norm(L^(-1/2)g).
 $
-  delta cal(B)_(n-1)
-  =cal(B)(Y_(n-1),Y_(n-1))-cal(B)(V_(n-1),V_(n-1)).
-$ <v3-t-nonlinear-difference>
-Then $x_0=0$, $eta_0=0$, and the exact mild error equation is
+Agmon's inequality, the energy identity for $L^(1/2)$ and the spectral bound $norm(L E_t)<=C/t$ give, for $0<t<=T$,
 $
-  x_n=-tau sum_(k=1)^n E^(n-k+1)
-  (delta cal(B)_(k-1)+(eta_k/s_k)cal(B)(Y_(k-1),Y_(k-1)))
-  -chi_(j,n).
-$ <v3-t-mild-stage-error>
-For LRIa, $e_n=x_n$. For LRIb, subtraction of the nodal updates gives the separate identity
-$
-  e_n=x_(n-1)-tau delta cal(B)_(n-1)
-  -tau(eta_n/s_n)cal(B)(Y_(n-1),Y_(n-1))-R_(b,n).
-$ <v3-t-raw-recovery>
-The nodal velocity is recovered using this identity, never by applying the unbounded inverse of $E$.
+  M(E_t a)<=C t^(-1/2)norm(a), quad
+  norm(E_t g)<=C t^(-1/2)norm(g)_(-1).
+$ <v3-t-smoothing>
+Here and below operator bounds on the discrete space are uniform in $h$. In particular, $M(U(t))$ and $M(Y_0)$ are bounded by the graph estimates.
 
-== Scalar error estimates under a provisional stage bound
+== A rectangle rule for the accumulated force
 
-Temporarily suppose that $norm(x_k)_X<=1$ at the preceding stages. The fractional embedding and the reference bounds imply
-$
-  norm(Y_k)_(L^infinity)+norm(Y_k)_(H^1)<=C,
-  quad norm(cal(B)(Y_k,Y_k))<=C,
-$ <v3-t-stage-provisional>
-$
-  norm(delta cal(B)_k)<=C norm(x_k)_X.
-$ <v3-t-X-lipschitz>
-The actual forces in the nodal updates are $f_(a,n)=E cal(B)(Y_(n-1),Y_(n-1))$ and $f_(b,n)=cal(B)(Y_(n-1),Y_(n-1))$. Consequently $norm(f_(j,n))<=C$. Set $F_(j,n)=f_(j,n)-f_(j,n)^ast$. The exact scalar error equation is
-$
-  eta_n-eta_(n-1)
-  =-tau/T eta_n+tau/s_n ((f_(j,n),e_n)+(F_(j,n),U_n))
-  -tau epsilon_(j,n).
-$ <v3-t-scalar-error>
-
-The second pairing admits an $L^2$ estimate even in this provisional stage. For LRIa move $E$ onto $U_n$; for LRIb use $U_n$ directly. In either case the pairing has the form $(delta cal(B),Phi)$, with $Phi=E U_n$ or $Phi=U_n$. Writing $x=Y-V$, exact divergence freedom gives
-$
-  (delta cal(B),Phi)
-  =b(x,Y,Phi)+b(V,x,Phi)
-  =-b(x,Phi,Y)-b(V,Phi,x).
-$ <v3-t-scalar-pairing>
-Hence
-$
-  abs((F_(j,n),U_n))
-  <=(norm(Y_(n-1))_(L^infinity)+norm(V_(n-1))_(L^infinity))
-  norm(nabla Phi)norm(x_(n-1))
-  <=C norm(x_(n-1)).
-$ <v3-t-scalar-L2-lipschitz>
-Only a first derivative in $L^2$ is required of the reference test function. Combining this estimate with scalar consistency gives
-$
-  abs((1+tau/T)eta_n-eta_(n-1))
-  <=C tau(norm(e_n)+norm(x_(n-1)))+C tau^2.
-$ <v3-t-scalar-recurrence>
-For LRIb, @v3-t-raw-recovery also gives
-$
-  norm(e_n)<=norm(x_(n-1))+C tau norm(x_(n-1))_X
-  +C tau abs(eta_n)+C tau.
-$ <v3-t-raw-coarse-bound>
-These estimates do not assume a bound on the nodal LRIb velocity in $H^1$ or $L^infinity$.
-
-== First pass: proving the stage bound
-
-#statement[Lemma (mesh-independent fractional stage estimate)][
-  There exists $tau_0>0$, independent of the spatial mesh, such that for both schemes and $0<tau<=tau_0$,
+#statement[Lemma (accumulated quadrature error)][
+  The common stage recursion has the following consistency estimate,
   $
-    max_n (norm(x_n)_X+abs(eta_n))<=C tau^(1-beta).
-  $ <v3-t-coarse-stage-estimate>
+    chi_n=U_n-E^n U_0+tau sum_(k=1)^n E^(n-k+1) f(t_(k-1)),
+    quad max_n norm(chi_n)<=C tau.
+  $ <v3-t-a-accumulated-bound>
 ]
 #proof[
-  Work up to a possible first stage at which $norm(x_n)_X>1$. All preceding stages satisfy the provisional estimates. Apply $L^beta$ to @v3-t-mild-stage-error and use the accumulated-defect bounds:
-  $
-    norm(x_n)_X<=C tau^gamma
-    +C tau sum_(k=1)^n ((n-k+1)tau)^(-beta)
-    (norm(x_(k-1))_X+abs(eta_k)).
-  $ <v3-t-coarse-velocity>
-  For LRIa use $e_n=x_n$ in @v3-t-scalar-recurrence. For LRIb use @v3-t-raw-coarse-bound. Summing the resulting scalar recurrence, and absorbing its current scalar term for sufficiently small $tau$, gives
-  $
-    abs(eta_n)<=C tau
-    +C tau sum_(k=0)^n (norm(x_k)_X+abs(eta_k)).
-  $ <v3-t-coarse-scalar>
-  Let $Z_n=norm(x_n)_X+abs(eta_n)$. The current-index terms in @v3-t-coarse-velocity and @v3-t-coarse-scalar are at most
-  $ C(tau^(1-beta)+tau)Z_n. $
-  They can be absorbed by choosing a time threshold independent of $h$. Reindexing the remaining terms and using the fact that $t^(-beta)$ dominates a positive constant on $(0,T]$ gives
-  $
-    Z_n<=C tau^gamma
-    +C tau sum_(k=0)^(n-1)((n-k)tau)^(-beta)Z_k.
-  $ <v3-t-coarse-volterra>
+  The mild formula expresses $chi_n$ as the error of the left rectangle rule for $E_(t_n-t) f(t)$. First freeze $f$ at the left endpoint of each interval. Contractivity bounds the error of freezing by $tau integral_0^(t_n) norm(f'(s)) dif s$.
 
-  For clarity, the discrete weakly singular Gronwall estimate used here has constants independent of the mesh and the number of steps. Choose $d>0$ such that $C(2d)^(1-beta)/(1-beta)<=1/2$, and restrict the mesh-independent threshold so that $tau<=d$. Group the grid points into blocks of $ceil(d/tau)$ steps; each full block has length between $d$ and $2d$. The elementary estimate
-  $ tau sum_(ell=1)^m (ell tau)^(-beta)<=(m tau)^(1-beta)/(1-beta) $
-  absorbs the contribution from the current time block. Contributions from earlier blocks are bounded inductively. At most $ceil(T/d)+1$ blocks are needed, proving $max_n Z_n<=C_T tau^gamma$.
-
-  Finally choose $tau_0$ smaller, if necessary, so that $C_T tau_0^gamma<=1/2$. The estimate contradicts a first exit from the unit stage ball and therefore holds at every step. Thus the uniform stage $L^infinity$ and $H^1$ bounds have now been proved, rather than assumed. For LRIb the bounded stage is $E v^n$; this argument asserts no such uniform bound for its raw nodal velocity.
+  For a constant force over $m$ steps, the error operator is
+  $
+    K_m=tau sum_(j=1)^m E^j-integral_0^(m tau) E_s dif s.
+  $
+  At every spectral value $lambda$, the integral of $exp(-s lambda)$ lies between the right and left rectangle sums. Subtracting those sums gives
+  $
+    0<=-K_m (lambda)<=tau(1-exp(-m tau lambda))<=tau.
+  $ <v3-t-rectangle>
+  Thus $norm(K_m)<=tau$ uniformly in $m$. For $f_k=f(t_k)$, write each frozen value as $f_0$ plus its successive increments. The remaining quadrature error is exactly
+  $
+    K_n f_0+sum_(k=1)^(n-1) K_(n-k) (f_k-f_(k-1)).
+  $ <v3-t-abel>
+  Its norm is at most $tau(norm(f_0)+integral_0^(t_n) norm(f'(s)) dif s)$. Together with @v3-t-reference-bounds this proves the lemma. Only time regularity of the force enters.
 ]
 
-== Second pass: first-order error in the physical norm
+== Joint velocity and scalar estimate
 
-#statement[Theorem (unconditional first-order temporal convergence of both SAV variants)][
-  With the reference bounds derived from $u_0 in D(A)$ and the stated spatial hypotheses, both LRIa-SAV and LRIb-SAV satisfy
+#statement[Theorem (first-order temporal convergence)][
+  For either scheme with $v^0=U_0$ and $S^0=1$,
   $
-    max_(0<=n<=N)(norm(v^n-U_n)+abs(S^n-s_n))<=C tau.
+    max_(0<=n<=N) (norm(v^n-U_n)+norm(x_n)+abs(eta_n))<=C tau.
   $ <v3-t-main-theorem>
-  In the Galerkin realization, the constant is independent of $h$ and there is no relation between $tau$ and $h$. The normalized auxiliary coefficient satisfies the same temporal order.
+  For $0<tau<=tau_0$ we also have $max_n M(x_n)<=C tau^(1/2)$. Both $C$ and $tau_0>0$ are independent of the spatial mesh.
 ]
 #proof[
-  First suppose $tau<=tau_0$. The stage bound is now available. The same integration by parts as in @v3-t-scalar-pairing, with an arbitrary energy-space test function, proves
+  *Bounds up to a possible first exit.* Fix $K$ larger by at least one than the uniform bounds for $M(Y_0)$ and $sup_t M(U(t))$. Suppose $M(Y_i)<=K$ for $0<=i<n$. All estimates below hold through step $n$, including when it is the first index to violate this bound. By @unconditional-identity, $abs(S^k/s_k)<=C$ for all $k$. For $i<n$ we have
   $
-    norm(delta cal(B)_k)_(-1)
-    <=C(norm(Y_k)_(L^infinity)+norm(V_k)_(L^infinity))norm(x_k)
-    <=C norm(x_k).
+    norm(F(Y_i))<=C_K, quad
+    norm(F(Y_i)-f_i)_(-1)<=C_K norm(x_i).
   $ <v3-t-refined-lipschitz>
-  Apply the $H_(-1)$-to-$H$ semigroup estimate to @v3-t-mild-stage-error. The force multiplying $eta_k$ is already bounded in $H$, and the accumulated velocity defect is $O(tau)$ in $H$. Therefore
+  Indeed, pairing the difference with an energy-space test function $phi$ and using incompressibility gives
   $
-    norm(x_n)<=C tau
-    +C tau sum_(k=1)^n ((n-k+1)tau)^(-1/2)norm(x_(k-1))
-    +C tau sum_(k=1)^n abs(eta_k).
-  $ <v3-t-refined-velocity>
-  For LRIb, the coarse stage estimate in @v3-t-raw-coarse-bound gives
+    (F(Y_i)-f_i,phi)=-b(x_i,phi,Y_i)-b(U_i,phi,x_i).
   $
-    norm(e_n)<=norm(x_(n-1))+C tau(1+abs(eta_n)).
-  $ <v3-t-refined-raw>
-  For LRIa, $norm(e_n)=norm(x_n)$. Substituting these relations into @v3-t-scalar-recurrence yields the refined scalar estimate
-  $
-    abs(eta_n)<=C tau
-    +C tau sum_(k=0)^n (norm(x_k)+abs(eta_k)).
-  $ <v3-t-refined-scalar>
-  Combine @v3-t-refined-velocity and @v3-t-refined-scalar, absorb the current terms for sufficiently small $tau$, and apply the same weakly singular Gronwall argument with exponent $1/2$. This proves
-  $
-    max_n (norm(x_n)+abs(eta_n))<=C tau.
-  $ <v3-t-refined-stage>
-  For LRIa this is the nodal velocity estimate. For LRIb, @v3-t-refined-raw recovers the same estimate for $v^n-U_n$. Since $s_n>=exp(-1)$, it also gives
-  $ max_n abs(S^n/s_n-1)<=C tau. $ <v3-t-coefficient-error>
+  Its absolute value is bounded by $(M(Y_i)+M(U_i))norm(x_i)norm(nabla phi)$.
 
-  To extend the displayed estimate to larger steps $tau_0<=tau<=T$, use the unconditional modified-energy bound and the bounded reference trajectory. They give a uniform bound $M_0$ on $norm(v^n-U_n)+abs(S^n-s_n)$. Hence this quantity is at most $(M_0/tau_0)tau$ on that remaining range. Enlarging the constant proves @v3-t-main-theorem for every admissible uniform time step, still without a mesh-ratio condition. The proof of the small-step rate, where accuracy is meaningful, was obtained independently of this final extension.
+  *Scalar error.* Write $i=k-1$, $Y=Y_i$ and let $f_(ell,k)$ be the actual nodal force in @both-filters. Substitution of the velocity formula gives
+  $
+    (f_(ell,k),v^k)=(f_(ell,k),w_k)-tau(S^k/s_k)norm(f_(ell,k))^2.
+  $
+  The last term is $O_K (tau)$ by @v3-t-refined-lipschitz. For LRIb the first term vanishes. For LRIa it equals
+  $
+    (E F(Y),E Y)=(F(Y),(E^2-I)Y),
+  $
+  by self-adjointness and skew symmetry. Since $norm((E^2-I)Y)<=2 norm(x_i)+2tau norm(L U_i)$, either pairing with $v^k$ is bounded by $C_K (norm(x_i)+tau)$. The exact scalar satisfies $abs((1+tau/T)s_k-s_i)<=C tau^2$. Subtracting this relation from the scalar step gives
+  $
+    abs((1+tau/T)eta_k-eta_(k-1))<=C_K tau(norm(x_(k-1))+tau), \
+    abs(eta_k)<=C_K tau+C_K tau sum_(i=0)^(k-1) norm(x_i), quad 1<=k<=n.
+  $ <v3-t-scalar-recurrence>
+
+  *Velocity error.* Iteration of @v3-t-common-stage gives
+  $
+    x_n & =E^n x_0-chi_n \
+        & quad -tau sum_(k=1)^n E^(n-k+1)
+          lr([F(Y_(k-1))-f_(k-1)+(eta_k/s_k) F(Y_(k-1))]).
+  $ <v3-t-mild-stage-error>
+  Use @v3-t-smoothing on the force difference and contractivity on the term containing $eta_k$. The lemma and @v3-t-refined-lipschitz give
+  $
+    norm(x_n)<=C_K tau+C_K tau sum_(i=0)^(n-1)
+      ((n-i)tau)^(-1/2) norm(x_i)+C_K tau sum_(k=1)^n abs(eta_k).
+  $
+  Substitute @v3-t-scalar-recurrence and use $n tau<=T$. With $a_i=norm(x_i)$ and $q_j=(j tau)^(-1/2)$ this reads
+  $
+    a_n<=C_K tau+C_K tau sum_(i=0)^(n-1) q_(n-i) a_i.
+  $ <v3-t-refined-velocity>
+  The same bound holds at each earlier index. Since $tau sum_(j=1)^n q_j<=2 sqrt(T)$ and
+  $
+    tau sum_(j=1)^(m-1) q_j q_(m-j)
+    =sum_(j=1)^(m-1) 1/sqrt(j(m-j))<=4,
+  $
+  substituting the inequality once into itself gives $a_n<=C_K tau+C_K tau sum_(i=0)^(n-1) a_i$. The last kernel bound follows by splitting at $m/2$ and summing $j^(-1/2)$ on the first half. Ordinary discrete Gronwall and @v3-t-scalar-recurrence now give
+  $
+    max_(0<=k<=n) (norm(x_k)+abs(eta_k))<=C_K tau.
+  $ <v3-t-refined-stage>
+
+  *Closing the stage bound.* Subtract $U_n$ directly in @v3-t-common-stage,
+  $
+    x_n=E x_(n-1)-tau(S^n/s_n) E F(Y_(n-1))+E U_(n-1)-U_n.
+  $ <v3-t-last-step>
+  Every term is in $D(L)$. Since $norm(L E)<=C/tau$ and $L E U_(n-1)=E L U_(n-1)$,
+  $
+    norm(L x_n)<=C tau^(-1)norm(x_(n-1))+C_K
+      +norm(L U_(n-1))+norm(L U_n)<=C_K.
+  $ <v3-t-stage-graph>
+  At zero, $norm(L x_0)<=2 norm(L U_0)$. Thus Agmon's inequality and
+  $norm(L^(1/2)x)^2=(L x,x)$ give
+  $
+    M(x_k)<=C sqrt(norm(x_k)norm(L x_k))<=C_K sqrt(tau), quad 0<=k<=n.
+  $ <v3-t-stage-bound>
+  Choose $tau_0$ so that $C_K sqrt(tau_0)<1$. Then $M(Y_n)<K$, ruling out a first exit. This also proves a uniform bound for $norm(L Y_n)$ on the full grid.
+
+  #block(breakable: false)[
+    *Recovery of the nodes.* For LRIa, $v^n=Y_n$. For LRIb,
+    $
+      v^n-U_n=x_(n-1)+(U_(n-1)-U_n)-tau(S^n/s_n) F(Y_(n-1)).
+    $ <v3-t-raw-recovery>
+  ]
+  Here $U_(n-1)-U_n=(I-E)U_(n-1)+integral_0^tau E_(tau-r) f(t_(n-1)+r) dif r$. Both contributions are $O(tau)$ in $H$ by @v3-t-reference-bounds. This proves the nodal estimate without differentiating a raw LRIb node. For $tau>=tau_0$, the numerical energy, contractivity of $E$ and the reference bounds control the left side of @v3-t-main-theorem by a constant, which is at most $C tau/tau_0$ after enlarging $C$.
 ]
 
-The theorem is a nodal $L^2$ velocity and SAV estimate. Its proof uses cancellation of accumulated defects and a fractional-norm bound for the appropriate stages. The projected convection may have nonzero tangential trace.
-
-
+For $0<beta<1$ and $tau<=tau_0$, spectral interpolation gives the fractional estimate directly,
+$
+  norm(L^beta x_n)<=norm(x_n)^(1-beta) norm(L x_n)^beta<=C_beta tau^(1-beta).
+$
 
 = Fully discrete and time-only error estimates
 
@@ -880,16 +648,12 @@ The theorem is a nodal $L^2$ velocity and SAV estimate. Its proof uses cancellat
   These bounds hold for $tau=T/N$ without coupling $tau$ to $h$. Their constants may depend on the fixed positive viscosity and the stated data, but not on $h$, $tau$, or $N$.
 ]
 #proof[
-  The temporal theorem in the preceding section gives
-  $max_n (norm(v_h^n-U_h (t_n))+abs(S_h^n-s_n))<=C tau$.
-  Apply the spatial estimate @v3-sp-spatial-error and the triangle inequality @v3-sp-error-transfer. The scalar reference is exactly $s(t)$ for every spatial mesh, so it contributes no spatial error. Finally $s_n^(-1)<=exp(1)$ proves @v3-final-coefficient. The temporal proof initially uses a threshold $tau_0$ depending only on the data. For $tau>=tau_0$, unconditional numerical energy stability and the exact velocity energy bound give an error bounded by a data-dependent constant, which is at most $C tau/tau_0$. Enlarging $C$ covers this remaining range. Thus no mesh-dependent threshold, hidden or explicit, is needed.
+  Combine @v3-t-main-theorem for $U=U_h$ with @v3-sp-error-transfer. The exact scalar is the same on every mesh. Multiplication by $s_n^(-1)<=exp(1)$ gives @v3-final-coefficient.
 ]
-
-The only high norm controlled for the numerical method is the fractional norm of its nonlinear evaluation stages, and that bound was proved by induction. In particular, a uniform graph or $H^1$ bound for nodal LRIb nodes is not an input.
 
 == Valid gradient and dissipation conclusions
 
-Write $e_h^n=v_h^n-U_h (t_n)$ and $w_{h,n}=E_h (tau)v_h^(n-1)$. Gradient statements refer to the ordinary conforming gradient, with viscosity absorbed into the constants below.
+Write $e_h^n=v_h^n-U_h (t_n)$ and $w_(h,n)=E_h (tau)v_h^(n-1)$. Gradient statements refer to the ordinary conforming gradient, with viscosity absorbed into the constants below.
 
 #statement[Proposition (gradient bounds for LRIa nodes and the Stokes semigroup stages of both schemes)][
   Let $0<tau<=tau_0$, where the threshold in the temporal proof is independent of $h$. For LRIa,
@@ -910,23 +674,17 @@ Write $e_h^n=v_h^n-U_h (t_n)$ and $w_{h,n}=E_h (tau)v_h^(n-1)$. Gradient stateme
   $ <v3-grad-error-smoothing>
   The semidiscrete mild formula and @v3-sp-force-bv imply
   $
-    norm(A_h^(1/2)(E_h (tau)U_h (t_(n-1))-U_h (t_n)))
+    norm(A_h^(1/2) (E_h (tau)U_h (t_(n-1))-U_h (t_n)))
     <=C integral_0^tau (tau-r)^(-1/2)dif r<=C tau^(1/2).
   $ <v3-grad-reference-step>
   Add the two estimates and the spatial $H^1$ estimate in @v3-sp-spatial-error to obtain @v3-grad-stage.
 
-  For LRIa, the difference between the new node and the preceding semigroup stage is
-  $v_h^n-w_(h,n)=-tau(S_h^n/s_n)E_h (tau)B_h (v_h^(n-1),v_h^(n-1))$.
-  The fractional-stage argument has proved a uniform $L^2$ bound for the displayed convection term before the outer semigroup, for $tau<=tau_0$. Therefore
-  $
-    norm(A_h^(1/2)(v_h^n-w_(h,n)))<=C tau^(1/2),
-  $
-  proving @v3-grad-a. Summation with weight $tau$ gives the accumulated bounds.
+  For LRIa, $x_n=e_h^n$, so @v3-t-stage-bound and @v3-sp-spatial-error give @v3-grad-a directly. Summation with weight $tau$ gives the accumulated bounds.
 ]
 
 The threshold in this proposition is independent of the spatial mesh; it introduces no step-to-mesh condition. For LRIb, @v3-grad-stage applies to $w_(h,n)$. Appendix A treats $v_h^n$.
 
-The temporal nodal theorem also gives useful, safe bounds on the full error dissipation. Put
+We can also bound the accumulated dissipation of the temporal error. Put
 $
   D_n=norm(e_h^(n-1))^2-norm(E_h (tau)e_h^(n-1))^2,
   quad d_n=e_h^n-E_h (tau)e_h^(n-1),
@@ -941,19 +699,19 @@ $
 $ <v3-safe-error-diss>
 Indeed, $0<=D_n<=norm(e_h^(n-1))^2$ and
 $norm(d_n)^2<=2norm(e_h^n)^2+2norm(e_h^(n-1))^2$.
-Summing the nodal $O(tau^2)$ bounds over $N=T/tau$ steps proves the second line. In the scalar error equation, the nodal errors, the nonlinear reference pairing, and the scalar defect are all $O(tau)$; hence $abs(eta_n-eta_(n-1))<=C tau^2$, which proves the third line. These estimates keep the distinction between first-order nodal convergence and a stronger energy-norm assertion that the present boundary setting does not justify.
+Summing the nodal $O(tau^2)$ bounds over $N=T/tau$ steps proves the second line. By @v3-t-scalar-recurrence and @v3-t-main-theorem, $abs(eta_n-eta_(n-1))<=C tau^2+(tau/T)abs(eta_n)<=C tau^2$. This proves the third line. These estimates keep the distinction between first-order nodal convergence and a stronger energy-norm assertion that the present boundary setting does not justify.
 
 == Time discretization with continuous space
 
 #statement[Corollary (continuous-space Dirichlet velocity estimate)][
-  On a two-dimensional domain satisfying @v3-stokes-h2, let $u_0 in D(A)$ and initialize the continuous-space schemes by $v^0=u_0$, $S^0=1$. Then, for each of the two schemes,
+  On either type of bounded domain in Section 2 satisfying @v3-stokes-h2, let $u_0 in D(A)$ and initialize the continuous-space schemes by $v^0=u_0$, $S^0=1$. Then, for each of the two schemes,
   $
-    max_(0<=n<=N)(norm(v^n-u(t_n))+abs(S^n-s_n))<=C tau.
+    max_(0<=n<=N) (norm(v^n-u(t_n))+abs(S^n-s_n))<=C tau.
   $ <v3-continuum-error>
   No nonlinear zero-trace compatibility or $H^3$ Stokes estimate is required. LRIa nodes are in $V$; LRIb is interpreted as an $H$-valued time update with $V$-valued stages $E_tau v^n$.
 ]
 #proof[
-  Use $L=A$, $cal(B)=B$, and $U=u$ in the temporal analysis. The continuous two-dimensional Agmon and gradient-$L^4$ inequalities replace @v3-sp-discrete-sobolev. The differentiated Navier–Stokes energy argument is the same as @v3-sp-differentiated-energy: for $u_0 in D(A)$ it gives $u_t in L^infinity (0,T;H) inter L^2 (0,T;V)$, a uniform $A$-graph bound for $u$, and $B(u,u) in H^1 (0,T;H)$. These estimates are justified first for Galerkin approximations and then by passage to the strong solution; the uniform bounds just proved supply the passage. Thus all reference bounds needed for the spectral, scalar, and fractional-stage arguments follow from the equation. The dyadic proof of the fractional embedding uses only the ordinary $H^2$ graph estimate. Every subsequent estimate is unchanged, proving @v3-continuum-error.
+  The continuous bounds in the proof of @v3-sp-spatial-error follow from the spectral Galerkin argument alone. They give @v3-t-reference-bounds with $U=u$. The continuous Agmon inequality gives @v3-t-smoothing, so @v3-t-main-theorem applies with $L=A$ and $cal(B)=B$.
 ]
 
 The corollary estimates the approximation to the no-slip PDE in $L^2$. It does not turn the unmodified LRIb endpoint formula into a full zero-trace continuous-space method. Appendix A gives a precise reason why that stronger assertion would be false.
@@ -974,7 +732,7 @@ $
   Psi_h=cal(S)_h ⊗ cal(S)_h, quad
   V_h={ (partial_y psi_h,-partial_x psi_h): psi_h in Psi_h }.
 $ <num-fe-space>
-The streamfunction space is the fitted tensor-product Bogner–Fox–Schmit construction.#cite(5) Since $Psi_h subset H_0^2 (Omega)$, the velocity space satisfies
+The streamfunction space is the fitted tensor-product Bogner–Fox–Schmit construction.#cite(6) Since $Psi_h subset H_0^2 (Omega)$, the velocity space satisfies
 $
   V_h subset H_0^1 (Omega)^2, quad nabla dot v_h=0
   quad (v_h in V_h).
@@ -1244,6 +1002,7 @@ The ratio $tau/h^2$ ranges from $0.025$ to $3.2$. In particular, the finest mesh
 Doubling the reference step count from 512 to 1024 changes the sampled velocities by less than $3.81 times 10^(-11)$ in $L^2$ on every tested mesh. All test nodes are sampled. The largest one-step energy-identity residual in this comparison is below $5.66 times 10^(-16)$. These results provide an independent-mesh numerical check of the proved estimate. They neither establish its uniform constants nor replace the analytical argument.
 
 
+#pagebreak(weak: true)
 = Scope and hypotheses of the error estimates
 
 The table records where each regularity and approximation property enters the estimates.
@@ -1264,14 +1023,14 @@ The table records where each regularity and approximation property enters the es
       [Used for Stokes reconstruction and the uniform graph estimates.],
       [$u_0 in H^2 inter V$],
       [Controls the initial Stokes graph norm and the initial Galerkin time derivative.],
-      [Exact divergence freedom, quasiuniformity, base approximation, finite-$p$ Fortin stability],
-      [Yield projection and discrete Sobolev estimates. The proof uses $p=2,4$.],
+      [Exact divergence freedom, quasiuniformity and Fortin approximation],
+      [Yield the projection estimates. Cell averages and inverse estimates give the discrete Sobolev inequalities.],
       [Uniform graph bound for $U_h$ and $U'_h in L^2 (0,T;V)$],
       [Derived from the Galerkin equation and differentiated energy; not assumed.],
       [$f_h in H^1 (0,T;H)$ and bounded total variation],
       [Derived from those graph and time-derivative bounds.],
-      [Fractional regularity of numerical evaluation stages],
-      [Proved by a first-exit argument and an integrable discrete convolution.],
+      [$H^1$ and $L^infinity$ bounds at the convection stages],
+      [Follow by smoothing over the last step in the first-exit argument.],
       [$bb(P)((u dot nabla)u) in V$ or $D(A)$],
       [Not required for the first-order nodal velocity theorem.],
       [$u_t in L^infinity (0,T;H^2)$; a $W^(1,infinity)$-stable interpolant],
@@ -1286,10 +1045,9 @@ The table records where each regularity and approximation property enters the es
 
 The spatial approximation estimate gives $h^2$ in $L^2$ and $h$ in $H^1$. A higher-order finite element family may have better approximation properties, but such an extension is not asserted by replacing $2$ with an arbitrary polynomial order. Similarly, the two-dimensional graph estimates used here do not establish a three-dimensional global strong-solution theorem. A physical-pressure error estimate would require a specified recovery procedure.
 
-The modified energy decays for every time step. The velocity and scalar converge at first order in time without a mesh condition. The gradient of $w_(h,n)=E_h(tau)v_h^(n-1)$ has rate $tau^(1/2)+h$, and LRIa has the same bound for its time nodes. For LRIb, the boundary obstruction in Appendix A shows that an unrestricted nodal gradient theorem would be false, even for a polynomial initial velocity on the square. This restriction concerns the observable being estimated; it is not a hidden condition in the $L^2$ convergence proof.
+The modified energy decays for every time step. The velocity and scalar converge at first order in time without a mesh condition. The gradient of $w_(h,n)=E_h (tau)v_h^(n-1)$ has rate $tau^(1/2)+h$, and LRIa has the same bound for its time nodes. For LRIb, the boundary obstruction in Appendix A shows that an unrestricted nodal gradient theorem would be false, even for a polynomial initial velocity on the square. This restriction concerns the observable being estimated; it is not a hidden condition in the $L^2$ convergence proof.
 
-The mechanism that removes the unnecessary boundary compatibility is the bounded multiplier in @v3-t-a-multiplier, together with the force variation supplied by the equation. The mechanism that removes the mesh restriction is the fractional-stage bound @v3-t-coarse-stage-estimate, followed by the dual-norm estimate in the refined argument. The use of the actual Galerkin trajectory removes the artificial time derivative of the Stokes projection. These three steps preserve the original LRIa-SAV and LRIb-SAV updates while completing their mesh-independent nodal error analysis.
-
+The rectangle bound @v3-t-rectangle and the time variation of the force control the accumulated error without a boundary condition on the force. Both convection stages then satisfy @v3-t-common-stage. Estimating that recursion in $L^2$ and applying @v3-t-last-step once gives the required stage regularity.
 
 #pagebreak(weak: true)
 #heading(numbering: none)[Appendix A. A boundary obstruction for the LRIb nodal gradient]
@@ -1311,22 +1069,27 @@ A polynomial initial velocity on the square distinguishes the gradient of the LR
 ]
 
 #proof[
-  We first give a general criterion. For $w in H^2 (Omega)^2 inter V$, put $f=(w dot nabla)w$. In two dimensions, $f in H^1 (Omega)^2$ and $f|_(partial Omega)=0$. Write $bb(P)f=f-nabla q$, with
+  Let $w in H^2 (Omega)^2 inter V$ and $f=(w dot nabla)w$. Then $f in H_0^1 (Omega)^2$ since $w$ is bounded, $nabla w in L^4$ and $w$ has zero trace. Put $g=f-bb(P)f$. This gradient field is curl-free in distributions. For
   $
-    Delta q=nabla dot f, quad partial_n q=0.
-  $ <v3-ob-neumann>
-  If $bb(P)f in V$, then $nabla q in H_0^1 (Omega)^2$. Consequently $q in H^2$, its tangential derivative vanishes on every edge, and continuity makes its boundary value a single constant. Green's formula with the harmonic polynomial $H(x,y)=x^2-y^2$ would give
+    phi=x^2-y^2, quad theta=2x y, quad
+    nabla phi=(partial_y theta,-partial_x theta),
   $
-    integral_Omega (nabla dot f)H dif x
-    =integral_Omega (Delta q)H dif x=0.
+  we have $(bb(P)f,nabla phi)=0$. If $bb(P)f in V$, then $g in H_0^1$ and integration by parts gives
+  $
+    (f,nabla phi)=(g,nabla phi)
+    =integral_Omega (partial_x g_2-partial_y g_1)theta dif x=0.
   $ <v3-ob-zero-moment>
-  On the other hand, integration by parts and $nabla dot w=0$ give
+  But $nabla dot w=0$ and the no-slip condition give
   $
-    integral_Omega (nabla dot f)H dif x
-    =integral_Omega (w ⊗ w):nabla^2 H dif x
+    -(f,nabla phi)=integral_Omega (w ⊗ w):nabla^2 phi dif x
     =2(norm(w_1)^2-norm(w_2)^2).
   $ <v3-ob-moment>
-  Thus a nonzero difference of the two component energies implies $bb(P)f in.not V$.
+  Thus unequal component energies imply $bb(P)f in.not V$. More precisely, since $bb(P)f$ has the same $L^2$ curl as $f$, its weak tangential trace paired with $theta$ is
+  $
+    integral_Omega theta (partial_x f_2-partial_y f_1) dif x
+    -(bb(P)f,nabla phi)=(f,nabla phi).
+  $
+  Here the tangent is $(-n_y,n_x)$. This Green identity detects the nonzero trace without any regularity assumption on the pressure correction.
 
   For @v3-ob-data, direct polynomial integration yields
   $
@@ -1368,30 +1131,12 @@ The example applies on any interval on which the exact solution satisfies the st
 ]
 
 #proof[
-  Fix $tau$ and put $w_(h,tau)=E_h (tau)P_h u_0$. We first derive the required fixed-time convergence from the proved Ritz estimate. On the common space $H$, set $K_h=A_h^(-1)P_h$ and $K=A^(-1)$. The Ritz identity gives
+  Fix $tau$ and put $w_(h,tau)=E_h (tau)P_h u_0$. By @v3-sp-linear-flow, $norm(w_(h,tau)-w_tau)<=C h^2 norm(A u_0)$. Comparing with $R_h w_tau$ and using the inverse inequality as in @v3-sp-spatial-error gives convergence in $H^1$. Also $norm(A_h w_(h,tau))<=norm(A_h P_h u_0)<=C$ by @v3-sp-initial-graph. Thus $norm(w_(h,tau))_(L^infinity)<=C$ by @v3-sp-discrete-sobolev. For $d=w_(h,tau)-w_tau$,
   $
-    norm(K_h-K)_(H arrow H)<=C h^2.
-  $ <v3-ob-resolvent>
-  Both operators are bounded, self-adjoint, and nonnegative. The functions
-  $phi_tau (mu)=exp(-tau/mu)$ and $psi_tau (mu)=mu^(-1)exp(-tau/mu)$ for $mu>0$, extended by zero at $mu=0$, are continuous on their common bounded spectral interval. Polynomial approximation and continuous spectral calculus therefore yield
-  $
-    w_(h,tau) arrow w_tau, quad
-    g_h:=A_h w_(h,tau) arrow A w_tau
-    quad "in" H.
-  $ <v3-ob-spectral-limit>
-  Reconstruct $z_h=A^(-1)g_h$. Then $R_h z_h=w_(h,tau)$, $z_h arrow w_tau$ in $H^2$, and the Ritz estimate gives $norm(w_(h,tau)-z_h)_(H^1)<=C h norm(g_h)$. Hence $w_(h,tau) arrow w_tau$ in $H^1$. Discrete Agmon also bounds $norm(w_(h,tau))_infinity$ independently of $h$. Since $nabla w_tau in L^4$,
-  $
-    & norm(
-        (w_(h,tau) dot nabla)w_(h,tau)
-        -(w_tau dot nabla)w_tau
-      ) \
-    & quad <= norm(w_(h,tau))_infinity
-      norm(nabla(w_(h,tau)-w_tau))
-      +norm(w_(h,tau)-w_tau)_(L^4)norm(nabla w_tau)_(L^4)
-      arrow 0.
+    & norm((w_(h,tau) dot nabla)w_(h,tau)-(w_tau dot nabla)w_tau) \
+    & quad <=C norm(nabla d)+norm(d)_(L^4)norm(nabla w_tau)_(L^4) arrow 0.
   $ <v3-ob-fe-convection>
-  Strong convergence of the orthogonal projections implies
-  $B_h (w_(h,tau),w_(h,tau)) arrow f_tau$ in $L^2$. The scalar formula and the velocity update then prove the first assertion of @v3-ob-fe-limit.
+  For any $g in L^2$, $P_h g=P_h bb(P)g arrow bb(P)g$ in $L^2$, by best approximation on $V$ and density in $H$. Contractivity and @v3-ob-fe-convection therefore give $B_h (w_(h,tau),w_(h,tau)) arrow f_tau$. The scalar formula and the velocity update prove the first assertion of @v3-ob-fe-limit.
 
   If a subsequence of $v_(h,"b")^1$ had bounded $H^1$ norm, it would have a weak limit in the closed space $V$. Its strong $L^2$ limit is $v_"b"^1 in.not V$, which is impossible. Thus its gradient norm tends to infinity. Subtracting the fixed exact velocity $u(tau) in V$ proves the second assertion.
 
@@ -1437,20 +1182,20 @@ lake exe cache get
 lake build
 lake env lean Audit.lean
 ```
-The main theorem in `LRISAV/PaperTheorem.lean` combines the spatial and temporal estimates on the same Galerkin solution. Its velocity and scalar error constants are fixed before the mesh and time grid are chosen. The proof uses the Stokes domain and Fortin hypotheses stated in the text. Separate modules treat the gradient estimates, the polynomial boundary obstruction, and the finite element matrix identities. The audit checks every imported project declaration for additional axioms.
+The results in `LRISAV/PaperTheorem.lean` combine spatial and temporal estimates on the same Galerkin solution. The domain theorem takes a strong solution of the projected equation, compactness of the Stokes inverse, convection estimates and compatible finite element data as inputs. The formal proof uses the common stage, the rectangle estimate and a real-time comparison of the Stokes flows. It also uses fractional graph norms to control the convection terms. The cell-average argument starts from local approximation, contraction and polynomial inverse estimates. The continuous-space proof in `LRISAV/ContinuousPaper.lean` passes to the limit along a compatible refining family of spaces. The audit checks imported project declarations for additional axioms.
 
 #heading(numbering: none)[References]
 #set text(size: 9.4pt)
 #set par(first-line-indent: 0pt, leading: 0.45em)
 
-[1] Li, B., Ma, S., and Schratz, K. A semi-implicit exponential low-regularity integrator for the Navier–Stokes equations. *SIAM Journal on Numerical Analysis*, 60(4), 2273–2292, 2022. #link("https://doi.org/10.1137/21M1437007")[doi:10.1137/21M1437007].
+[1] Tang, X. *Numerical Methods for the 2D Incompressible Navier–Stokes–Fokker–Planck Equation.* Master’s thesis, Lanzhou University, 2023, Section 7.2.4 (in Chinese).
 
-[2] Shen, J., Xu, J., and Yang, J. The scalar auxiliary variable (SAV) approach for gradient flows. *Journal of Computational Physics*, 353, 407–416, 2018. #link("https://doi.org/10.1016/j.jcp.2017.10.021")[doi:10.1016/j.jcp.2017.10.021].
+[2] Li, B., Ma, S., and Schratz, K. A semi-implicit exponential low-regularity integrator for the Navier–Stokes equations. *SIAM Journal on Numerical Analysis*, 60(4), 2273–2292, 2022. #link("https://doi.org/10.1137/21M1437007")[doi:10.1137/21M1437007].
 
-[3] Guzmán, J., and Neilan, M. Inf-sup stable finite elements on barycentric refinements producing divergence-free approximations in arbitrary dimensions. *SIAM Journal on Numerical Analysis*, 56(5), 2826–2844, 2018. #link("https://doi.org/10.1137/17M1153467")[doi:10.1137/17M1153467].
+[3] Shen, J., Xu, J., and Yang, J. The scalar auxiliary variable (SAV) approach for gradient flows. *Journal of Computational Physics*, 353, 407–416, 2018. #link("https://doi.org/10.1016/j.jcp.2017.10.021")[doi:10.1016/j.jcp.2017.10.021].
 
-[4] Heywood, J. G., and Rannacher, R. Finite element approximation of the nonstationary Navier–Stokes problem. I. Regularity of solutions and second-order error estimates for spatial discretization. *SIAM Journal on Numerical Analysis*, 19(2), 275–311, 1982. #link("https://doi.org/10.1137/0719018")[doi:10.1137/0719018].
+[4] Guzmán, J., and Neilan, M. Inf-sup stable finite elements on barycentric refinements producing divergence-free approximations in arbitrary dimensions. *SIAM Journal on Numerical Analysis*, 56(5), 2826–2844, 2018. #link("https://doi.org/10.1137/17M1153467")[doi:10.1137/17M1153467].
 
-[5] Burman, E., Hansbo, P., and Larson, M. G. Cut Bogner-Fox-Schmit elements for plates. *Advanced Modeling and Simulation in Engineering Sciences*, 7, article 27, 2020. #link("https://doi.org/10.1186/s40323-020-00164-3")[doi:10.1186/s40323-020-00164-3].
+[5] Heywood, J. G., and Rannacher, R. Finite element approximation of the nonstationary Navier–Stokes problem. I. Regularity of solutions and second-order error estimates for spatial discretization. *SIAM Journal on Numerical Analysis*, 19(2), 275–311, 1982. #link("https://doi.org/10.1137/0719018")[doi:10.1137/0719018].
 
-[6] Hairer, M. *An Introduction to Stochastic PDEs.* Theorem 4.25, Eq. (4.6). #link("https://www.hairer.org/SPDEs.pdf")[Author’s lecture notes].
+[6] Burman, E., Hansbo, P., and Larson, M. G. Cut Bogner-Fox-Schmit elements for plates. *Advanced Modeling and Simulation in Engineering Sciences*, 7, article 27, 2020. #link("https://doi.org/10.1186/s40323-020-00164-3")[doi:10.1186/s40323-020-00164-3].

@@ -84,19 +84,34 @@ theorem finite_element_mass_projectors_tendsto (J : V →L[ℝ] H) (hJ : Functio
   · intro i v
     exact ⟨(M i).fortin v, rfl⟩
 
-private def commonFortinConstant (C : ℝ) : ℝ := 1 + C + C ^ 2 + C ^ 3 + C ^ 4
+private def liftEnergyCoefficient (C : ℝ) : ℝ :=
+  C * (C ^ 4 + 2 * C ^ 2) + C ^ 2
 
-/-- Coefficient of the physical strong Ritz and mass-projection errors.
-The enlargement of the mesh-independent primitive constant accounts for
-the stationary regularity and the interpolation bound. -/
+private noncomputable def liftGradientCoefficient (C : ℝ) : ℝ :=
+  Real.sqrt C * (liftEnergyCoefficient C + C ^ 2) + 2 * Real.sqrt (C ^ 3)
+
+private noncomputable def liftSupCoefficient (C : ℝ) : ℝ :=
+  1 + C * (C ^ 4 + C ^ 2) * liftGradientCoefficient C ^ 2
+
+/-- Mesh-dependent coefficient for Ritz and mass-projection errors in the
+shared convection norm. The energy and supremum estimates use the same
+stationary regularity and element average bounds on every mesh. -/
 noncomputable def finiteElementLiftErrorCoefficient (C h : ℝ) : ℝ :=
-  fortinStrongCoefficient (commonFortinConstant C) h
+  liftEnergyCoefficient C * h + liftSupCoefficient C * h ^ (2 / 3 : ℝ) * (1 + Real.sqrt h)
 
 /-- The common lifted-velocity error coefficient vanishes with the mesh. -/
 theorem finite_element_lift_coefficient_tendsto {l : Filter I} {h : I → ℝ}
     (hm : Tendsto h l (𝓝 0)) (C : ℝ) :
-    Tendsto (fun i => finiteElementLiftErrorCoefficient C (h i)) l (𝓝 0) :=
-  fortin_strong_coefficient_tendsto hm (commonFortinConstant C)
+    Tendsto (fun i => finiteElementLiftErrorCoefficient C (h i)) l (𝓝 0) := by
+  have hs : Tendsto (fun i => Real.sqrt (h i)) l (𝓝 0) := by
+    simpa only [Real.sqrt_zero] using (Real.continuous_sqrt.tendsto 0).comp hm
+  have hp : Tendsto (fun i => (h i) ^ (2 / 3 : ℝ)) l (𝓝 0) := by
+    simpa only [Real.zero_rpow (by norm_num : (2 / 3 : ℝ) ≠ 0)] using
+      ((Real.continuous_rpow_const (by norm_num : (0 : ℝ) ≤ 2 / 3)).tendsto 0).comp hm
+  simpa only [finiteElementLiftErrorCoefficient, mul_zero, zero_mul, zero_add] using
+    ((tendsto_const_nhds (x := liftEnergyCoefficient C)).mul hm).add
+      (((tendsto_const_nhds (x := liftSupCoefficient C)).mul hp).mul
+        ((tendsto_const_nhds (x := (1 : ℝ))).add hs))
 
 section Lift
 
@@ -107,107 +122,129 @@ variable (M : DirichletFEMesh μ J K hJ inc h C)
 
 variable (ιX : X →L[ℝ] V) (D : K →L[ℝ] X) (R : H →L[ℝ] X)
 variable (hD : ∀ z, ιX (D z) = (z : V)) (hR : ∀ g, ιX (R g) = J.adjoint g)
-variable (L W : Seminorm ℝ X)
+variable (L : Seminorm ℝ X)
 variable (hL : ∀ x, ιX x ∈ regularVelocitySpace J K → L x = M.supNorm (ιX x))
-variable (hW : ∀ x, ιX x ∈ regularVelocitySpace J K → W x = M.sobolev4 (ιX x))
 variable (hnorm : ∀ x, ‖x‖ ≤ ‖ιX x‖ + L x)
 
-include hD hR hL hW hnorm in
-private theorem strong_fortin_lift_error (g : H) (v : K)
+include hD hR hL hnorm in
+private theorem strong_reconstruction_error (g : H) (v : K)
     (hmass : ‖J ((v : V) - J.adjoint g)‖ ≤ (C ^ 4 + C ^ 2) * h ^ 2 * ‖g‖) :
     ‖D v - R g‖ ≤ finiteElementLiftErrorCoefficient C h * ‖g‖ := by
-  let C₁ := commonFortinConstant C
-  have hh := M.mesh_pos
-  have hC : 0 ≤ C := (norm_nonneg J).trans M.embedding_bound
-  have hpow3 : 0 ≤ C ^ 3 := by positivity
-  have hpow4 : 0 ≤ C ^ 4 := by positivity
-  have hC₁ : 0 ≤ C₁ := by dsimp [C₁, commonFortinConstant]; positivity
-  have hb : C ≤ C₁ := by dsimp [C₁, commonFortinConstant]; linarith only [sq_nonneg C, hpow3, hpow4]
-  have hb₂ : C ^ 2 ≤ C₁ := by
-    dsimp [C₁, commonFortinConstant]; linarith only [hC, hpow3, hpow4]
-  have hb₄ : C ^ 4 + C ^ 2 ≤ C₁ := by
-    dsimp [C₁, commonFortinConstant]; linarith only [hC, hpow3]
-  have hb₃ : C ^ 3 ≤ C₁ ^ 2 := by
-    have H : 1 + C ^ 3 ≤ C₁ := by
-      dsimp [C₁, commonFortinConstant]; linarith only [hC, sq_nonneg C, hpow4]
-    exact (show C ^ 3 ≤ (1 + C ^ 3) ^ 2 by nlinarith only [hpow3, sq_nonneg (C ^ 3)]).trans
-      (pow_le_pow_left₀ (by positivity) H 2)
   let z := J.adjoint g
   let p := M.fortin z
-  have hv {u : K} : (u : V) ∈ regularVelocitySpace J K :=
-    (show K ≤ regularVelocitySpace J K from le_sup_right) u.property
-  have hz : z ∈ regularVelocitySpace J K :=
-    (show LinearMap.range J.adjoint.toLinearMap ≤ regularVelocitySpace J K from le_sup_left)
-      (LinearMap.mem_range_self J.adjoint.toLinearMap g)
-  have hzp : z - p ∈ regularVelocitySpace J K := Submodule.sub_mem _ hz hv
+  let Ce := liftEnergyCoefficient C
+  let Cg := liftGradientCoefficient C
+  let Cs := liftSupCoefficient C
+  have hh := M.mesh_pos
+  have hC : 0 ≤ C := (norm_nonneg J).trans M.embedding_bound
+  have hn : 0 ≤ ‖g‖ := norm_nonneg _
+  have hCe : 0 ≤ Ce := by dsimp [Ce, liftEnergyCoefficient]; positivity
+  have hCg : 0 ≤ Cg := by dsimp [Cg, liftGradientCoefficient]; positivity
+  have hCs : 0 ≤ Cs := by dsimp [Cs, liftSupCoefficient]; positivity
+  have fortinMass : ‖J (z - p)‖ ≤ C ^ 2 * h ^ 2 * ‖g‖ := calc
+    _ ≤ C * h ^ 2 * M.graphRegularity z := M.fortin_mass2 g
+    _ ≤ C * h ^ 2 * (C * ‖g‖) := by gcongr; exact M.stokes_regularity g
+    _ = _ := by ring
+  have fortinEnergy : ‖z - p‖ ≤ C ^ 2 * h * ‖g‖ := calc
+    _ ≤ C * h * M.graphRegularity z := M.fortin_energy2 g
+    _ ≤ C * h * (C * ‖g‖) := by gcongr; exact M.stokes_regularity g
+    _ = _ := by ring
+  have em : ‖J (v - p : K)‖ ≤ (C ^ 4 + 2 * C ^ 2) * h ^ 2 * ‖g‖ := calc
+    _ = ‖J ((v : V) - z) + J (z - p)‖ := by simp only [← map_add, sub_add_sub_cancel,
+      Submodule.coe_sub]
+    _ ≤ ‖J ((v : V) - z)‖ + ‖J (z - p)‖ := norm_add_le _ _
+    _ ≤ _ := by linarith only [hmass, fortinMass]
+  have ee : ‖(v : V) - z‖ ≤ Ce * h * ‖g‖ := calc
+    _ = ‖((v : V) - p) + ((p : V) - z)‖ := by rw [sub_add_sub_cancel]
+    _ ≤ ‖(v : V) - p‖ + ‖(p : V) - z‖ := norm_add_le _ _
+    _ = ‖v - p‖ + ‖z - p‖ := by
+      rw [norm_sub_rev (p : V) z]
+      rfl
+    _ ≤ (C / h) * ‖J (v - p : K)‖ + C ^ 2 * h * ‖g‖ :=
+      add_le_add (M.inverse_energy (v - p)) fortinEnergy
+    _ ≤ (C / h) * ((C ^ 4 + 2 * C ^ 2) * h ^ 2 * ‖g‖) + C ^ 2 * h * ‖g‖ := by gcongr
+    _ = _ := by dsimp only [Ce, liftEnergyCoefficient]; field_simp
+  have qz : M.graphRegularity z ≤ C * ‖g‖ := M.stokes_regularity g
+  have hqz : 0 ≤ M.graphRegularity z := M.graph_nonneg g
   have hnormZ : ‖z‖ ≤ C * ‖g‖ := by
     have hj := J.adjoint.le_opNorm g
     rw [ContinuousLinearMap.adjoint.norm_map J] at hj
-    exact hj.trans (mul_le_mul_of_nonneg_right M.embedding_bound (norm_nonneg _))
-  have hWrec : W (R g) ≤ C₁ * ‖g‖ := by
-    rw [hW _ (by simpa only [hR] using hz), hR]
+    exact hj.trans (mul_le_mul_of_nonneg_right M.embedding_bound hn)
+  have grecon : M.grad4 z ≤ Real.sqrt (C ^ 3) * ‖g‖ := by
     apply le_of_pow_le_pow_left₀ (n := 2) (by decide) (by positivity)
-    rw [mul_pow]
+    rw [mul_pow, Real.sq_sqrt (by positivity)]
     calc
       _ ≤ C * ‖z‖ * M.graphRegularity z := M.interp_energy g
-      _ ≤ (C * (C * ‖g‖)) * (C * ‖g‖) :=
-        mul_le_mul (mul_le_mul_of_nonneg_left hnormZ hC)
-          (M.stokes_regularity g) (M.graph_nonneg g) (by positivity)
-      _ = C ^ 3 * ‖g‖ ^ 2 := by ring
-      _ ≤ C₁ ^ 2 * ‖g‖ ^ 2 := mul_le_mul_of_nonneg_right hb₃ (sq_nonneg _)
-  have hdp : ιX (D v - D p) = (v : V) - (p : V) := by rw [map_sub, hD, hD]
-  have hrp : ιX (R g - D p) = z - (p : V) := by rw [map_sub, hR, hD]
-  have hdp_mem : ιX (D v - D p) ∈ regularVelocitySpace J K := by
-    rw [hdp]
-    exact hv (u := v - p)
-  have hrp_mem : ιX (R g - D p) ∈ regularVelocitySpace J K := by rwa [hrp]
-  have hInvCoeff : C / h ≤ C₁ / h :=
-    (div_le_div_iff_of_pos_right M.mesh_pos).mpr hb
-  unfold finiteElementLiftErrorCoefficient
-  apply fortin_strong_error (J.comp ιX) ((normSeminorm ℝ V).comp ιX.toLinearMap) L W
-    (D v) (R g) (D p) M.mesh_pos hC₁ (norm_nonneg g)
-  · simpa only [Seminorm.comp_apply, coe_normSeminorm] using hnorm
-  · rw [ContinuousLinearMap.comp_apply, map_sub, hD, hR]
-    exact hmass.trans (mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_right hb₄ (sq_nonneg h)) (norm_nonneg g))
-  · rw [ContinuousLinearMap.comp_apply, hrp]
+      _ ≤ C * (C * ‖g‖) * (C * ‖g‖) := by gcongr
+      _ = _ := by ring
+  have sqr : Real.sqrt (C / h) * h = Real.sqrt C * Real.sqrt h := by
+    rw [Real.sqrt_div hC, div_mul_eq_mul_div]
+    have hp : 0 < Real.sqrt h := Real.sqrt_pos.2 hh
+    apply (div_eq_iff (ne_of_gt hp)).mpr
+    rw [mul_assoc, Real.mul_self_sqrt hh.le]
+  have gdiff : M.grad4 ((v : V) - z) ≤ Cg * (1 + Real.sqrt h) * ‖g‖ := calc
+    _ ≤ Real.sqrt (C / h) * (‖(v : V) - z‖ + C * h * M.graphRegularity z) + 2 * M.grad4 z :=
+      M.cell_gradients.gradient_error J K hh hC v g
+    _ ≤ Real.sqrt (C / h) * (Ce * h * ‖g‖ + C * h * (C * ‖g‖)) +
+        2 * (Real.sqrt (C ^ 3) * ‖g‖) := by gcongr
+    _ = (Real.sqrt (C / h) * h) * (Ce + C ^ 2) * ‖g‖ +
+        2 * Real.sqrt (C ^ 3) * ‖g‖ := by ring
+    _ ≤ _ := by
+      rw [sqr]
+      have hn : 0 ≤ Real.sqrt h * (2 * Real.sqrt (C ^ 3)) * ‖g‖ +
+          Real.sqrt C * (Ce + C ^ 2) * ‖g‖ := by positivity
+      dsimp only [Cg, liftGradientCoefficient, Ce] at *
+      linarith only [hn]
+  have supCube : M.supNorm ((v : V) - z) ^ 3 ≤ (Cs - 1) *
+      (h ^ 2 * (1 + Real.sqrt h) ^ 2) * ‖g‖ ^ 3 := calc
+    _ ≤ C * ‖J ((v : V) - z)‖ * M.grad4 ((v : V) - z) ^ 2 := M.continuous_gn v g
+    _ ≤ C * ((C ^ 4 + C ^ 2) * h ^ 2 * ‖g‖) * (Cg * (1 + Real.sqrt h) * ‖g‖) ^ 2 := by gcongr
+    _ = _ := by dsimp only [Cs, liftSupCoefficient, Cg]; ring
+  have hpow : (h ^ (2 / 3 : ℝ)) ^ (3 : ℕ) = h ^ (2 : ℕ) := by
+    rw [← Real.rpow_natCast _ 3, ← Real.rpow_mul hh.le,
+      show (2 / 3 : ℝ) * (↑(3 : ℕ) : ℝ) = (↑(2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+  have hpower : h ^ 2 * (1 + Real.sqrt h) ^ 2 ≤
+      (h ^ (2 / 3 : ℝ) * (1 + Real.sqrt h)) ^ 3 := by
+    rw [mul_pow, hpow]
+    have hm := mul_nonneg (sq_nonneg (1 + Real.sqrt h)) (Real.sqrt_nonneg h)
+    apply mul_le_mul_of_nonneg_left _ (sq_nonneg h)
+    nlinarith only [hm]
+  have Cs1 : 1 ≤ Cs := by
+    dsimp only [Cs, liftSupCoefficient]
+    exact le_add_of_nonneg_right (by positivity)
+  have CsCube : Cs - 1 ≤ Cs ^ 3 := by
+    nlinarith only [Cs1, mul_nonneg (sub_nonneg.mpr Cs1) (sq_nonneg Cs),
+      mul_nonneg (sub_nonneg.mpr Cs1) (add_nonneg hCs (by norm_num : (0 : ℝ) ≤ 1))]
+  have hsup : M.supNorm ((v : V) - z) ≤ Cs * h ^ (2 / 3 : ℝ) * (1 + Real.sqrt h) * ‖g‖ := by
+    apply le_of_pow_le_pow_left₀ (n := 3) (by decide) (by positivity)
     calc
-      _ ≤ C * h ^ 2 * M.graphRegularity z := M.fortin_mass2 g
-      _ ≤ C * h ^ 2 * (C * ‖g‖) :=
-        mul_le_mul_of_nonneg_left (M.stokes_regularity g) (by positivity)
-      _ = C ^ 2 * h ^ 2 * ‖g‖ := by ring
-      _ ≤ _ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hb₂ (sq_nonneg h))
-        (norm_nonneg g)
-  · change ‖ιX (R g - D p)‖ ≤ _
-    rw [hrp]
-    calc
-      _ ≤ C * h * M.graphRegularity z := M.fortin_energy2 g
-      _ ≤ C * h * (C * ‖g‖) :=
-        mul_le_mul_of_nonneg_left (M.stokes_regularity g) (by positivity)
-      _ = C ^ 2 * h * ‖g‖ := by ring
-      _ ≤ _ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hb₂ M.mesh_pos.le)
-        (norm_nonneg g)
-  · change ‖ιX (D v - D p)‖ ≤ _
-    rw [ContinuousLinearMap.comp_apply, hdp]
-    exact (M.inverse_energy (v - p)).trans (mul_le_mul_of_nonneg_right hInvCoeff (norm_nonneg _))
-  · rw [hL _ hdp_mem, ContinuousLinearMap.comp_apply, hdp]
-    exact (M.inverse_sup (v - p)).trans (mul_le_mul_of_nonneg_right hInvCoeff (norm_nonneg _))
-  · rw [hW _ (by simpa only [hD] using (hv (u := p))), hD,
-      hW _ (by simpa only [hR] using hz), hR]
-    exact (M.fortin_sobolev4_stable g).trans (mul_le_mul_of_nonneg_right hb (apply_nonneg _ _))
-  · exact hWrec
-  · rw [hL _ hrp_mem, hW _ hrp_mem, ContinuousLinearMap.comp_apply, hrp]
-    exact (M.continuous_gn g).trans
-      (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hb (norm_nonneg _)) (sq_nonneg _))
+      _ ≤ (Cs - 1) * (h ^ 2 * (1 + Real.sqrt h) ^ 2) * ‖g‖ ^ 3 := supCube
+      _ ≤ Cs ^ 3 * (h ^ (2 / 3 : ℝ) * (1 + Real.sqrt h)) ^ 3 * ‖g‖ ^ 3 := by
+        gcongr
+      _ = _ := by ring
+  have incDiff : ιX (D v - R g) = (v : V) - z := by rw [map_sub, hD, hR]
+  have incMem : ιX (D v - R g) ∈ regularVelocitySpace J K := by
+    rw [incDiff]
+    exact Submodule.sub_mem _ (regularDiscreteVelocity J K v).property
+      (regularReconstruction J K g).property
+  calc
+    _ ≤ ‖ιX (D v - R g)‖ + L (D v - R g) := hnorm _
+    _ = ‖(v : V) - z‖ + M.supNorm ((v : V) - z) := by rw [hL _ incMem, incDiff]
+    _ ≤ _ := by
+      unfold finiteElementLiftErrorCoefficient
+      change ‖(v : V) - z‖ + M.supNorm ((v : V) - z) ≤
+        (Ce * h + Cs * h ^ (2 / 3 : ℝ) * (1 + Real.sqrt h)) * ‖g‖
+      rw [add_mul]
+      exact add_le_add ee hsup
 
-include hD hR hL hW hnorm in
+include hD hR hL hnorm in
 /-- The actual Ritz reconstruction error in the shared convection norm.
 The mesh-derived mass-space Ritz estimate supplies the required
 order-`h²` mass residual. -/
 theorem finite_element_ritz_lift_error (g : H) :
     ‖D (K.orthogonalProjection (J.adjoint g)) - R g‖ ≤
       finiteElementLiftErrorCoefficient C h * ‖g‖ := by
-  apply strong_fortin_lift_error J hJ K inc M ιX D R hD hR L W hL hW hnorm g
+  apply strong_reconstruction_error J hJ K inc M ιX D R hD hR L hL hnorm g
   have hC : 0 ≤ C := (norm_nonneg J).trans M.embedding_bound
   have hop := stokes_inverse_approximation J K M.fortin M.graphRegularity M.mesh_pos.le
     hC hC M.fortin_energy2 M.stokes_regularity
@@ -221,7 +258,7 @@ theorem finite_element_ritz_lift_error (g : H) :
       mul_le_mul_of_nonneg_right hop (norm_nonneg g)
     _ = _ := by ring
 
-include hD hR hL hW hnorm in
+include hD hR hL hnorm in
 /-- The actual mass projection of reconstructed initial data converges
 in the shared convection norm. Best approximation against the Fortin
 interpolant gives the order-`h²` mass residual. -/
@@ -231,7 +268,7 @@ theorem finite_element_initial_lift_error (g : H) :
   let z := J.adjoint g
   let v := massProjection J K hJ (J z)
   have hC : 0 ≤ C := (norm_nonneg J).trans M.embedding_bound
-  apply strong_fortin_lift_error J hJ K inc M ιX D R hD hR L W hL hW hnorm g v
+  apply strong_reconstruction_error J hJ K inc M ιX D R hD hR L hL hnorm g v
   have hp : J v = (massSpace J K).starProjection (J z) :=
     energyCoordinate_coe J K hJ ((massSpace J K).orthogonalProjection (J z))
   have hf : J (M.fortin z) ∈ massSpace J K := ⟨M.fortin z, rfl⟩
@@ -313,14 +350,9 @@ structure SharedConvectionSpace where
   reconstruct_spec : ∀ g, energyInclusion (reconstruct g) = J.adjoint g
   /-- The common essential-supremum seminorm. -/
   supNorm : Seminorm ℝ X
-  /-- The common W¹,⁴ Sobolev seminorm on states used by the proof. -/
-  sobolev4 : Seminorm ℝ X
   /-- The supremum seminorm agrees on each mesh's regular subspace. -/
   sup_spec : ∀ i x, energyInclusion x ∈ regularVelocitySpace J (K i) →
     supNorm x = (M i).supNorm (energyInclusion x)
-  /-- The W¹,⁴ seminorm agrees on each mesh's regular subspace. -/
-  sobolev4_spec : ∀ i x, energyInclusion x ∈ regularVelocitySpace J (K i) →
-    sobolev4 x = (M i).sobolev4 (energyInclusion x)
   /-- The convection norm is controlled by the energy norm and supremum. -/
   norm_bound : ∀ x, ‖x‖ ≤ ‖energyInclusion x‖ + supNorm x
 
@@ -338,7 +370,7 @@ theorem finite_element_lifted_initial_tendsto {l : Filter I}
   · exact Eventually.of_forall fun i =>
       finite_element_initial_lift_error J hJ (K i) inc (M i) S.energyInclusion
         (S.discrete i) S.reconstruct (S.discrete_spec i) S.reconstruct_spec
-        S.supNorm S.sobolev4 (S.sup_spec i) (S.sobolev4_spec i) S.norm_bound g
+        S.supNorm (S.sup_spec i) S.norm_bound g
 
 /-- The actual finite element filters converge strongly from the mass
 space to the shared convection space at every fixed positive step.
@@ -364,7 +396,7 @@ theorem finite_element_lifted_filters_tendsto {ι : Type*} (b : HilbertBasis ι 
     lifted_ambient_galerkin_flow_ritz]
   exact finite_element_ritz_lift_error J hJ (K i) inc (M i) S.energyInclusion
     (S.discrete i) S.reconstruct (S.discrete_spec i) S.reconstruct_spec
-    S.supNorm S.sobolev4 (S.sup_spec i) (S.sobolev4_spec i) S.norm_bound
+    S.supNorm (S.sup_spec i) S.norm_bound
     (ambientGalerkinGraph J (K i) hJ t g)
 
 end Family

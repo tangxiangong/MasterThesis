@@ -7,6 +7,11 @@ run_cmd do
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   let mut roots : Array Name := #[]
   let mut theorems := 0
+  for file in ← System.FilePath.readDir "CNSAV" do
+    if file.path.extension == some "lean" then
+      let modName := Name.str `CNSAV (file.path.fileStem.getD "")
+      unless env.allImportedModuleNames.contains modName do
+        throwError "Proof module omitted from audit: {modName}"
   for (name, info) in env.constants.toList do
     let some idx := env.getModuleIdxFor? name | continue
     if (`CNSAV).isPrefixOf env.allImportedModuleNames[idx.toNat]! then

@@ -568,8 +568,8 @@ private theorem represented_sum (b : OrthonormalBasis ι ℝ H) {α : Type*}
   let ev := (PiLp.projₗ 2 (fun _ : ι => ℝ) i).comp b.repr.toLinearEquiv.toLinearMap
   exact map_sum ev x p
 
-/-- The coordinate of the weighted LRIa kernel prefix is the geometric
-series for its frozen-force quadrature error. -/
+/-- Lift the frozen-force rectangle bounds to the discrete Stokes graph
+norm by applying them to each mode. -/
 theorem diagonal_lria_prefix_bound (b : OrthonormalBasis ι ℝ H) (μ : ι → ℝ)
     (hμ : ∀ i, 0 < μ i) {τ ω : ℝ} (hτ : 0 < τ) (hω₀ : 0 ≤ ω) (hω₁ : ω ≤ 1)
     (n : ℕ) (v : H) :
@@ -579,8 +579,7 @@ theorem diagonal_lria_prefix_bound (b : OrthonormalBasis ι ℝ H) (μ : ι → 
             (τ • spectralFlow b μ τ -
               spectralOperator b (fun i => (1 - Real.exp (-(τ * μ i))) / μ i)).toLinearMap)) n v‖ ≤
       τ ^ (1 - ω) * ‖v‖ := by
-  let M := fun i => μ i ^ ω * (τ * lriaMultiplier (τ * μ i) *
-    (1 - Real.exp (-(n : ℝ) * (τ * μ i))))
+  let M := fun i => μ i ^ ω * frozenRectangleError τ (μ i) n
   have heq :
       (kernelPrefix (fun k =>
         (spectralOperator b (fun i => μ i ^ ω)).toLinearMap.comp
@@ -601,13 +600,13 @@ theorem diagonal_lria_prefix_bound (b : OrthonormalBasis ι ℝ H) (μ : ι → 
         apply Finset.sum_congr rfl
         intro k _
         ring
-      _ = _ := by rw [lria_kernel_identity hτ (hμ i)]
+      _ = _ := rfl
   rw [heq]
   apply multiplier_bound b M v _ (Real.rpow_nonneg hτ.le _)
   intro i
   rw [abs_mul, show M i = _ from rfl, abs_mul,
     abs_of_nonneg (Real.rpow_nonneg (hμ i).le _)]
-  exact mul_le_mul_of_nonneg_right (lria_kernel_bound hτ (hμ i) hω₀ hω₁ n) (abs_nonneg _)
+  exact mul_le_mul_of_nonneg_right (frozen_rectangle_weighted_bound hτ (hμ i) hω₀ hω₁ n) (abs_nonneg _)
 
 /-- The LRIb frozen increment prefix is bounded by one positive-time
 smoothing step times the step length. This lifts its telescoping

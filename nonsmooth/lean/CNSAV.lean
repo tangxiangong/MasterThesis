@@ -43,12 +43,24 @@ import CNSAV.FiniteElementTheorem
 import CNSAV.FortinLift
 import CNSAV.ODEContinuation
 import CNSAV.TrajectoryExistence
+import CNSAV.DifferentiatedConsistency
+import CNSAV.AveragedConsistency
+import CNSAV.SpatialEvolution
+import CNSAV.MixedProduct
+import CNSAV.MixedPrefix
+import CNSAV.MidpointTail
+import CNSAV.NodalSplit
+import CNSAV.QuadraticImprovement
+import CNSAV.MixedClosure
+import CNSAV.ExactTemporal
+import CNSAV.BoundedRatio
 import CNSAV.PaperTheorem
 import CNSAV.FullHistory
 
-/-! The uncoupled exactly divergence-free result on two-sided graded meshes
-is `CNSAV.main_on_graded_exact_mesh`. The explicit mesh specializes it in
-`CNSAV.main_on_explicit_exact_mesh`.
-`CNSAV.main_on_explicit_mixed_mesh` gives the additional coupled strong
-estimates. Numerical-history bounds are in `CNSAV.global_history_rate`
-and `CNSAV.full_history_stability`. -/
+/-! `CNSAV.main_on_graded_mixed_mesh` and `CNSAV.main_on_explicit_mixed_mesh`
+cover both divergence regimes. Only their strong-norm implications use
+a bound on the time-step square divided by the mesh size. The spatial
+comparison uses `CNSAV.spatial_evolution_error`. The averaged consistency
+estimate is used in the proof and the differentiated estimate is independent.
+Numerical histories are treated by `CNSAV.global_history_rate` and
+`CNSAV.full_history_stability`. -/
