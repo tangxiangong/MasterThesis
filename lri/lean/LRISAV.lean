@@ -29,9 +29,11 @@ import LRISAV.GalerkinTime
 import LRISAV.GradientConclusions
 import LRISAV.HalfKernel
 import LRISAV.HarmonicMoment
+import LRISAV.HermiteApproximation
 import LRISAV.IntegratedFilter
 import LRISAV.InverseFilter
 import LRISAV.KernelMass
+import LRISAV.LocalObstruction
 import LRISAV.Mild
 import LRISAV.NodalBounds
 import LRISAV.Pairings

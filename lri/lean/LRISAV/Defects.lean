@@ -3,10 +3,11 @@ import LRISAV.Step
 import LRISAV.Smoothing
 import LRISAV.KernelMass
 import LRISAV.Mild
+import Mathlib.Analysis.Calculus.Deriv.Prod
 
-/-! Accumulated consistency of the two LRI-SAV placements. The frozen
-force is handled by Abel summation. The varying force is handled in time
-using integrable smoothing rather than a derivative in the Stokes domain. -/
+/-! Accumulated consistency of the two LRI-SAV placements. The switched
+force rectangle kernel controls the mass error. The fractional graph
+estimates use the frozen rectangle bound and integrable time smoothing. -/
 
 namespace LRISAV
 open scoped BigOperators
@@ -687,8 +688,8 @@ private noncomputable def diagonalRingHom (b : OrthonormalBasis ι ℝ H) :
     ext i
     simp [add_mul]
 
-private theorem diagonalRingHom_continuous (b : OrthonormalBasis ι ℝ H) :
-    Continuous (diagonalRingHom b) := by
+private noncomputable def diagonalOperatorMap (b : OrthonormalBasis ι ℝ H) :
+    (ι → ℝ) →L[ℝ] (H →L[ℝ] H) := by
   let L : (ι → ℝ) →ₗ[ℝ] (H →L[ℝ] H) := {
     __ := (diagonalRingHom b).toAddHom
     map_smul' := by
@@ -699,7 +700,49 @@ private theorem diagonalRingHom_continuous (b : OrthonormalBasis ι ℝ H) :
       change b.repr (spectralOperator b (a • v) x) i = b.repr (a • spectralOperator b v x) i
       simp [mul_assoc]
   }
-  exact L.continuous_of_finiteDimensional
+  exact ⟨L, L.continuous_of_finiteDimensional⟩
+
+private theorem diagonalRingHom_continuous (b : OrthonormalBasis ι ℝ H) :
+    Continuous (diagonalRingHom b) :=
+  (diagonalOperatorMap b).continuous
+
+private theorem switched_rectangle_hasDerivAt {τ μ : ℝ} (hμ : 0 < μ)
+    (m : ℕ) (r : ℝ) :
+    HasDerivAt (switchedRectangleError τ μ m)
+      (Real.exp (-((((m : ℝ) + 1) * τ - r) * μ))) r := by
+  have hd := (Real.hasDerivAt_exp (-((τ - r) * μ))).comp r
+    ((((hasDerivAt_const r τ).sub (hasDerivAt_id r)).mul_const μ).neg)
+  have hd' := (((hd.const_sub 1).div_const μ).const_mul
+    (Real.exp (-(τ * μ)) ^ m)).const_sub (frozenRectangleError τ μ m)
+  convert hd' using 1
+  simp only [zero_sub, neg_mul, one_mul, neg_neg, ← Real.exp_nat_mul]
+  rw [show Real.exp (-(((↑m + 1) * τ - r) * μ)) =
+    Real.exp (↑m * -(τ * μ)) * Real.exp (-((τ - r) * μ)) by
+      rw [← Real.exp_add]; congr 1; ring]
+  field_simp
+
+private noncomputable def switchedRectangleOperator (b : OrthonormalBasis ι ℝ H)
+    (μ : ι → ℝ) (τ : ℝ) (m : ℕ) (r : ℝ) : H →L[ℝ] H :=
+  spectralOperator b (fun i => switchedRectangleError τ (μ i) m r)
+
+private theorem switched_operator_hasDerivAt (b : OrthonormalBasis ι ℝ H) (μ : ι → ℝ)
+    (hμ : ∀ i, 0 < μ i) (τ : ℝ) (m : ℕ) (r : ℝ) :
+    HasDerivAt (switchedRectangleOperator b μ τ m)
+      (spectralFlow b μ (((m : ℝ) + 1) * τ - r)) r := by
+  have h : HasDerivAt (fun s i => switchedRectangleError τ (μ i) m s)
+      (fun i => Real.exp (-((((m : ℝ) + 1) * τ - r) * μ i))) r :=
+    hasDerivAt_pi.mpr (fun i => switched_rectangle_hasDerivAt (hμ i) m r)
+  exact (diagonalOperatorMap b).hasFDerivAt.comp_hasDerivAt r h
+
+private theorem switched_operator_bound (b : OrthonormalBasis ι ℝ H)
+    (μ : ι → ℝ) (hμ : ∀ i, 0 < μ i) {τ : ℝ} (hτ : 0 < τ) (m : ℕ)
+    {r : ℝ} (hr : r ∈ Icc 0 τ) (v : H) :
+    ‖switchedRectangleOperator b μ τ m r v‖ ≤ τ * ‖v‖ := by
+  simpa only [switchedRectangleOperator, spectralOperator_apply] using multiplier_bound b
+    (fun i => switchedRectangleError τ (μ i) m r) v τ hτ.le (fun i => by
+      rw [abs_mul]
+      exact mul_le_mul_of_nonneg_right (switched_rectangle_bound hτ (hμ i) hr.1 hr.2 m)
+        (abs_nonneg _))
 
 variable [CompleteSpace H]
 
@@ -770,6 +813,174 @@ theorem diagonal_mild_step (b : OrthonormalBasis ι ℝ H) (μ : ι → ℝ)
   intro r _
   dsimp only []
   rw [show r + t - (t + τ) = -(τ - r) by ring, ← diagonalHeat_eq_exp, add_comm r t]
+
+private theorem switched_rectangle_interval (b : OrthonormalBasis ι ℝ H) (μ : ι → ℝ)
+    (hμ : ∀ i, 0 < μ i) {τ : ℝ} (hτ : 0 < τ) (m : ℕ) (f df : ℝ → H)
+    (hf : ∀ r ∈ Icc 0 τ, HasDerivWithinAt f (df r) (Icc 0 τ) r)
+    (hint : IntervalIntegrable df volume 0 τ) :
+    let K := fun m => spectralOperator b (fun i => frozenRectangleError τ (μ i) m)
+    let D := switchedRectangleOperator b μ τ m
+    let E := fun r => spectralFlow b μ (((m : ℝ) + 1) * τ - r)
+    τ • E 0 (f 0) - (∫ r in (0 : ℝ)..τ, E r (f r)) =
+      K (m + 1) (f 0) - K m (f τ) + (∫ r in (0 : ℝ)..τ, D r (df r)) ∧
+    ‖∫ r in (0 : ℝ)..τ, D r (df r)‖ ≤ τ * (∫ r in (0 : ℝ)..τ, ‖df r‖) := by
+  let K := fun m => spectralOperator b (fun i => frozenRectangleError τ (μ i) m)
+  let D := switchedRectangleOperator b μ τ m
+  let E := fun r => spectralFlow b μ (((m : ℝ) + 1) * τ - r)
+  dsimp only
+  have hd (r) : HasDerivAt D (E r) r :=
+    switched_operator_hasDerivAt b μ hμ τ m r
+  have hcD : Continuous D := continuous_iff_continuousAt.mpr (fun r => (hd r).continuousAt)
+  have hcE : Continuous E :=
+    (continuous_diagonalHeat b μ).comp (continuous_const.sub continuous_id)
+  have hcF : ContinuousOn f (Icc 0 τ) := fun r hr => (hf r hr).continuousWithinAt
+  have hiE : IntervalIntegrable (fun r => E r (f r)) volume 0 τ :=
+    (hcE.continuousOn.clm_apply hcF).intervalIntegrable_of_Icc hτ.le
+  have hbound (r) (hr : r ∈ Icc 0 τ) : ‖D r (df r)‖ ≤ τ * ‖df r‖ :=
+    switched_operator_bound b μ hμ hτ m hr (df r)
+  have hmajor := hint.norm.const_mul τ
+  have hiD : IntervalIntegrable (fun r => D r (df r)) volume 0 τ := by
+    rw [intervalIntegrable_iff, uIoc_of_le hτ.le]
+    apply hmajor.1.mono'
+    · exact (continuous_fst.clm_apply continuous_snd).comp_aestronglyMeasurable
+        (hcD.aestronglyMeasurable.prodMk hint.1.aestronglyMeasurable)
+    · exact (ae_restrict_mem measurableSet_Ioc).mono (fun r hr =>
+        hbound r ⟨hr.1.le, hr.2⟩)
+  have hparts : (∫ r in (0 : ℝ)..τ, E r (f r)) + (∫ r in (0 : ℝ)..τ, D r (df r))
+      = D τ (f τ) - D 0 (f 0) := by
+    rw [← intervalIntegral.integral_add hiE hiD]
+    exact intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hτ.le
+      (hcD.continuousOn.clm_apply hcF)
+      (fun r hr => (hd r).clm_apply ((hf r (Ioo_subset_Icc_self hr)).hasDerivAt
+        (Icc_mem_nhds hr.1 hr.2))) (hiE.add hiD)
+  have hright (v : H) : D τ v = K m v := by
+    apply b.repr.injective
+    ext i
+    simp [D, K, switchedRectangleOperator, switched_rectangle_right]
+  have hleft (v : H) : τ • E 0 v + D 0 v = K (m + 1) v := by
+    apply b.repr.injective
+    ext i
+    simp only [E, D, K, spectralFlow, switchedRectangleOperator, spectralOperator_apply,
+      map_add, PiLp.add_apply, map_smul, PiLp.smul_apply, smul_eq_mul, multiplier_repr, sub_zero]
+    rw [← mul_assoc, ← add_mul]
+    congr 1
+    rw [show -(((m : ℝ) + 1) * τ * μ i) = (↑(m + 1) : ℝ) * -(τ * μ i) by
+      push_cast; ring, Real.exp_nat_mul]
+    exact switched_rectangle_left τ (μ i) m
+  change τ • E 0 (f 0) - (∫ r in (0 : ℝ)..τ, E r (f r)) = _ ∧ _
+  constructor
+  · rw [← hleft, ← hright]
+    calc
+      _ = τ • E 0 (f 0) + (∫ r in (0 : ℝ)..τ, D r (df r)) -
+          ((∫ r in (0 : ℝ)..τ, E r (f r)) + (∫ r in (0 : ℝ)..τ, D r (df r))) := by abel
+      _ = _ := by rw [hparts]; abel
+  · rw [← intervalIntegral.integral_const_mul]
+    apply intervalIntegral.norm_integral_le_of_norm_le hτ.le _ hmajor
+    exact Filter.Eventually.of_forall (fun r hr => hbound r ⟨hr.1.le, hr.2⟩)
+
+/-- The switched-force rectangle identity yields a first-order accumulated
+mass defect for the unfiltered reference trajectory. Integration by parts
+on each time step makes the frozen endpoint contributions telescope.
+The force derivative is measured in the ordinary velocity norm. -/
+theorem diagonal_switched_rectangle_consistency (b : OrthonormalBasis ι ℝ H) (μ : ι → ℝ)
+    (f df U : ℝ → H) (t : ℕ → ℝ) (n : ℕ) {τ : ℝ} (hμ : ∀ i, 0 < μ i) (hτ : 0 < τ)
+    (hstep : ∀ i < n, t (i + 1) = t i + τ)
+    (hderiv : ∀ i < n, ∀ s ∈ Icc (t i) (t (i + 1)),
+      HasDerivWithinAt f (df s) (Icc (t i) (t (i + 1))) s)
+    (hint : ∀ i < n, IntervalIntegrable df volume (t i) (t (i + 1)))
+    (hU : ∀ i < n, ∀ s ∈ Icc (t i) (t (i + 1)), HasDerivWithinAt U
+      (-spectralOperator b μ (U s) - f s) (Icc (t i) (t (i + 1))) s) :
+    ‖∑ i ∈ Finset.range n, ((spectralFlow b μ τ).toLinearMap ^ (n - 1 - i))
+        (U (t (i + 1)) - velocity (spectralFlow b μ τ (U (t i)))
+          (spectralFlow b μ τ (f (t i))) τ 1)‖ ≤
+      τ * (‖f (t 0)‖ + ∫ s in t 0..t n, ‖df s‖) := by
+  let E := spectralFlow b μ
+  let K := fun m => spectralOperator b (fun j => frozenRectangleError τ (μ j) m)
+  let lag := fun i => n - 1 - i
+  let A := fun i => K (n - i) (f (t i))
+  let R := fun i => ∫ r in (0 : ℝ)..τ, switchedRectangleOperator b μ τ (lag i) r (df (t i + r))
+  have hlocal (i : ℕ) (hi : i < n) :
+      ((E τ).toLinearMap ^ (lag i))
+        (U (t (i + 1)) - velocity (E τ (U (t i))) (E τ (f (t i))) τ 1) =
+      A i - A (i + 1) + R i ∧ ‖R i‖ ≤ τ * (∫ s in t i..t (i + 1), ‖df s‖) := by
+    let L := fun r : ℝ => E ((((lag i : ℕ) : ℝ) + 1) * τ - r)
+    let fᵢ := fun r : ℝ => f (t i + r)
+    let dfᵢ := fun r : ℝ => df (t i + r)
+    have hdomain : MapsTo (fun r : ℝ => t i + r) (Icc 0 τ) (Icc (t i) (t (i + 1))) := by
+      intro r hr
+      rw [hstep i hi]
+      exact ⟨by linarith [hr.1], by linarith [hr.2]⟩
+    have hfᵢ (r) (hr : r ∈ Icc 0 τ) :
+        HasDerivWithinAt fᵢ (dfᵢ r) (Icc 0 τ) r := by
+      simpa only [fᵢ, dfᵢ, Function.comp_apply, zero_add, one_smul] using
+        ((hderiv i hi _ (hdomain hr)).scomp r
+          ((hasDerivAt_const r (t i)).add (hasDerivAt_id r)).hasDerivWithinAt hdomain)
+    have hiᵢ : IntervalIntegrable dfᵢ volume 0 τ := by
+      have h := (hint i hi).comp_add_left (t i)
+      simpa [dfᵢ, hstep i hi, add_comm, add_sub_cancel_right] using h
+    have hc : ContinuousOn f (Icc (t i) (t (i + 1))) :=
+      fun r hr => (hderiv i hi r hr).continuousWithinAt
+    have hmild := diagonal_mild_step b μ f U (t := t i) hτ.le
+      (by simpa only [← hstep i hi] using hc)
+      (by simpa only [← hstep i hi] using hU i hi)
+    rw [← hstep i hi] at hmild
+    have hsrc : IntervalIntegrable (fun r => E (τ - r) (fᵢ r)) volume 0 τ :=
+      (((continuous_diagonalHeat b μ).comp (continuous_const.sub continuous_id)).continuousOn
+        |>.clm_apply (fun r hr => (hfᵢ r hr).continuousWithinAt)).intervalIntegrable_of_Icc hτ.le
+    have hprop (v r) : E (((lag i : ℕ) : ℝ) * τ) (E (τ - r) v) = L r v := by
+      rw [← spectral_flow_add, show ((lag i : ℕ) : ℝ) * τ + (τ - r) =
+        (((lag i : ℕ) : ℝ) + 1) * τ - r by ring]
+    have hconvolve : E (((lag i : ℕ) : ℝ) * τ) (∫ r in (0 : ℝ)..τ, E (τ - r) (fᵢ r)) =
+        ∫ r in (0 : ℝ)..τ, L r (fᵢ r) := by
+      rw [← (E (((lag i : ℕ) : ℝ) * τ)).intervalIntegral_comp_comm hsrc]
+      exact intervalIntegral.integral_congr (fun r _ => hprop _ r)
+    have hpart := switched_rectangle_interval b μ hμ hτ (lag i) fᵢ dfᵢ hfᵢ hiᵢ
+    change τ • L 0 (fᵢ 0) - (∫ r in (0 : ℝ)..τ, L r (fᵢ r)) =
+      K (lag i + 1) (fᵢ 0) - K (lag i) (fᵢ τ) + R i ∧ _ at hpart
+    have htranslate :
+        (∫ r in (0 : ℝ)..τ, ‖dfᵢ r‖) = ∫ s in t i..t (i + 1), ‖df s‖ := by
+      simpa only [dfᵢ, add_zero, ← hstep i hi] using
+        (intervalIntegral.integral_comp_add_left (a := 0) (b := τ)
+          (f := fun s => ‖df s‖) (t i))
+    refine ⟨?_, hpart.2.trans_eq (congrArg (fun x : ℝ => τ * x) htranslate)⟩
+    rw [spectral_flow_pow, hmild, velocity, mul_one]
+    have hdiff :
+        E τ (U (t i)) - (∫ r in (0 : ℝ)..τ, E (τ - r) (fᵢ r)) -
+          (E τ (U (t i)) - τ • E τ (f (t i))) =
+        τ • E τ (f (t i)) - (∫ r in (0 : ℝ)..τ, E (τ - r) (fᵢ r)) := by abel
+    have hprop₀ := hprop (f (t i)) 0
+    simp only [sub_zero] at hprop₀
+    rw [hdiff, map_sub, map_smul, hconvolve, hprop₀]
+    have hleft : lag i + 1 = n - i := by dsimp [lag]; omega
+    have hright : lag i = n - (i + 1) := by dsimp [lag]; omega
+    have heq := hpart.1
+    rw [hleft, hright] at heq
+    simpa only [A, fᵢ, add_zero, ← hstep i hi] using heq
+  change ‖∑ i ∈ Finset.range n, ((E τ).toLinearMap ^ (lag i))
+        (U (t (i + 1)) - velocity (E τ (U (t i))) (E τ (f (t i))) τ 1)‖ ≤ _
+  have hsplit : (∑ i ∈ Finset.range n, ((E τ).toLinearMap ^ (lag i))
+        (U (t (i + 1)) - velocity (E τ (U (t i))) (E τ (f (t i))) τ 1)) =
+        A 0 + ∑ i ∈ Finset.range n, R i := by
+    have htel (k : ℕ) : (∑ i ∈ Finset.range k, (A i - A (i + 1))) = A 0 - A k := by
+      induction k with
+      | zero => simp
+      | succ k ih => rw [Finset.sum_range_succ, ih]; abel
+    have hAn : A n = 0 := by
+      apply b.repr.injective
+      ext j
+      simp [A, K, frozenRectangleError]
+    calc
+      _ = ∑ i ∈ Finset.range n, (A i - A (i + 1) + R i) :=
+        Finset.sum_congr rfl fun i hi => (hlocal i (Finset.mem_range.mp hi)).1
+      _ = _ := by rw [Finset.sum_add_distrib, htel, hAn, sub_zero]
+  rw [hsplit]
+  have hA₀ : ‖A 0‖ ≤ τ * ‖f (t 0)‖ := by
+    have h := switched_operator_bound b μ hμ hτ n ⟨hτ.le, le_rfl⟩ (f (t 0))
+    simpa [A, K, switchedRectangleOperator, switched_rectangle_right] using h
+  rw [mul_add, ← intervalIntegral.sum_integral_adjacent_intervals (a := t)
+    (fun i hi => (hint i hi).norm), Finset.mul_sum]
+  exact (norm_add_le _ _).trans (add_le_add hA₀ ((norm_sum_le _ _).trans
+    (Finset.sum_le_sum (fun i hi => (hlocal i (Finset.mem_range.mp hi)).2))))
 
 /-- The LRIa accumulated consistency estimate in the finite Stokes
 eigenbasis, using the actual differential equation. Only ordinary

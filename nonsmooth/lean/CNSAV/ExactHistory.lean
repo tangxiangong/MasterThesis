@@ -77,7 +77,7 @@ theorem regular_resolvent_step {H V : Type*}
   let ζ := midpointS s i
   let Z := midpointS S i
   have eqn := subtract_weak (stiffnessForm J) (b X X) (b Y Y) (rv i)
-    (data.velocity i hi) (data.numerical i hi).momentum (data.scalar i hi) (data.numerical i hi).scalar
+    (data.velocity i hi) (data.scalar i hi) (data.numericalScalar i hi)
   apply cn_resolvent_energy J.toContinuousLinearMap _ _ (by positivity) hk hν
   intro z
   have eq := eqn.1 (J z)

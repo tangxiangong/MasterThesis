@@ -118,11 +118,11 @@ theorem temporal_on_graded_mesh {T α G D R P g V₀ S₀ ν γ K L Q : ℝ}
     (continuous_iff_continuousAt.mpr fun x => (hη x).continuousAt) ode smooth'
   obtain ⟨scale,prefixes⟩ := geom N t τ ρ geomData (fun i hi => ⟨hp i,point i hi⟩) small1
   have weights j (hj : j ≤ N) : ∑ i ∈ Finset.range j, k i*(1+(weightAt t i)^2) ≤ A := by
-    have sum := (mesh_budgets mesh (fun _ => 0) 0 1 le_rfl hG htau.le ar.1 hT (fun _ _ => by simp)) j hj
+    have sum := mesh_gronwall_budget mesh 1 hT j hj
     have sq i : (weightAt t i)^2=1/Real.sqrt (sigmaOld t i) := Real.sq_sqrt (by positivity)
     simp_rw [sq]
     apply le_trans _ (le_max_right _ _)
-    simpa only [one_pow,one_mul] using sum.2
+    simpa only [one_pow,one_mul] using sum
   have first := be J b t w N U S mesh.zero equal (dom 2 (by omega)).2
     (continuous_iff_continuousAt.mpr (fun x => (hw x).continuousAt)) wbd (fun v => space.skew v v)
     space.energyDual (fun x hx => weak_evolution J b w ν x (J (y x))
@@ -303,6 +303,6 @@ theorem temporal_on_grid {T κ ν γ K L Q : ℝ}
     (D := (1+Real.exp 1)^2) (P := 2) (V₀ := κ*(T^(1/κ)/T)) (S₀ := T/(T/2)^(1/κ))
     hT (grid_exponent_range hκ) (by positivity : 0 ≤ Real.exp 1*κ*(T^(1/κ)/T))
     (by positivity : 0 ≤ Real.exp 1/2) (by positivity : 0 < ((T/2)^(1/κ)/T)/2) hν hγ hK hL hQ
-  exact ⟨M,hm,τ₀,ht,fun N J b w y η ξ U S => est N _ _ J b w y η ξ U S (explicit_two_sided_mesh hT hκ N)⟩
+  exact ⟨M,hm,τ₀,ht,fun N J b w y η ξ U S => est N _ _ J b w y η ξ U S (explicit_two_sided_mesh hT hκ.le N)⟩
 
 end CNSAV

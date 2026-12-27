@@ -74,52 +74,64 @@ section Ritz
 variable [CompleteSpace V] [CompleteSpace H]
 variable (J : V →L[ℝ] H) (K : Submodule ℝ V) [K.HasOrthogonalProjection]
 
-/-- Ritz orthogonality and the stationary Stokes reconstruction give the
-Aubin–Nitsche identity for the squared mass error. Here `F` is the
-Fortin map restricted to the solenoidal space. -/
-theorem ritz_mass_error_identity (F : V →ₗ[ℝ] K) (v : V) :
+/-- An energy approximation of a Stokes reconstruction gives the same
+bound for its Ritz projection by best approximation. -/
+theorem ritz_energy_error_of_exists (q : V → ℝ) {h C : ℝ}
+    (happrox : ∀ f, ∃ w : K, ‖J.adjoint f - w‖ ≤ C * h * q (J.adjoint f))
+    (f : H) : ‖J.adjoint f - K.starProjection (J.adjoint f)‖ ≤ C * h * q (J.adjoint f) := by
+  obtain ⟨w, hw⟩ := happrox f
+  exact (projection_error_le K _ w.property).trans hw
+
+/-- Ritz orthogonality gives the Aubin–Nitsche identity with a Ritz-projected
+dual Stokes reconstruction as the test. -/
+theorem ritz_mass_error_identity (v : V) :
     let e := v - K.starProjection v
     let z := J.adjoint (J e)
-    ‖J e‖ ^ 2 = ⟪e, z - F z⟫ := by
+    ‖J e‖ ^ 2 = ⟪e, z - K.starProjection z⟫ := by
   dsimp only
   let e := v - K.starProjection v
   let z := J.adjoint (J e)
-  change ‖J e‖ ^ 2 = ⟪e, z - F z⟫
-  have ho : ⟪e, (F z : V)⟫ = 0 :=
-    K.starProjection_inner_eq_zero v _ (F z).property
+  change ‖J e‖ ^ 2 = ⟪e, z - K.starProjection z⟫
+  have ho : ⟪e, K.starProjection z⟫ = 0 :=
+    K.starProjection_inner_eq_zero v _ (K.starProjection_apply_mem z)
   rw [inner_sub_right, ho, sub_zero]
   rw [show z = J.adjoint (J e) from rfl, J.adjoint_inner_right, real_inner_self_eq_norm_sq]
 
-/-- The base Fortin approximation bound and the `H²` regularity of the
-stationary Stokes inverse give the joint Ritz estimate. The nonnegative
-`q` is the `H²` norm on the input and the reconstructed domain. -/
-theorem ritz_error (F : V →ₗ[ℝ] K) (q : V → ℝ) (v : V)
+/-- The Ritz residual of any energy-space velocity gains one order in the
+mass norm from energy approximation of the dual Stokes reconstruction. -/
+theorem ritz_mass_error (q : V → ℝ) (v : V)
     {h Cₐ Cᵣ : ℝ} (hh : 0 ≤ h) (hCₐ : 0 ≤ Cₐ) (hCᵣ : 0 ≤ Cᵣ)
-    (happrox : ‖v - F v‖ ≤ Cₐ * h * q v)
-    (hdualApprox : ∀ f, ‖J.adjoint f - F (J.adjoint f)‖ ≤ Cₐ * h * q (J.adjoint f))
+    (hdualApprox : ∀ f, ‖J.adjoint f - K.starProjection (J.adjoint f)‖ ≤ Cₐ * h * q (J.adjoint f))
+    (hregularity : ∀ f, q (J.adjoint f) ≤ Cᵣ * ‖f‖) :
+    ‖J (v - K.starProjection v)‖ ≤ Cₐ * Cᵣ * h * ‖v - K.starProjection v‖ := by
+  let e := v - K.starProjection v
+  let z := J.adjoint (J e)
+  have hz : ‖z - K.starProjection z‖ ≤ Cₐ * h * (Cᵣ * ‖J e‖) :=
+    (hdualApprox _).trans (mul_le_mul_of_nonneg_left (hregularity _) (mul_nonneg hCₐ hh))
+  have hsq : ‖J e‖ ^ 2 ≤ (Cₐ * Cᵣ * h * ‖e‖) * ‖J e‖ := calc
+    _ = ⟪e, z - K.starProjection z⟫ := ritz_mass_error_identity J K v
+    _ ≤ ‖e‖ * ‖z - K.starProjection z‖ := real_inner_le_norm _ _
+    _ ≤ ‖e‖ * (Cₐ * h * (Cᵣ * ‖J e‖)) := mul_le_mul_of_nonneg_left hz (norm_nonneg _)
+    _ = _ := by ring
+  exact cancel_norm_factor (norm_nonneg _) (by positivity) hsq
+
+/-- On the Stokes domain, first-order Ritz approximation in the energy
+norm and stationary Stokes regularity give the joint Ritz estimate. -/
+theorem ritz_error (q : V → ℝ) (v : V)
+    {h Cₐ Cᵣ : ℝ} (hh : 0 ≤ h) (hCₐ : 0 ≤ Cₐ) (hCᵣ : 0 ≤ Cᵣ)
+    (happrox : ‖v - K.starProjection v‖ ≤ Cₐ * h * q v)
+    (hdualApprox : ∀ f, ‖J.adjoint f - K.starProjection (J.adjoint f)‖ ≤ Cₐ * h * q (J.adjoint f))
     (hregularity : ∀ f, q (J.adjoint f) ≤ Cᵣ * ‖f‖) :
     ‖J (v - K.starProjection v)‖ + h * ‖v - K.starProjection v‖ ≤
       (Cₐ ^ 2 * Cᵣ + Cₐ) * h ^ 2 * q v := by
   let e := v - K.starProjection v
-  let z := J.adjoint (J e)
-  have hg : ‖e‖ ≤ Cₐ * h * q v :=
-    (projection_error_le K v (F v).property).trans happrox
-  have hz : ‖z - F z‖ ≤ Cₐ * h * (Cᵣ * ‖J e‖) :=
-    (hdualApprox _).trans (mul_le_mul_of_nonneg_left (hregularity _) (mul_nonneg hCₐ hh))
-  have hsq : ‖J e‖ ^ 2 ≤ (‖e‖ * (Cₐ * h * Cᵣ)) * ‖J e‖ := calc
-    _ = ⟪e, z - F z⟫ := ritz_mass_error_identity J K F v
-    _ ≤ ‖e‖ * ‖z - F z‖ := real_inner_le_norm _ _
-    _ ≤ ‖e‖ * (Cₐ * h * (Cᵣ * ‖J e‖)) := mul_le_mul_of_nonneg_left hz (norm_nonneg _)
-    _ = _ := by ring
-  have hm := cancel_norm_factor (norm_nonneg _)
-    (mul_nonneg (norm_nonneg _) (mul_nonneg (mul_nonneg hCₐ hh) hCᵣ)) hsq
+  have hm := ritz_mass_error J K q v hh hCₐ hCᵣ hdualApprox hregularity
   change ‖J e‖ + h * ‖e‖ ≤ _
   calc
-    _ ≤ ‖e‖ * (Cₐ * h * Cᵣ) + h * ‖e‖ :=
-      add_le_add_right hm _
-    _ ≤ (Cₐ * h * q v) * (Cₐ * h * Cᵣ) + h * (Cₐ * h * q v) :=
-      add_le_add (mul_le_mul_of_nonneg_right hg (by positivity))
-        (mul_le_mul_of_nonneg_left hg hh)
+    _ ≤ Cₐ * Cᵣ * h * ‖e‖ + h * ‖e‖ := add_le_add_right hm _
+    _ ≤ Cₐ * Cᵣ * h * (Cₐ * h * q v) + h * (Cₐ * h * q v) :=
+      add_le_add (mul_le_mul_of_nonneg_left happrox (by positivity))
+        (mul_le_mul_of_nonneg_left happrox hh)
     _ = _ := by ring
 
 end Ritz
@@ -202,6 +214,25 @@ theorem massProjection_stability (F : V →ₗ[ℝ] K) {h Cᵢ Cₐ Cₛ : ℝ}
       add_le_add (mul_le_mul_of_nonneg_left (happrox v) (div_nonneg hCᵢ hh.le))
         (hstable v)
     _ = _ := by field_simp
+
+/-- Energy stability of the mass projection follows from the Ritz duality
+estimate and the inverse inequality. The energy orthogonal projection
+serves as the comparison in the mass projection estimate. -/
+theorem massProjection_stability_from_energy_approximation
+    [CompleteSpace V] [CompleteSpace H] (q : V → ℝ)
+    {h Cᵢ Cₐ Cᵣ : ℝ} (hh : 0 < h) (hCᵢ : 0 ≤ Cᵢ) (hCₐ : 0 ≤ Cₐ) (hCᵣ : 0 ≤ Cᵣ)
+    (hinverse : ∀ w : K, ‖w‖ ≤ (Cᵢ / h) * ‖J w‖)
+    (happrox : ∀ f, ‖J.adjoint f - K.starProjection (J.adjoint f)‖ ≤ Cₐ * h * q (J.adjoint f))
+    (hreg : ∀ f, q (J.adjoint f) ≤ Cᵣ * ‖f‖) (v : V) :
+    ‖massProjection J K hJ (J v)‖ ≤ (Cᵢ * (Cₐ * Cᵣ) + 1) * ‖v‖ := by
+  apply massProjection_stability J K hJ K.orthogonalProjection.toLinearMap hh hCᵢ hinverse
+  · intro z
+    have hdual := ritz_mass_error J K q z hh.le hCₐ hCᵣ happrox hreg
+    have hz : ‖z - K.starProjection z‖ ≤ ‖z‖ := by
+      simpa only [sub_zero] using projection_error_le K z (K.zero_mem : (0 : V) ∈ K)
+    exact hdual.trans (mul_le_mul_of_nonneg_left hz (by positivity))
+  · intro z
+    simpa only [one_mul] using K.norm_orthogonalProjection_apply_le z
 
 /-- The Galerkin Stokes operator obtained by taking the adjoint of the
 inverse mass-coordinate map. -/
@@ -475,12 +506,12 @@ set_option maxHeartbeats 1000000 in
 /-- Element averages of a Stokes reconstruction give the discrete gradient-L⁴
 inequality. Applying continuous Gagliardo–Nirenberg to the discrete velocity
 and testing its discrete Stokes equation then gives discrete Agmon. The only
-Fortin estimate used here is the order-h energy approximation of the
+approximation used here is the order-h Ritz energy error of the
 reconstruction. -/
-theorem discrete_sobolev (F : V →ₗ[ℝ] K) (q : V → ℝ) (L G : Seminorm ℝ V)
+theorem discrete_sobolev (q : V → ℝ) (L G : Seminorm ℝ V)
     {h C : ℝ} (hh : 0 < h) (hC : 0 ≤ C)
     (hq : ∀ f, 0 ≤ q (J.adjoint f)) (hreg : ∀ f, q (J.adjoint f) ≤ C * ‖f‖)
-    (hFenergy2 : ∀ f, ‖J.adjoint f - F (J.adjoint f)‖ ≤ C * h * q (J.adjoint f))
+    (hRitzEnergy : ∀ f, ‖J.adjoint f - K.starProjection (J.adjoint f)‖ ≤ C * h * q (J.adjoint f))
     (hInverse : ∀ w : K, ‖w‖ ≤ (C / h) * ‖J w‖)
     (cells : CellGradientData J K q G h C)
     (hGN : ∀ (v : K) f, L ((v : V) - J.adjoint f) ^ 3 ≤
@@ -512,8 +543,7 @@ theorem discrete_sobolev (F : V →ₗ[ℝ] K) (q : V → ℝ) (L G : Seminorm �
     congrArg Subtype.val (ritz_reconstruction J K hJ v)
   have hEnergyRitz : ‖z - v‖ ≤ C ^ 2 * h * b := calc
     _ = ‖z - K.starProjection z‖ := by rw [hzRitz]
-    _ ≤ ‖z - F z‖ := projection_error_le K z (F z).property
-    _ ≤ C * h * q z := hFenergy2 _
+    _ ≤ C * h * q z := hRitzEnergy _
     _ ≤ C * h * (C * b) := by gcongr
     _ = _ := by ring
   have hz : ‖z‖ ≤ (1 + C ^ 3) * ‖v‖ := calc
@@ -592,9 +622,9 @@ variable [CompleteSpace V] [CompleteSpace H]
 /-- The Ritz estimate gives operator-norm convergence of the lifted inverse
 discrete Stokes operator on the common mass space. Its realization is
 `J ∘ Rₕ ∘ J†`, while the continuous inverse is `J ∘ J†`. -/
-theorem stokes_inverse_approximation (F : V →ₗ[ℝ] K) (q : V → ℝ)
+theorem stokes_inverse_approximation (q : V → ℝ)
     {h Cₐ Cᵣ : ℝ} (hh : 0 ≤ h) (hCₐ : 0 ≤ Cₐ) (hCᵣ : 0 ≤ Cᵣ)
-    (hF : ∀ f, ‖J.adjoint f - F (J.adjoint f)‖ ≤ Cₐ * h * q (J.adjoint f))
+    (hF : ∀ f, ‖J.adjoint f - K.starProjection (J.adjoint f)‖ ≤ Cₐ * h * q (J.adjoint f))
     (hreg : ∀ f, q (J.adjoint f) ≤ Cᵣ * ‖f‖) :
     ‖J.comp (K.starProjection.comp J.adjoint) - J.comp J.adjoint‖ ≤
       ((Cₐ ^ 2 * Cᵣ + Cₐ) * Cᵣ) * h ^ 2 := by
@@ -604,7 +634,7 @@ theorem stokes_inverse_approximation (F : V →ₗ[ℝ] K) (q : V → ℝ)
   let e := u - K.starProjection u
   have hm : ‖J e‖ ≤ (Cₐ ^ 2 * Cᵣ + Cₐ) * h ^ 2 * q u :=
     (le_add_of_nonneg_right (mul_nonneg hh (norm_nonneg e))).trans
-      (ritz_error J K F q u hh hCₐ hCᵣ (hF f) hF hreg)
+      (ritz_error J K q u hh hCₐ hCᵣ (hF f) hF hreg)
   calc
     _ = ‖J e‖ := by
       change ‖J (K.starProjection u) - J u‖ = ‖J (u - K.starProjection u)‖
@@ -629,10 +659,10 @@ theorem discrete_stokes_lower_bound (v : K) :
 velocity has a mesh-independent discrete Stokes graph bound. The proof
 uses exact Ritz commutation, the inverse inequality and the derived Ritz
 mass error. -/
-theorem initial_discrete_graph_bound (F : V →ₗ[ℝ] K) (q : V → ℝ)
+theorem initial_discrete_graph_bound (q : V → ℝ)
     {h Cᵢ Cₐ Cᵣ : ℝ} (hh : 0 < h) (hCᵢ : 0 ≤ Cᵢ) (hCₐ : 0 ≤ Cₐ) (hCᵣ : 0 ≤ Cᵣ)
     (hInverse : ∀ w : K, ‖w‖ ≤ (Cᵢ / h) * ‖J w‖)
-    (hF : ∀ f, ‖J.adjoint f - F (J.adjoint f)‖ ≤ Cₐ * h * q (J.adjoint f))
+    (hF : ∀ f, ‖J.adjoint f - K.starProjection (J.adjoint f)‖ ≤ Cₐ * h * q (J.adjoint f))
     (hreg : ∀ f, q (J.adjoint f) ≤ Cᵣ * ‖f‖) (f : H) :
     ‖discreteStokes J K hJ (massProjection J K hJ (J (J.adjoint f)))‖ ≤
       (1 + Cᵢ ^ 2 * ((Cₐ ^ 2 * Cᵣ + Cₐ) * Cᵣ)) * ‖f‖ := by
@@ -648,7 +678,7 @@ theorem initial_discrete_graph_bound (F : V →ₗ[ℝ] K) (q : V → ℝ)
     change ‖J (r : V) - J u‖ ≤ _ at h
     rw [map_sub, norm_sub_rev]
     exact h.trans (mul_le_mul_of_nonneg_right
-      (stokes_inverse_approximation J K F q hh.le hCₐ hCᵣ hF hreg) (norm_nonneg _))
+      (stokes_inverse_approximation J K q hh.le hCₐ hCᵣ hF hreg) (norm_nonneg _))
   have hp : P (J u) - r = P (J (u - r)) := by
     rw [map_sub, map_sub]
     change P (J u) - r = P (J u) - massProjection J K hJ (J r)

@@ -16,11 +16,11 @@ operator to use it with the algebraic definition of the SAV step. -/
 def convectionLinear (B : H →L[ℝ] H →L[ℝ] H) : H →ₗ[ℝ] H →ₗ[ℝ] H :=
   (ContinuousLinearMap.coeLM ℝ).comp B.toLinearMap
 
-/-- Given a bound `M` on the force and its total variation and an exponent
-`0 ≤ β < 1`, this coefficient controls the accumulated mass error and the
-one-step defect in the fractional graph norm. -/
+/-- For `0 ≤ β < 1` and a common bound `M` on the force and its total
+variation, the one-step fractional graph coefficient also dominates
+the accumulated mass coefficient `2 * M`. -/
 noncomputable def defectConstant (M β : ℝ) : ℝ :=
-  3 * M + M / (1 - β)
+  M + M / (1 - β)
 
 private theorem diagonal_local_defect (b : OrthonormalBasis ι ℝ H) (μ : ι → ℝ)
     (u f : ℝ → H) {t τ β M : ℝ} (hτ : 0 < τ) (hβ : 0 ≤ β) (hβ₁ : β < 1)
@@ -109,7 +109,6 @@ theorem diagonal_common_stage_defect_bounds (b : OrthonormalBasis ι ℝ H) (μ 
   let U := u ∘ t
   let J := spectralOperator b (fun i => μ i ^ β)
   let K := defectConstant M β
-  let W := fun ω : ℝ => spectralOperator b (fun i => μ i ^ ω)
   let f := fun s => B (u s) (u s)
   let du := fun s => -spectralOperator b μ (u s) - f s
   let df := fun s => B (u s) (du s) + B (du s) (u s)
@@ -145,29 +144,17 @@ theorem diagonal_common_stage_defect_bounds (b : OrthonormalBasis ι ℝ H) (μ 
       exact hV₀.trans hvariation
     have hF₀ : ‖f (t 0)‖ ≤ M := hF (t 0) (hthat 0 (Nat.zero_le n))
     let Hₐ := stageDefectHistory E (convectionLinear B) .a U τ n
-    have hA (ω : ℝ) (hω₀ : 0 ≤ ω) (hω₁ : ω < 1) :
-        ‖W ω Hₐ‖ ≤ (2 * M + M / (1 - ω)) * τ ^ (1 - ω) := by
-      have hraw := diagonal_lria_consistency b μ f df u t n hμ hτ hω₀ hω₁
-        (fun k _ => hstep k) hderiv hint
+    have hz : ‖Hₐ‖ ≤ τ * (‖f (t 0)‖ + ∫ s in t 0..t n, ‖df s‖) :=
+      diagonal_switched_rectangle_consistency b μ f df u t n hμ hτ
+        (fun i _ => hstep i) hderiv hint
         (fun i hi s hs => (hU s (hsub i hi hs)).mono (hsub i hi))
-      have heq : Hₐ = ∑ i ∈ Finset.range n, (E ^ (n - 1 - i))
-          (u (t (i + 1)) - velocity (E (U i)) (E (f (t i))) τ 1) := rfl
-      rw [heq]
-      exact hraw.trans (calc
-        _ ≤ τ ^ (1 - ω) * (M + M) + τ ^ (1 - ω) / (1 - ω) * M := by
-          have hp := Real.rpow_nonneg hτ.le (1 - ω)
-          have hq := div_nonneg hp (sub_nonneg.mpr hω₁.le)
-          exact add_le_add (mul_le_mul_of_nonneg_left (add_le_add hF₀ hV) hp)
-            (mul_le_mul_of_nonneg_left hV hq)
-        _ = _ := by ring)
-    have hW₀ (v : H) : W 0 v = v := by simp [W, Real.rpow_zero]
-    have hz := hA 0 le_rfl zero_lt_one
-    simp only [hW₀, sub_zero, Real.rpow_one, div_one] at hz
-    apply hz.trans
-    apply mul_le_mul_of_nonneg_right _ hτ.le
-    have hd : 0 ≤ M / (1 - β) := div_nonneg hM hγ.le
-    unfold K defectConstant
-    linarith only [hd]
+    calc
+      _ ≤ τ * (M + M) := hz.trans (mul_le_mul_of_nonneg_left (add_le_add hF₀ hV) hτ.le)
+      _ ≤ K * τ := by
+        rw [mul_comm τ]
+        have hratio : M ≤ M / (1 - β) :=
+          (le_div_iff₀ hγ).mpr (mul_le_of_le_one_right hM (sub_le_self _ hβ₀))
+        exact mul_le_mul_of_nonneg_right (add_le_add (le_refl M) hratio) hτ.le
   · intro i hi
     have hs : Icc (t i) (t i + τ) ⊆ Icc 0 T := by
       rw [← hstep i]
@@ -175,9 +162,6 @@ theorem diagonal_common_stage_defect_bounds (b : OrthonormalBasis ι ℝ H) (μ 
     have hj := diagonal_local_defect b μ u f hτ hβ₀ hβ₁ hμ (hcF.mono hs)
       (fun r hr => hF r (hs hr)) (fun r hr => (hU r (hs hr)).mono hs)
     rw [← hstep i] at hj
-    change ‖J (velocityDefect E (convectionLinear B) .a τ U i)‖ ≤ _ at hj
-    exact hj.trans (mul_le_mul_of_nonneg_right (by
-      unfold K defectConstant
-      linarith only [hM]) (Real.rpow_nonneg hτ.le _))
+    exact hj
 
 end LRISAV

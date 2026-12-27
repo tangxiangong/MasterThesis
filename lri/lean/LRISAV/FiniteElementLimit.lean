@@ -26,7 +26,7 @@ private theorem vanishing_error {Y : Type} [NormedAddCommGroup Y] {l : Filter I}
   simpa only [sub_add_cancel, zero_add] using hz.add (tendsto_const_nhds (x := y))
 
 /-- The lifted discrete inverse Stokes operators converge in the actual
-mass-space operator norm. The family supplies only the raw Fortin bound
+mass-space operator norm. The family supplies only the energy approximation property
 and the stationary Stokes regularity recorded in each mesh. -/
 theorem finite_element_inverses_tendsto (J : V →L[ℝ] H) (hJ : Function.Injective J)
     (K : I → Submodule ℝ V) [∀ i, FiniteDimensional ℝ (K i)]
@@ -39,10 +39,10 @@ theorem finite_element_inverses_tendsto (J : V →L[ℝ] H) (hJ : Function.Injec
   · simpa only [zero_pow (by decide : (2 : ℕ) ≠ 0), mul_zero] using
       (tendsto_const_nhds (x := (C ^ 2 * C + C) * C)).mul (hm.pow 2)
   · exact Eventually.of_forall fun i =>
-      stokes_inverse_approximation J (K i) (M i).fortin (M i).graphRegularity
-        (M i).mesh_pos.le hC hC (M i).fortin_energy2 (M i).stokes_regularity
+      stokes_inverse_approximation J (K i) (M i).graphRegularity
+        (M i).mesh_pos.le hC hC (M i).ritz_energy_approximation (M i).stokes_regularity
 
-/-- A refining conforming family with a common Fortin and Stokes bound
+/-- A refining conforming family with common Ritz approximation and Stokes bounds
 makes the continuous Stokes inverse compact. The discrete inverses are
 finite-rank and converge in operator norm. -/
 theorem continuous_inverse_compact_of_refinement (J : V →L[ℝ] H) (hJ : Function.Injective J)
@@ -62,7 +62,7 @@ theorem continuous_inverse_compact_of_refinement (J : V →L[ℝ] H) (hJ : Funct
       (J.comp (K j).subtypeL)
 
 /-- The actual finite element mass projections tend strongly to the identity
-on the solenoidal mass space. The order-`h` Fortin approximants give
+on the solenoidal mass space. The Ritz approximants give
 competitors for every velocity in the dense energy space. -/
 theorem finite_element_mass_projectors_tendsto (J : V →L[ℝ] H) (hJ : Function.Injective J)
     (hDense : DenseRange J) (K : I → Submodule ℝ V) [∀ i, FiniteDimensional ℝ (K i)]
@@ -73,19 +73,22 @@ theorem finite_element_mass_projectors_tendsto (J : V →L[ℝ] H) (hJ : Functio
     StrongOperatorLimit l (fun i => (massSpace J (K i)).starProjection)
       (ContinuousLinearMap.id ℝ H) := by
   apply mass_projectors_strong_limit (fun i => massSpace J (K i)) J hDense
-    (fun i v => J ((M i).fortin v))
+    (fun i v => J ((K i).starProjection v))
   · intro v
     apply vanishing_error
     · simpa only [mul_zero, zero_mul] using
-        ((tendsto_const_nhds (x := C)).mul hm).mul (tendsto_const_nhds (x := ‖v‖))
+        ((tendsto_const_nhds (x := C ^ 2)).mul hm).mul (tendsto_const_nhds (x := ‖v‖))
     · refine Eventually.of_forall (fun i => ?_)
       rw [norm_sub_rev, ← map_sub]
-      exact (M i).fortin_mass1 v
+      have h := (M i).ritz_mass_approximation v
+      have hv : ‖v - (K i).starProjection v‖ ≤ ‖v‖ := by
+        simpa only [sub_zero] using projection_error_le (K i) v ((K i).zero_mem : (0 : V) ∈ K i)
+      exact h.trans (mul_le_mul_of_nonneg_left hv (mul_nonneg (sq_nonneg C) (M i).mesh_pos.le))
   · intro i v
-    exact ⟨(M i).fortin v, rfl⟩
+    exact ⟨(K i).orthogonalProjection v, rfl⟩
 
 private def liftEnergyCoefficient (C : ℝ) : ℝ :=
-  C * (C ^ 4 + 2 * C ^ 2) + C ^ 2
+  C * (2 * C ^ 4 + C ^ 2) + C ^ 2
 
 private noncomputable def liftGradientCoefficient (C : ℝ) : ℝ :=
   Real.sqrt C * (liftEnergyCoefficient C + C ^ 2) + 2 * Real.sqrt (C ^ 3)
@@ -131,7 +134,7 @@ private theorem strong_reconstruction_error (g : H) (v : K)
     (hmass : ‖J ((v : V) - J.adjoint g)‖ ≤ (C ^ 4 + C ^ 2) * h ^ 2 * ‖g‖) :
     ‖D v - R g‖ ≤ finiteElementLiftErrorCoefficient C h * ‖g‖ := by
   let z := J.adjoint g
-  let p := M.fortin z
+  let p := K.orthogonalProjection z
   let Ce := liftEnergyCoefficient C
   let Cg := liftGradientCoefficient C
   let Cs := liftSupCoefficient C
@@ -141,19 +144,21 @@ private theorem strong_reconstruction_error (g : H) (v : K)
   have hCe : 0 ≤ Ce := by dsimp [Ce, liftEnergyCoefficient]; positivity
   have hCg : 0 ≤ Cg := by dsimp [Cg, liftGradientCoefficient]; positivity
   have hCs : 0 ≤ Cs := by dsimp [Cs, liftSupCoefficient]; positivity
-  have fortinMass : ‖J (z - p)‖ ≤ C ^ 2 * h ^ 2 * ‖g‖ := calc
-    _ ≤ C * h ^ 2 * M.graphRegularity z := M.fortin_mass2 g
-    _ ≤ C * h ^ 2 * (C * ‖g‖) := by gcongr; exact M.stokes_regularity g
+  have ritzEnergy : ‖z - p‖ ≤ C ^ 2 * h * ‖g‖ := calc
+    _ ≤ C * h * M.graphRegularity z := M.ritz_energy_approximation g
+    _ ≤ C * h * (C * ‖g‖) :=
+      mul_le_mul_of_nonneg_left (M.stokes_regularity g) (mul_nonneg hC hh.le)
     _ = _ := by ring
-  have fortinEnergy : ‖z - p‖ ≤ C ^ 2 * h * ‖g‖ := calc
-    _ ≤ C * h * M.graphRegularity z := M.fortin_energy2 g
-    _ ≤ C * h * (C * ‖g‖) := by gcongr; exact M.stokes_regularity g
+  have ritzMass : ‖J (z - p)‖ ≤ C ^ 4 * h ^ 2 * ‖g‖ := calc
+    _ ≤ C ^ 2 * h * ‖z - p‖ := M.ritz_mass_approximation z
+    _ ≤ C ^ 2 * h * (C ^ 2 * h * ‖g‖) :=
+      mul_le_mul_of_nonneg_left ritzEnergy (by positivity)
     _ = _ := by ring
-  have em : ‖J (v - p : K)‖ ≤ (C ^ 4 + 2 * C ^ 2) * h ^ 2 * ‖g‖ := calc
+  have em : ‖J (v - p : K)‖ ≤ (2 * C ^ 4 + C ^ 2) * h ^ 2 * ‖g‖ := calc
     _ = ‖J ((v : V) - z) + J (z - p)‖ := by simp only [← map_add, sub_add_sub_cancel,
       Submodule.coe_sub]
     _ ≤ ‖J ((v : V) - z)‖ + ‖J (z - p)‖ := norm_add_le _ _
-    _ ≤ _ := by linarith only [hmass, fortinMass]
+    _ ≤ _ := by linarith only [hmass, ritzMass]
   have ee : ‖(v : V) - z‖ ≤ Ce * h * ‖g‖ := calc
     _ = ‖((v : V) - p) + ((p : V) - z)‖ := by rw [sub_add_sub_cancel]
     _ ≤ ‖(v : V) - p‖ + ‖(p : V) - z‖ := norm_add_le _ _
@@ -161,8 +166,8 @@ private theorem strong_reconstruction_error (g : H) (v : K)
       rw [norm_sub_rev (p : V) z]
       rfl
     _ ≤ (C / h) * ‖J (v - p : K)‖ + C ^ 2 * h * ‖g‖ :=
-      add_le_add (M.inverse_energy (v - p)) fortinEnergy
-    _ ≤ (C / h) * ((C ^ 4 + 2 * C ^ 2) * h ^ 2 * ‖g‖) + C ^ 2 * h * ‖g‖ := by gcongr
+      add_le_add (M.inverse_energy (v - p)) ritzEnergy
+    _ ≤ (C / h) * ((2 * C ^ 4 + C ^ 2) * h ^ 2 * ‖g‖) + C ^ 2 * h * ‖g‖ := by gcongr
     _ = _ := by dsimp only [Ce, liftEnergyCoefficient]; field_simp
   have qz : M.graphRegularity z ≤ C * ‖g‖ := M.stokes_regularity g
   have hqz : 0 ≤ M.graphRegularity z := M.graph_nonneg g
@@ -246,8 +251,8 @@ theorem finite_element_ritz_lift_error (g : H) :
       finiteElementLiftErrorCoefficient C h * ‖g‖ := by
   apply strong_reconstruction_error J hJ K inc M ιX D R hD hR L hL hnorm g
   have hC : 0 ≤ C := (norm_nonneg J).trans M.embedding_bound
-  have hop := stokes_inverse_approximation J K M.fortin M.graphRegularity M.mesh_pos.le
-    hC hC M.fortin_energy2 M.stokes_regularity
+  have hop := stokes_inverse_approximation J K M.graphRegularity M.mesh_pos.le
+    hC hC M.ritz_energy_approximation M.stokes_regularity
   have hg := (discreteInverse J K - continuousInverse J).le_opNorm g
   calc
     _ = ‖(discreteInverse J K - continuousInverse J) g‖ := by
@@ -260,8 +265,8 @@ theorem finite_element_ritz_lift_error (g : H) :
 
 include hD hR hL hnorm in
 /-- The actual mass projection of reconstructed initial data converges
-in the shared convection norm. Best approximation against the Fortin
-interpolant gives the order-`h²` mass residual. -/
+in the shared convection norm. Best approximation against the Ritz
+projection gives the order-`h²` mass residual. -/
 theorem finite_element_initial_lift_error (g : H) :
     ‖D (massProjection J K hJ (J (J.adjoint g))) - R g‖ ≤
       finiteElementLiftErrorCoefficient C h * ‖g‖ := by
@@ -271,19 +276,23 @@ theorem finite_element_initial_lift_error (g : H) :
   apply strong_reconstruction_error J hJ K inc M ιX D R hD hR L hL hnorm g v
   have hp : J v = (massSpace J K).starProjection (J z) :=
     energyCoordinate_coe J K hJ ((massSpace J K).orthogonalProjection (J z))
-  have hf : J (M.fortin z) ∈ massSpace J K := ⟨M.fortin z, rfl⟩
+  let r := K.orthogonalProjection z
+  have hr : J r ∈ massSpace J K := ⟨r, rfl⟩
   calc
     _ = ‖J z - (massSpace J K).starProjection (J z)‖ := by
       rw [map_sub, hp, norm_sub_rev]
-    _ ≤ ‖J z - J (M.fortin z)‖ := projection_error_le (massSpace J K) (J z) hf
-    _ ≤ C * h ^ 2 * M.graphRegularity z := by
-      rw [← map_sub]
-      exact M.fortin_mass2 g
-    _ ≤ C * h ^ 2 * (C * ‖g‖) :=
-      mul_le_mul_of_nonneg_left (M.stokes_regularity g) (by positivity)
-    _ = C ^ 2 * h ^ 2 * ‖g‖ := by ring
+    _ ≤ ‖J z - J r‖ := projection_error_le (massSpace J K) (J z) hr
+    _ = ‖J (z - r)‖ := by rw [map_sub]
+    _ ≤ C ^ 2 * h * ‖z - r‖ := M.ritz_mass_approximation z
+    _ ≤ C ^ 2 * h * (C * h * M.graphRegularity z) :=
+      mul_le_mul_of_nonneg_left (M.ritz_energy_approximation g)
+        (mul_nonneg (sq_nonneg C) M.mesh_pos.le)
+    _ ≤ C ^ 2 * h * (C * h * (C * ‖g‖)) := by
+      exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (M.stokes_regularity g)
+        (mul_nonneg hC M.mesh_pos.le)) (mul_nonneg (sq_nonneg C) M.mesh_pos.le)
+    _ = C ^ 4 * h ^ 2 * ‖g‖ := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_right (by linarith only [pow_nonneg hC 4]) (sq_nonneg h))
+      (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right (sq_nonneg C)) (sq_nonneg h))
       (norm_nonneg g)
 
 end Lift

@@ -128,8 +128,10 @@ theorem ode_base {T K L : ℝ} (hL : 0 ≤ L) :
 
 /-- Both differentiated ODEs pass into the four-layer energy argument.
 The bound is uniform over trajectories, operators and finite-dimensional
-spaces with the same constants. No norm of w'(0) or w''(0) is an input. -/
-theorem ode_smoothing {T K L : ℝ} (hT : 0 ≤ T) (hK : 0 ≤ K) (hL : 0 ≤ L) :
+spaces with the same constants. The outputs include the weighted integrals
+of the energy norms of w' and w''. No norm of either initial derivative
+is an input. -/
+theorem ode_smoothing_with_integrals {T K L : ℝ} (hT : 0 ≤ T) (hK : 0 ≤ K) (hL : 0 ≤ L) :
     ∃ M ≥ 1, ∀ {V : Type} [NormedAddCommGroup V] [InnerProductSpace ℝ V] (A : V →L[ℝ] V) (B : V →L[ℝ] V →L[ℝ] V)
       (w y η ξ : ℝ → V) (D : ℝ → ℝ),
       (∀ x y, ⟪A x,y⟫=⟪x,A y⟫) → (∀ v, 0 ≤ ⟪A v,v⟫) →
@@ -144,10 +146,11 @@ theorem ode_smoothing {T K L : ℝ} (hT : 0 ≤ T) (hK : 0 ≤ K) (hL : 0 ≤ L)
       (∀ t ∈ Icc 0 T, (D t)^2 ≤ K*(‖y t‖*(Real.sqrt ⟪A (y t),y t⟫)^3+‖y t‖^2*⟪A (y t),y t⟫)) →
       (∀ t ∈ Icc 0 T, ‖B (y t) (y t)‖^2 ≤ K*‖y t‖*⟪A (y t),y t⟫*‖A (y t)‖) →
       ∀ t ∈ Icc 0 T, t*‖y t‖^2 ≤ M ∧ t^2*⟪A (y t),y t⟫ ≤ M ∧
-        t^3*‖η t‖^2 ≤ M ∧ t^4*⟪A (η t),η t⟫ ≤ M := by
+        t^3*‖η t‖^2 ≤ M ∧ t^4*⟪A (η t),η t⟫ ≤ M ∧
+        (∫ x in (0:ℝ)..t,x*⟪A (y x),y x⟫) ≤ M ∧ (∫ x in (0:ℝ)..t,x^3*⟪A (η x),η x⟫) ≤ M := by
   let C := 64*(1+K)^2
   have hC : 0 ≤ C := by dsimp [C]; positivity
-  obtain ⟨M,m1,main⟩ := four_layer_smoothing T C L hT hC hL
+  obtain ⟨M,m1,main⟩ := four_layer_smoothing_with_integrals T C L hT hC hL
   refine ⟨M,m1,?_⟩
   intro V normV innerV A B w y η ξ D symm pos skew hw hy hη cξ cD ode integral cross lin dual dualSize strong
   have cy := continuous_iff_continuousAt.mpr (fun x => (hy x).continuousAt)
@@ -213,5 +216,28 @@ theorem ode_smoothing {T K L : ℝ} (hT : 0 ≤ T) (hK : 0 ≤ K) (hL : 0 ≤ L)
     nlinarith [strong t ht,mul_le_mul_of_nonneg_right
       (show 8*K ≤ C by dsimp [C]; nlinarith [sq_nonneg K])
       (mul_nonneg (mul_nonneg (norm_nonneg (y t)) (pos (y t))) (norm_nonneg (A (y t))))]
+
+/-- Pointwise uniform smoothing for the differentiated ODEs. -/
+theorem ode_smoothing {T K L : ℝ} (hT : 0 ≤ T) (hK : 0 ≤ K) (hL : 0 ≤ L) :
+    ∃ M ≥ 1, ∀ {V : Type} [NormedAddCommGroup V] [InnerProductSpace ℝ V] (A : V →L[ℝ] V) (B : V →L[ℝ] V →L[ℝ] V)
+      (w y η ξ : ℝ → V) (D : ℝ → ℝ),
+      (∀ x y, ⟪A x,y⟫=⟪x,A y⟫) → (∀ v, 0 ≤ ⟪A v,v⟫) →
+      (∀ u v, ⟪B u v,v⟫=0) →
+      (∀ t, HasDerivAt w (y t) t) → (∀ t, HasDerivAt y (η t) t) →
+      (∀ t, HasDerivAt η (ξ t) t) → Continuous ξ → Continuous D →
+      (∀ t, y t+A (w t)+B (w t) (w t)=0) →
+      (∀ t ∈ Icc 0 T, (∫ x in (0:ℝ)..t, ‖y x‖^2) ≤ L) →
+      (∀ t ∈ Icc 0 T, ∀ v, |⟪B v (w t),v⟫| ≤ ⟪A v,v⟫/4+K*‖v‖^2) →
+      (∀ t ∈ Icc 0 T, ∀ v, ‖B (w t) v+B v (w t)‖^2 ≤ K*Real.sqrt ⟪A v,v⟫*‖A v‖) →
+      (∀ t ∈ Icc 0 T, ∀ v, |⟪B (y t) (y t),v⟫| ≤ D t*Real.sqrt ⟪A v,v⟫) →
+      (∀ t ∈ Icc 0 T, (D t)^2 ≤ K*(‖y t‖*(Real.sqrt ⟪A (y t),y t⟫)^3+‖y t‖^2*⟪A (y t),y t⟫)) →
+      (∀ t ∈ Icc 0 T, ‖B (y t) (y t)‖^2 ≤ K*‖y t‖*⟪A (y t),y t⟫*‖A (y t)‖) →
+      ∀ t ∈ Icc 0 T, t*‖y t‖^2 ≤ M ∧ t^2*⟪A (y t),y t⟫ ≤ M ∧
+        t^3*‖η t‖^2 ≤ M ∧ t^4*⟪A (η t),η t⟫ ≤ M := by
+  obtain ⟨M,hM,bounds⟩ := ode_smoothing_with_integrals hT hK hL
+  refine ⟨M,hM,?_⟩
+  intro V _ _ A B w y η ξ D symm pos skew hw hy hη cξ cD ode integral cross lin dual dualSize strong t ht
+  obtain ⟨y₁,y₂,y₃,y₄,_,_⟩ := bounds A B w y η ξ D symm pos skew hw hy hη cξ cD ode integral cross lin dual dualSize strong t ht
+  exact ⟨y₁,y₂,y₃,y₄⟩
 
 end CNSAV

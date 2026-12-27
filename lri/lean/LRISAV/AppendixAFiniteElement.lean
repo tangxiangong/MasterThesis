@@ -160,7 +160,7 @@ local notation "meshMass" => (fun i => squareGalerkinMassSpace J (K i))
 the variational square-domain first step at every sufficiently small fixed
 time step. Its gradient error diverges at each such step, and a diagonal
 sequence with an accumulated-gradient obstruction exists. Strong filter and
-projection convergence follow from the Fortin/Ritz mesh hypotheses. The
+projection convergence follow from the Ritz approximation on the mesh. The
 square-domain realization supplies the H² approximants and the gradients
 of the kinetic-energy tests for the continuous Stokes reconstructions. -/
 theorem square_variational_lrib_obstruction {ι : Type*}

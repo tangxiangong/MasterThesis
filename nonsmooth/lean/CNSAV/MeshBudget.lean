@@ -50,6 +50,26 @@ theorem patch_smoothing {H : Type*} [NormedAddCommGroup H] (w y η : ℝ → H)
   · change ‖η x‖ ≤ Real.sqrt M*(1/d)^2
     rw [one_div,inv_pow,← div_eq_mul_inv,le_div_iff₀ (pow_pos hd 2)]; linarith
 
+/-- On every prefix of the Crank–Nicolson steps, node comparability
+controls the accumulated weight with coefficient `K`. This estimate
+also holds at critical grading and does not use a residual estimate. -/
+theorem mesh_gronwall_budget {N t T τ α G D R P} (mesh : MeshBounds N t T τ α G D R P)
+    (K : ℝ) (hT : 0 < T) (j : ℕ) (hj : j ≤ N) :
+    (∑ i ∈ Finset.range j,regK t i*(1+K^2/Real.sqrt (sigmaOld t i))) ≤
+      (1+K^2*Real.sqrt (max D T))*(∫ x in (0:ℝ)..T,1+x^(-(1/2:ℝ))) := by
+  let a := fun i : ℕ => t (i+2)
+  have mono : Monotone a := fun _ _ hij => mesh.increasing.monotone (by omega)
+  have top : a j ≤ T := by rw [← mesh.endTime]; exact mesh.increasing.monotone (by omega)
+  have pos (i : ℕ) : 0 < t (i+1) := by rw [← mesh.zero]; exact mesh.increasing (by omega)
+  have comp i (hi : i ∈ Finset.Ico 0 j) : a (i+1) ≤ max D T*sigmaOld t i := by
+    have ij := (Finset.mem_Ico.mp hi).2
+    exact sigma_comparison (pos i).le (mesh.nodes i (ij.trans_le hj))
+      ((mono (Nat.succ_le_of_lt ij)).trans top)
+  have bound := gronwall_weight_budget a (sigmaOld t) 0 j (Nat.zero_le j)
+    (C := K) (hT.trans_le (le_max_right D T)) (pos 1).le top mono
+    (fun i _ => sigma_pos mesh i) (fun i _ => pos (i+1)) comp
+  simpa only [Nat.Ico_zero_eq_range] using bound
+
 /-- The residual and Gronwall budgets hold simultaneously on every
 prefix; only local residual bounds and the stated mesh geometry enter. -/
 theorem mesh_budgets {N t T τ α G D R P} (mesh : MeshBounds N t T τ α G D R P)
@@ -76,9 +96,6 @@ theorem mesh_budgets {N t T τ α G D R P} (mesh : MeshBounds N t T τ α G D R 
     (fun i _ => sigma_pos mesh i) (fun i _ => p' i)
     (fun i hi => mesh.grade i ((Finset.mem_Ico.mp hi).2.trans_le hj)) endbd
     (fun i hi => local_bound i ((Finset.mem_Ico.mp hi).2.trans_le hj))
-  have h' := gronwall_weight_budget a (sigmaOld t) 0 j (Nat.zero_le j)
-    (C := K) (hT.trans_le (le_max_right D T)) p top mono
-    (fun i _ => sigma_pos mesh i) (fun i _ => p' i) endbd
-  simpa only [Nat.Ico_zero_eq_range] using And.intro h h'
+  exact ⟨by simpa only [Nat.Ico_zero_eq_range] using h, mesh_gronwall_budget mesh K hT j hj⟩
 
 end CNSAV

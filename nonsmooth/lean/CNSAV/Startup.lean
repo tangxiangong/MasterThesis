@@ -17,10 +17,10 @@ theorem euler_startup_bound (ν γ K L : ℝ) (hν : 0 < ν) (hγ : 0 < γ)
       h1 (w 1) ≤ K →
       (∀ i < 2, |β i*s (i+1)| ≤ K ∧ |β i| *h1 (w (i+1)) ≤ K) →
       (∀ i < 2, |rs i| ≤ K ∧ ∀ v, |rv i v| ≤ K*h1 v) →
-      (∀ i < 2, Step 1 δ ν γ (β i) (fun v z => A v z) (b (U i) (U i))
-        (U (i+1)) (U i) (S (i+1)) (S i)) →
+      (∀ i < 2, S (i+1)-S i+δ*γ*S (i+1)=δ*β i*b (U i) (U i) (U (i+1))) →
       (∀ i < 2, ∀ v, ⟪w (i+1)-w i,v⟫+δ*ν*A (w (i+1)) v+
-        δ*β i*s (i+1)*b (w i) (w i) v=δ*rv i v) →
+        δ*β i*s (i+1)*b (w i) (w i) v -
+        (⟪U (i+1)-U i,v⟫+δ*ν*A (U (i+1)) v+δ*β i*S (i+1)*b (U i) (U i) v)=δ*rv i v) →
       (∀ i < 2, s (i+1)-s i+δ*γ*s (i+1)=δ*(rs i+β i*b (w i) (w i) (w (i+1)))) →
       let E := fun i => ‖w i-U i‖^2+(s i-S i)^2
       let diss := fun i => δ*(ν*(h1 (w i-U i))^2+γ*(s i-S i)^2)
@@ -43,7 +43,8 @@ theorem euler_startup_bound (ν γ K L : ℝ) (hν : 0 < ν) (hγ : 0 < γ)
       E (i+1)-E i+diss (i+1) ≤ δ*((2/ν+2/γ)*(K^2+K^2*D'^2)) := by
     have h := scheme_error_estimate A h1 (b (w i) (w i)) (b (U i) (U i)) (rv i)
       (w (i+1)) (w i) (U (i+1)) (U i) (s (i+1)) (s i) (S (i+1)) (S i)
-      1 δ ν γ (β i) (rs i) K D' hδ.le hν hγ stiffness (residual i hi).2 bound (num i hi)
+      1 δ ν γ (β i) (rs i) K D' hδ.le hν hγ stiffness (residual i hi).2 bound
+      (by simpa [stage] using num i hi)
       (by simpa [stage] using ex i hi) (by simpa [stage] using es i hi)
     simp only [stage,one_smul,sub_self,zero_smul,add_zero,one_mul,zero_mul,
       mul_one,show (2:ℝ)-1=1 by norm_num] at h

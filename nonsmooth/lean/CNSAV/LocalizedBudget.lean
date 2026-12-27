@@ -182,7 +182,7 @@ structure TwoSidedMesh (N : ℕ) (t : ℕ → ℝ) (T τ α G D R P g V S : ℝ)
 
 /-- The manuscript's explicit mesh realizes the two-sided geometry for
 every CN step count, including a mesh consisting solely of the BE steps. -/
-theorem explicit_two_sided_mesh {T κ : ℝ} (hT : 0 < T) (hκ : 4 < κ) (N : ℕ) :
+theorem explicit_two_sided_mesh {T κ : ℝ} (hT : 0 < T) (hκ : 4 ≤ κ) (N : ℕ) :
     TwoSidedMesh N (gridNode T κ N) T (gridTau T κ N) (gridExponent κ)
       (Real.exp 1*κ*(T^(1/κ)/T)) ((1+Real.exp 1)^2) (Real.exp 1/2) 2
       (((T/2)^(1/κ)/T)/2) (κ*(T^(1/κ)/T)) (T/(T/2)^(1/κ)) := by
@@ -211,7 +211,7 @@ theorem explicit_two_sided_mesh {T κ : ℝ} (hT : 0 < T) (hκ : 4 < κ) (N : �
     apply le_trans _ (grid_local_scaling hT k2 N i).1
     apply mul_le_mul_of_nonneg_left _ (by positivity)
     exact Real.rpow_le_rpow (sigma_pos mesh i).le ((min_le_right _ _).trans
-      (mesh.increasing.monotone (by omega))) (by linarith [(grid_exponent_range hκ).1])
+      (mesh.increasing.monotone (by omega))) (by linarith [(grid_exponent_closed hκ).1])
 
 /-- Startup, residual and counting budgets on each prefix of a two-sided
 graded mesh. The constant depends only on the geometry and defect constant

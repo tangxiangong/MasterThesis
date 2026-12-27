@@ -42,13 +42,20 @@ theorem sampled_regular_steps (J : H ≃L[ℝ] V) (B : H →L[ℝ] H →L[ℝ] S
   constructor
   · intro i hi
     have hh := sol.weak_step (i+2) (by omega)
-    simpa [theta,history,regK,regRatio,predictor,show ¬i+2<2 by omega] using hh
+    simpa [theta,history,regK,regRatio,predictor,midpointS,midpoint,show ¬i+2<2 by omega] using hh.scalar
   · intro i hi v
     let u := sampleNodes t w
     have h := weak_residual_step J B (u (i+2)) (u (i+1)) (midpoint u i)
       (predictor (regRatio t i) u i) (regK t i) ν (beta γ t (i+2)) (midpointS (sampleScalar t γ) i)
       (sub_pos.mpr (sol.increasing (i+2) (by omega))) v
     dsimp only at h
+    have num : ⟪U (i+3)-U (i+2),v⟫+regK t i*ν*stiffnessForm J (midpoint (fun j => U (j+1)) i) v+
+        regK t i*beta γ t (i+2)*midpointS (fun j => S (j+1)) i*
+          convectionForm J B (predictor (regRatio t i) (fun j => U (j+1)) i)
+            (predictor (regRatio t i) (fun j => U (j+1)) i) v=0 := by
+      simpa [theta,history,regK,regRatio,predictor,midpointS,midpoint,show ¬i+2<2 by omega]
+        using (sol.weak_step (i+2) (by omega)).momentum v
+    rw [num,sub_zero]
     simpa only [midpoint_embed,predictor_embed,sampledVelocityResidual,
       ContinuousLinearMap.coe_coe,ContinuousLinearMap.comp_apply,ContinuousLinearEquiv.coe_coe] using h
   · intro i hi

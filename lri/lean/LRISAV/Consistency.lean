@@ -104,6 +104,56 @@ private theorem frozen_rectangle_enclosure {τ μ : ℝ} (hτ : 0 < τ) (hμ : 0
     rw [mul_div_assoc]
     exact mul_le_mul_of_nonneg_left (sub_le_self _ (mul_nonneg hτ.le hr)) (pow_nonneg hr _)
 
+/-- The rectangle error for a force switched on at offset `r` in a step
+of length `τ` followed by `m` full steps. Only the exact integral counts
+the part of the switch-on interval after `r`. -/
+noncomputable def switchedRectangleError (τ μ : ℝ) (m : ℕ) (r : ℝ) : ℝ :=
+  frozenRectangleError τ μ m -
+    Real.exp (-(τ * μ)) ^ m * ((1 - Real.exp (-((τ - r) * μ))) / μ)
+
+/-- The initial partial interval and the full-step rectangle errors have
+the same sign. Their combined size never exceeds one time step. -/
+theorem switched_rectangle_bound {τ μ r : ℝ} (hτ : 0 < τ) (hμ : 0 < μ)
+    (hr : 0 ≤ r) (hrτ : r ≤ τ) (m : ℕ) :
+    |switchedRectangleError τ μ m r| ≤ τ := by
+  obtain ⟨hneg, hfull, _⟩ := frozen_rectangle_enclosure hτ hμ m
+  let a := Real.exp (-(τ * μ)) ^ m
+  let q := (1 - Real.exp (-((τ - r) * μ))) / μ
+  have ha : 0 ≤ a := by dsimp [a]; positivity
+  have hq : 0 ≤ q := by
+    apply div_nonneg _ hμ.le
+    exact sub_nonneg.mpr (Real.exp_le_one_iff.mpr (by
+      exact neg_nonpos.mpr (mul_nonneg (sub_nonneg.mpr hrτ) hμ.le)))
+  have hqτ : q ≤ τ := by
+    dsimp [q]
+    apply (div_le_iff₀ hμ).mpr
+    linarith only [Real.add_one_le_exp (-((τ - r) * μ)), mul_nonneg hr hμ.le]
+  change |frozenRectangleError τ μ m - a * q| ≤ τ
+  rw [abs_of_nonpos (sub_nonpos.mpr
+    ((neg_nonneg.mp hneg).trans (mul_nonneg ha hq)))]
+  change -frozenRectangleError τ μ m ≤ τ * (1 - a) at hfull
+  linarith only [hfull, mul_le_mul_of_nonneg_left hqτ ha]
+
+/-- At the right endpoint of the switch-on interval the partial interval
+has zero length. -/
+theorem switched_rectangle_right (τ μ : ℝ) (m : ℕ) :
+    switchedRectangleError τ μ m τ = frozenRectangleError τ μ m := by
+  simp [switchedRectangleError]
+
+/-- At the left endpoint the missing rectangle sample combines with the
+switch-on multiplier to give the frozen error over all remaining steps. -/
+theorem switched_rectangle_left (τ μ : ℝ) (m : ℕ) :
+    τ * Real.exp (-(τ * μ)) ^ (m + 1) + switchedRectangleError τ μ m 0 =
+      frozenRectangleError τ μ (m + 1) := by
+  unfold switchedRectangleError
+  rw [show frozenRectangleError τ μ (m + 1) =
+    frozenRectangleError τ μ m +
+      Real.exp (-(τ * μ)) ^ m *
+        (τ * Real.exp (-(τ * μ)) - (1 - Real.exp (-(τ * μ))) / μ) by
+    exact Finset.sum_range_succ _ _]
+  rw [sub_zero, pow_succ]
+  ring
+
 /-- Right and left rectangle sums enclose the integrated mode.
 Their gap is at most one time step, and the integrated mode is bounded
 above by its integral over the whole positive half-line. These two

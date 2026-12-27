@@ -218,7 +218,9 @@ theorem ambient_convection_smoothing
   rw [← hE]
   exact hbound.trans_eq (by dsimp [M]; ring)
 
-private theorem real_cfc_eigen {ι : Type*} (b : HilbertBasis ι ℝ H)
+/-- A differentiable real spectral multiplier acts on an inverse Stokes
+eigenvector by evaluating the multiplier at its eigenvalue. -/
+theorem real_cfc_eigen {ι : Type*} (b : HilbertBasis ι ℝ H)
     (A : H →L[ℝ] H) (hA : A.IsPositive) (f : ℝ → ℝ) (hf : Differentiable ℝ f)
     {lam : ℝ} {u : H} (hu : A u = lam • u) :
     realOperatorCfc b f A u = f lam • u := by
@@ -271,7 +273,8 @@ private theorem real_cfc_eigen {ι : Type*} (b : HilbertBasis ι ℝ H)
     rw [map_sub, heq, sub_self, norm_zero]
   exact norm_eq_zero.mp (by simpa only [e, hilbertRealInclusion_norm] using hn)
 
-private theorem inverse_heat_differentiable (t : ℝ) : Differentiable ℝ (inverseHeat t) := by
+/-- The extended inverse-heat multiplier is differentiable in its spectral variable. -/
+theorem inverse_heat_differentiable (t : ℝ) : Differentiable ℝ (inverseHeat t) := by
   exact (expNegInvGlue.contDiff (n := 1)).differentiable (by norm_num) |>.comp
     (differentiable_id.div_const t)
 

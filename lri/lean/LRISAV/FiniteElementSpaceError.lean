@@ -513,9 +513,9 @@ private theorem finite_element_trajectory_uniform {T C L₀ : ℝ}
     simpa only [mul_assoc] using hphys.2.2.1 a v
   have hLady (a : massSpace J K) : M.velocity4 (D a) ^ 2 ≤ C * ‖a‖ * ‖D a‖ := by
     simpa only [D, energyCoordinate_coe] using M.ladyzhenskaya (D a)
-  have hConvection := projectedConvection_bounds J K hJ M.fortin M.graphRegularity M.supNorm
+  have hConvection := projectedConvection_bounds J K hJ M.graphRegularity M.supNorm
     M.grad4 M.velocity4 raw M.mesh_pos hC₀ M.graph_nonneg M.stokes_regularity
-    M.fortin_energy2 M.inverse_energy M.cell_gradients M.continuous_gn M.interp_energy
+    M.ritz_energy_approximation M.inverse_energy M.cell_gradients M.continuous_gn M.interp_energy
     hprod₁ hprod₄ htri hLady
   have hA (v : massSpace J K) : ⟪A v, v⟫ = 1 * ‖D v‖ ^ 2 := by
     simpa only [one_mul] using massStokes_inner_self J K hJ v
@@ -531,8 +531,8 @@ private theorem finite_element_trajectory_uniform {T C L₀ : ℝ}
         massEquiv J K hJ (massProjection J K hJ (continuousInverse J f₀)) :=
       (LinearEquiv.apply_symm_apply _ _).symm
     rw [heq, show A = massStokes J K hJ from rfl, massStokes_massEquiv]
-    exact (initial_discrete_graph_bound J K hJ M.fortin M.graphRegularity M.mesh_pos
-      hC₀ hC₀ hC₀ M.inverse_energy M.fortin_energy2 M.stokes_regularity f₀).trans
+    exact (initial_discrete_graph_bound J K hJ M.graphRegularity M.mesh_pos
+      hC₀ hC₀ hC₀ M.inverse_energy M.ritz_energy_approximation M.stokes_regularity f₀).trans
       ((mul_le_mul_of_nonneg_left hf₀ hCi).trans (le_add_of_nonneg_left hL₀))
   have data := hbound A B D U hA hSkew hConvection.1 hConvection.2.1 hConvection.2.2 hU hm₀ ha₀
   exact fun t ht => ⟨(data.1 t ht).1, (data.1 t ht).2.2.1⟩
@@ -610,7 +610,7 @@ theorem finite_element_space_error {T C L₀ Mref : ℝ}
   have hProj : P * Kh = Kh := mass_projection_discrete_inverse J K
   have hP : ‖P‖ ≤ 1 := (massSpace J K).starProjection_norm_le
   have hDelta : ‖Kh - Ka‖ ≤ Ck * h ^ 2 := stokes_inverse_approximation J K
-    mesh.fortin mesh.graphRegularity mesh.mesh_pos.le hC₀ hC₀ mesh.fortin_energy2 mesh.stokes_regularity
+    mesh.graphRegularity mesh.mesh_pos.le hC₀ hC₀ mesh.ritz_energy_approximation mesh.stokes_regularity
   have hEh₀ : Eh 0 = P := ambient_galerkin_flow_zero J K hJ
   have hE₀ : E 0 = 1 := by simp [E, continuousStokesFlow]
   have hEhEq (s : ℝ) (hs : 0 < s) : Eh s = realOperatorCfc b (inverseHeat s) Kh :=
@@ -723,9 +723,8 @@ theorem finite_element_space_error {T C L₀ Mref : ℝ}
       (mul_le_mul hRev (ha t ht).2.2.1 (norm_nonneg _) (by positivity)).trans_eq (by ring)
   have gradientRitz : ‖ref.velocity t - K.starProjection (ref.velocity t)‖ ≤ C ^ 2 * Mr * h := by
     rw [ref.reconstruction t ht]
-    have hApprox := projection_error_le K (J.adjoint (ref.stokes t)) (mesh.fortin (J.adjoint (ref.stokes t))).property
     calc
-      _ ≤ _ := hApprox.trans (mesh.fortin_energy2 (ref.stokes t))
+      _ ≤ _ := mesh.ritz_energy_approximation (ref.stokes t)
       _ ≤ C * h * (C * Mr) := mul_le_mul_of_nonneg_left
         ((mesh.stokes_regularity (ref.stokes t)).trans (mul_le_mul_of_nonneg_left (ha t ht).2.2.1 hC₀))
         (mul_nonneg hC₀ mesh.mesh_pos.le)

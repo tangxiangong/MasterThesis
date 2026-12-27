@@ -87,7 +87,7 @@ theorem uncoupled_regular_estimate {ν γ M R : ℝ} (hν : 0 < ν) (hγ : 0 < �
   have provisional j (hj : j ≤ N) (past : ∀ i < j, ∀ l ≤ i+1, ‖J.symm (U l)‖ ≤ B) :
       max (E j) (E (j+1)+∑ i ∈ Finset.range j, diss i) ≤ Z B*τ^4*(q j)^2 := by
     have sub : RegularSteps j w U s S k r β ν γ (stiffnessForm J) b rv rs :=
-      ⟨fun i hi => data.numerical i (hi.trans_le hj), fun i hi => data.velocity i (hi.trans_le hj),
+      ⟨fun i hi => data.numericalScalar i (hi.trans_le hj), fun i hi => data.velocity i (hi.trans_le hj),
        fun i hi => data.scalar i (hi.trans_le hj)⟩
     have result := regular_history_estimate w U s S k r β ρ fac (stiffnessForm J) b
       (fun z => ‖J.symm z‖) rv rs hν hγ sub (fun _ => norm_nonneg _) (stiffnessForm_norm J)

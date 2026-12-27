@@ -1,5 +1,4 @@
-import LRISAV.FiniteElementSpaceError
-import LRISAV.GradientConclusions
+import LRISAV.FiniteElementGradients
 import LRISAV.DirichletSpace
 import LRISAV.SpectralGalerkin
 import LRISAV.CompactSpectrum
@@ -16,8 +15,8 @@ open scoped ENNReal
 estimates on the whole uniform grid. The constants are selected before
 the spaces, the mesh size, the step count and the filter placement. The
 exact solution and the physical finite elements share their weak form.
-The time and space errors are derived separately on the Galerkin
-trajectory selected by the time theorem. -/
+These are the all-step conclusions of `dirichlet_sav_gradient_dissipation`,
+which uses the same Galerkin trajectory for the time and space errors. -/
 theorem dirichlet_sav_error {T C L₀ Mref : ℝ}
     (hT : 0 < T) (hC : 1 ≤ C) (hL₀ : 0 ≤ L₀) (hMref : 0 ≤ Mref) :
     ∃ Cv ≥ 0, ∃ Cs ≥ 0, ∀ {V H E ι : Type}
@@ -38,28 +37,13 @@ theorem dirichlet_sav_error {T C L₀ Mref : ℝ}
           ‖(v n : H) - J (exactSol.velocity t)‖ ≤ Cv*(τ+h^2) ∧
           |S n - Real.exp (-t/T)| ≤ Cs*τ ∧
           |S n / Real.exp (-t/T) - 1| ≤ Real.exp 1 * Cs * τ := by
-  obtain ⟨Ct, ht₀, time⟩ := finite_element_sav_temporal (β := 3/4) hT hC hL₀ (by norm_num) (by norm_num)
-  obtain ⟨Cx, hx₀, Cg, _, space⟩ := finite_element_space_error hT.le hC hL₀ hMref
-  refine ⟨Ct+Cx, add_nonneg ht₀ hx₀, Ct, ht₀, ?_⟩
+  obtain ⟨Cv, hCv, Ct, hCt, _, _, _, _, _, _, _, _, _, _, bounds⟩ :=
+    dirichlet_sav_gradient_dissipation hT hC hL₀ hMref
+  refine ⟨Cv, hCv, Ct, hCt, ?_⟩
   intro V H E ι _ _ _ _ _ _ _ _ _ _ μ J K _ hJ i h b f₀ mesh exactSol compat hf hu
-    j v S N τ hτ hgrid hv hs hstep n hn
-  obtain ⟨U, hU₀, hU, numerical⟩ := time mesh f₀ hf hu
-  have hnum := numerical j v S N τ hτ hgrid hv hs hstep n hn
-  let t := (n : ℝ)*τ
-  have ht : t ∈ Icc 0 T := ⟨mul_nonneg (Nat.cast_nonneg _) hτ.le,
-    (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hn) hτ.le).trans hgrid⟩
-  have hx := (space b f₀ mesh exactSol compat U hf hu hU₀ hU t ht).1
-  have hvel : ‖v n - U t‖ ≤ Ct*τ := (le_add_of_nonneg_right (abs_nonneg _)).trans hnum
-  have hscalar : |S n - Real.exp (-t/T)| ≤ Ct*τ := by
-    have hh := (le_add_of_nonneg_left (norm_nonneg _)).trans hnum
-    simpa only [savError, exact_scalar_at_grid_time, t] using hh
-  refine ⟨?_, hscalar, ?_⟩
-  · calc
-      _ ≤ ‖(v n : H) - U t‖ + ‖(U t : H) - J (exactSol.velocity t)‖ :=
-        norm_sub_le_norm_sub_add_norm_sub _ _ _
-      _ ≤ Ct*τ + Cx*h^2 := add_le_add hvel hx
-      _ ≤ _ := by nlinarith only [mul_nonneg ht₀ (sq_nonneg h), mul_nonneg hx₀ hτ.le]
-  · simpa only [mul_assoc] using normalized_scalar_error hT ht.1 ht.2 hscalar
+    j v S N τ hτ hgrid hv hs hstep
+  obtain ⟨_, _, _, numerical⟩ := bounds mesh exactSol compat hf hu
+  exact (numerical j v S N τ hτ hgrid hv hs hstep).1
 
 set_option maxHeartbeats 1200000 in
 /-- Physical form of the nodal estimates for both variants given the

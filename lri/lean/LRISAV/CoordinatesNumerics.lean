@@ -298,8 +298,8 @@ theorem benchmark_initial_load_degree (w z : ℝ → ℝ → ℝ)
     (natDegree_derivative_le _).trans (Nat.sub_le_sub_right hy 1)
   have h₁ : HasCellDegree (fun x y => (benchmarkInitialVelocity x y).1) 5 3 :=
     separable_cell_degree _ _ hx hy'
-  have h₂ : HasCellDegree (fun x y => (benchmarkInitialVelocity x y).2) 4 4 :=
-    by simpa only [benchmarkInitialVelocity, eval_neg] using
+  have h₂ : HasCellDegree (fun x y => (benchmarkInitialVelocity x y).2) 4 4 := by
+    simpa only [benchmarkInitialVelocity, eval_neg] using
       separable_cell_degree _ _ (natDegree_neg_le_of_le hx') hy
   exact cellDegree_add (cellDegree_weaken (cellDegree_mul h₁ hw) (by decide) (by decide))
     (cellDegree_weaken (cellDegree_mul h₂ hz) (by decide) (by decide))
@@ -583,12 +583,124 @@ private theorem hermite_dof_eq {m : ℕ} (i : HermiteDOF m) (k : Fin (m - 1)) (b
   · rintro rfl
     exact ⟨rfl, rfl⟩
 
+private theorem uniformHermite_cardinal {m : ℕ} (hm : 0 < m)
+    (i : HermiteDOF m) (k : Fin (m - 1)) :
+    uniformHermiteValue m i (uniformGrid m (k.val + 1)) = (if i = (k, 0) then 1 else 0) ∧
+    uniformHermiteSlope m i (uniformGrid m (k.val + 1)) =
+      (if i = (k, 1) then (m : ℝ) else 0) := by
+  have hk : k.val + 1 < m := by omega
+  have hx : uniformGrid m (k.val + 1) ∈
+      Icc (uniformGrid m (k.val + 1)) (uniformGrid m (k.val + 1 + 1)) :=
+    ⟨le_rfl, (uniformGrid_strict hm).monotone (Nat.le_succ _)⟩
+  constructor
+  · rw [(uniformHermite_closed_pieces hm i).1 _ hk hx]
+    change (uniformHermiteCardinalPiece m i (k.val + 1)).eval (uniformGrid m (k.val + 1)) = _
+    rw [(uniformHermiteCardinalPiece_at_nodes hm i (k.val + 1)).1]
+    simp only [hermite_dof_eq i k 0]
+  · rw [(uniformHermite_closed_pieces hm i).2 _ hk hx]
+    change (uniformHermiteCardinalPiece m i (k.val + 1)).derivative.eval (uniformGrid m (k.val + 1)) = _
+    rw [(uniformHermiteCardinalPiece_at_nodes hm i (k.val + 1)).2.2.1]
+    simp only [hermite_dof_eq i k 1, mul_ite, mul_one, mul_zero]
+
+private theorem tensorField_cardinal {ι κ : Type*} [Fintype ι] [Fintype κ]
+    [DecidableEq ι] [DecidableEq κ]
+    (c : Matrix ι κ ℝ) (a : ι → ℝ → ℝ) (b : κ → ℝ → ℝ)
+    (x y A B : ℝ) (i₀ : ι) (j₀ : κ)
+    (ha : ∀ i, a i x = if i = i₀ then A else 0)
+    (hb : ∀ j, b j y = if j = j₀ then B else 0) :
+    tensorField c a b x y = c i₀ j₀ * A * B := by
+  unfold tensorField
+  rw [Finset.sum_eq_single i₀]
+  · rw [Finset.sum_eq_single j₀]
+    · simp only [ha i₀, hb j₀, if_true]
+    · intro j _ hj
+      rw [hb, if_neg hj, mul_zero]
+    · simp
+  · intro i _ hi
+    simp only [ha i, if_neg hi, mul_zero, zero_mul, Finset.sum_const_zero]
+  · simp
+
+/-- Assemble the clamped bicubic interpolant from the four interior
+vertex data. The mixed derivative data may be incident-edge averages.
+Reference slopes are scaled by the cell width in each differentiated
+coordinate. Boundary vertex data are zero in the clamped basis. -/
+noncomputable def uniformHermiteInterpolationCoefficients (m : ℕ)
+    (value dx dy dxy : Fin (m - 1) → Fin (m - 1) → ℝ) :
+    Matrix (HermiteDOF m) (HermiteDOF m) ℝ :=
+  fun i j => if i.2 = 0 then
+    if j.2 = 0 then value i.1 j.1 else dy i.1 j.1 / m
+  else
+    if j.2 = 0 then dx i.1 j.1 / m else dxy i.1 j.1 / (m : ℝ) ^ 2
+
+/-- The assembled bicubic interpolant recovers the four prescribed
+physical-coordinate jets at every interior vertex. -/
+theorem uniformHermite_interpolation_jets {m : ℕ} (hm : 0 < m)
+    (value dx dy dxy : Fin (m - 1) → Fin (m - 1) → ℝ) (i j : Fin (m - 1)) :
+    let c := uniformHermiteInterpolationCoefficients m value dx dy dxy
+    let a := uniformHermiteValue m
+    let d := uniformHermiteSlope m
+    let x := uniformGrid m (i.val + 1)
+    let y := uniformGrid m (j.val + 1)
+    tensorField c a a x y = value i j ∧ tensorField c d a x y = dx i j ∧
+      tensorField c a d x y = dy i j ∧ tensorField c d d x y = dxy i j := by
+  intro c a d x y
+  have hm₀ : (m : ℝ) ≠ 0 := ne_of_gt (Nat.cast_pos.mpr hm)
+  have hx₀ (k : HermiteDOF m) := (uniformHermite_cardinal hm k i).1
+  have hx₁ (k : HermiteDOF m) := (uniformHermite_cardinal hm k i).2
+  have hy₀ (k : HermiteDOF m) := (uniformHermite_cardinal hm k j).1
+  have hy₁ (k : HermiteDOF m) := (uniformHermite_cardinal hm k j).2
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [tensorField_cardinal c a a x y 1 1 (i, 0) (j, 0) hx₀ hy₀]
+    simp [c, uniformHermiteInterpolationCoefficients]
+  · rw [tensorField_cardinal c d a x y m 1 (i, 1) (j, 0) hx₁ hy₀]
+    simp [c, uniformHermiteInterpolationCoefficients, hm₀]
+  · rw [tensorField_cardinal c a d x y 1 m (i, 0) (j, 1) hx₀ hy₁]
+    simp [c, uniformHermiteInterpolationCoefficients, hm₀]
+  · rw [tensorField_cardinal c d d x y m m (i, 1) (j, 1) hx₁ hy₁]
+    simp only [c, uniformHermiteInterpolationCoefficients, Fin.isValue,
+      show (1 : Fin 2) ≠ 0 by decide, if_false]
+    field_simp
+
+/-- The reference bicubic interpolant reproduces every quadratic
+polynomial. An incident-edge average of a quadratic's mixed derivative
+returns its constant value, so this is the reproduction property for
+the edge-average data as well as for the classical vertex data. -/
+theorem hermite_reference_reproduces_quadratic
+    (a b c d e f : ℝ) (x y : ℝ) :
+    let p := fun x y : ℝ => a + b * x + c * y + d * x ^ 2 + e * x * y + f * y ^ 2
+    let px := fun x y : ℝ => b + 2 * d * x + e * y
+    let py := fun x y : ℝ => c + e * x + 2 * f * y
+    let coeff : Matrix (Fin 4) (Fin 4) ℝ :=
+      ![![p 0 0, py 0 0, p 0 1, py 0 1], ![px 0 0, e, px 0 1, e],
+        ![p 1 0, py 1 0, p 1 1, py 1 1], ![px 1 0, e, px 1 1, e]]
+    tensorField coeff (fun i => (hermiteBasis i).eval) (fun i => (hermiteBasis i).eval) x y =
+      p x y := by
+  norm_num [tensorField, Fin.sum_univ_succ, hermiteBasis]
+  ring
+
 /-- The velocity space reconstructed from the tensor products of the
 clamped uniform-grid Hermite basis. -/
 noncomputable def uniformHermiteVelocitySpace (m : ℕ) :
     Submodule ℝ (Icc (0 : ℝ) 1 → Icc (0 : ℝ) 1 → ℝ × ℝ) :=
   LinearMap.range (tensorCurlMap (uniformHermiteValue m) (uniformHermiteSlope m)
     (uniformHermiteValue m) (uniformHermiteSlope m))
+
+instance (m : ℕ) : FiniteDimensional ℝ (uniformHermiteVelocitySpace m) := by
+  unfold uniformHermiteVelocitySpace
+  exact LinearMap.finiteDimensional_range _
+
+/-- The rotated gradient of the clamped Hermite interpolant belongs to
+the same finite element space used by the numerical discretization. -/
+theorem uniformHermite_interpolant_curl_mem (m : ℕ) (c : Matrix (HermiteDOF m) (HermiteDOF m) ℝ) :
+    tensorCurlMap (uniformHermiteValue m) (uniformHermiteSlope m)
+      (uniformHermiteValue m) (uniformHermiteSlope m) c ∈ uniformHermiteVelocitySpace m :=
+  ⟨c, rfl⟩
+
+/-- Return the rotated gradient of a clamped Hermite interpolant in the
+conforming velocity space, given its dimensionless nodal coefficients. -/
+noncomputable def uniformHermiteInterpolantCurl (m : ℕ)
+    (c : Matrix (HermiteDOF m) (HermiteDOF m) ℝ) : uniformHermiteVelocitySpace m :=
+  ⟨_, uniformHermite_interpolant_curl_mem m c⟩
 
 /-- The uniform-grid clamped Hermite space reconstructed by the numerical
 experiment has exactly `4 * (m - 1)^2` independent velocity coefficients. -/
@@ -608,24 +720,9 @@ theorem uniformHermiteVelocitySpace_dimension (m : ℕ) (hm : 0 < m) :
       (uniformHermite_closed_pieces hm i).1 (uniformHermite_closed_pieces hm i).2).2 x
     simpa only [hs, he] using h
   · intro i k
-    have h := (uniformHermite_closed_pieces hm i).1 _ (hx k)
-      (show uniformGrid m (k.val + 1) ∈ Icc (uniformGrid m (k.val + 1)) (uniformGrid m (k.val + 1 + 1))
-        from ⟨le_rfl, hgrid.monotone (Nat.le_succ _)⟩)
-    dsimp only [node]
-    rw [h]
-    change (uniformHermiteCardinalPiece m i (k.val + 1)).eval (uniformGrid m (k.val + 1)) = _
-    rw [(uniformHermiteCardinalPiece_at_nodes hm i (k.val + 1)).1]
-    simp only [hermite_dof_eq i k 0]
+    exact (uniformHermite_cardinal hm i k).1
   · intro i k
-    have h := (uniformHermite_closed_pieces hm i).2 _ (hx k)
-      (show uniformGrid m (k.val + 1) ∈ Icc (uniformGrid m (k.val + 1)) (uniformGrid m (k.val + 1 + 1))
-        from ⟨le_rfl, hgrid.monotone (Nat.le_succ _)⟩)
-    dsimp only [node]
-    rw [h]
-    change (uniformHermiteCardinalPiece m i (k.val + 1)).derivative.eval
-      (uniformGrid m (k.val + 1)) = _
-    rw [(uniformHermiteCardinalPiece_at_nodes hm i (k.val + 1)).2.2.1]
-    simp only [hermite_dof_eq i k 1, mul_ite, mul_one, mul_zero]
+    exact (uniformHermite_cardinal hm i k).2
   · intro i
     exact (uniformHermite_clamped hm i).1.1
 

@@ -7,11 +7,12 @@ open scoped RealInnerProductSpace BigOperators
 
 set_option maxHeartbeats 1600000 in
 /-- Nodal and explicit-load bounds from the already established mass
-error. Constants are chosen before the spaces and the mesh. Startups
-are estimated separately; no pointwise bound on A Uⁿ is needed. -/
+error. The regular-step weight uses node comparability for every grading
+exponent. Startup is controlled separately by the stated step bounds.
+Constants are chosen before the spaces and the mesh. -/
 theorem uniform_strong_inputs (T ν K E M Cinv Cδ G D R P α : ℝ)
     (hT : 0 < T) (hν : 0 ≤ ν) (hK : 0 ≤ K) (he : 0 ≤ E) (hm : 0 ≤ M)
-    (hI : 0 ≤ Cinv) (hd : 0 ≤ Cδ) (hR : 0 ≤ R) (hG : 0 ≤ G) (hα : 3/4 < α) :
+    (hI : 0 ≤ Cinv) (hd : 0 ≤ Cδ) (hR : 0 ≤ R) :
     ∃ C ≥ 0, ∀ {H V : Type} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
       [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
       (N : ℕ) (h τ : ℝ) (t : ℕ → ℝ) (J : H ≃L[ℝ] V)
@@ -137,8 +138,7 @@ theorem uniform_strong_inputs (T ν K E M Cinv Cδ G D R P α : ℝ)
     have point := load_of_extrapolation J b X Y hν hK hZ (by positivity) hp
       space g.1 g.2.1 g.2.2 ed ed1 edA qc
     simpa only [stepLoad,history,if_neg (by omega : ¬i+2<2),regRatio,regK,Y,predictor,C₂] using point
-  have budgets := mesh_budgets mesh (fun _ => 0) 0 1 le_rfl hG hτ hα hT (fun i _ => by simp)
-  have weight := (budgets N le_rfl).2
+  have weight := mesh_gronwall_budget mesh 1 hT N le_rfl
   have convsum := Finset.sum_le_sum (s := Finset.range N) (fun i hi =>
     mul_le_mul_of_nonneg_left (cn i (Finset.mem_range.mp hi))
       (sub_nonneg.mpr (mesh.increasing (by omega : i+2 < i+3)).le))

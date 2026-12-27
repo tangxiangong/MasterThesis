@@ -1,4 +1,4 @@
-// Self-contained English manuscript. No external packages, images, or bibliography files.
+// All numerical tables read the verified CSV files in DirichletLRISAV/results/.
 // Compile: typst compile lri_sav_error_analysis.typ
 #let title-lines = (
   "First-Order Velocity Error Bounds for Two",
@@ -75,34 +75,34 @@
 
 = Introduction and main result
 
-We analyze the two time discretizations proposed in Section 7.2.4 of Tang’s thesis for the unforced two-dimensional Navier–Stokes equations with no-slip boundary data.#cite(1) Each couples a Stokes semigroup step to a scalar auxiliary variable (SAV). At a velocity $v$, LRIa uses $E_tau B(v,v)$ and LRIb uses $B(E_tau v,E_tau v)$, where $E_tau$ is the Stokes semigroup over one time step. This difference affects the boundary regularity of the numerical nodes. We show that both placements nevertheless give first-order velocity convergence in the nodal $L^2$ norm, uniformly in the finite element mesh.
+We analyze two time discretizations of the unforced two-dimensional Navier–Stokes equations with no-slip boundary data. Each couples a Stokes semigroup step to a scalar auxiliary variable (SAV). At a velocity $v$, LRIa uses $E_tau B(v,v)$ and LRIb uses $B(E_tau v,E_tau v)$, where $E_tau$ is the Stokes semigroup over one time step. This difference affects the boundary regularity of the numerical nodes. We show that both placements nevertheless give first-order velocity convergence in the nodal $L^2$ norm, uniformly in the finite element mesh.
 
-The essential change in the analysis is to estimate the accumulated consistency error. Under Dirichlet conditions, a projected convection field need not have zero tangential trace. A strong local defect bound of order $tau^2$ is therefore an inappropriate starting assumption for a general smooth no-slip solution. On each spectral component the Stokes semigroup is decreasing. For a constant force, the rectangle rule therefore has a total error of at most one time step times the force norm. Summation by parts extends this estimate to forces of bounded variation. The equation supplies that variation for $u_0 in D(A)$.
+The essential change in the analysis is to estimate the accumulated consistency error. Under Dirichlet conditions, a projected convection field need not have zero tangential trace. For both methods the appendix gives smooth initial data for which the first velocity error divided by $tau^2$ is unbounded even in the energy-dual norm. On each spectral component the Stokes semigroup is decreasing. For a constant force, the rectangle rule therefore has a total error of at most one time step times the force norm. The same estimate for a force switched on at an arbitrary time controls the contribution of the force derivative. The equation supplies that variation for $u_0 in D(A)$.
 
 The two nonlinear evaluation stages, $v^n$ for LRIa and $E_tau v^n$ for LRIb, obey the same velocity recursion. We compare both with the unfiltered solution at $t_n$. The extra filter in LRIb contributes an initial error of order $tau$. A single estimate in $L^2$ then suffices. Smoothing over the last step gives the stage bounds used in that estimate, and the explicit velocity formula recovers the LRIb node.
 
 #block(breakable: false)[
   #statement[Theorem A (principal fully discrete conclusion)][
-    Consider the two-dimensional unforced Dirichlet problem below with $u_0 in D(A)$. Let the finite element spaces satisfy @v3-sp-fortin-commute and @v3-sp-fortin-bounds on a shape-regular, quasiuniform mesh, and assume the Dirichlet Stokes estimate @v3-stokes-h2. Initialize either LRI-SAV variant by $v_h^0=P_h u_0$, $S_h^0=1$. Then
+    Consider the two-dimensional unforced Dirichlet problem below with $u_0 in D(A)$. Let the finite element spaces satisfy the conformity and approximation assumptions in @v3-sp-kernel on a shape-regular, quasiuniform mesh, and assume the Dirichlet Stokes estimate @v3-stokes-h2. Initialize either LRI-SAV variant by $v_h^0=P_h u_0$, $S_h^0=1$. Then
     $
       max_(0<=n<=N)norm(v_h^n-u(t_n))<=C(tau+h^2),
       quad max_(0<=n<=N)abs(S_h^n-exp(-t_n/T))<=C tau.
     $ <v3-main-error>
-    The constant is independent of $h$, $tau=T/N$, and $N$. There is no time-step/mesh-ratio condition. The viscosity is fixed and positive. Each method also satisfies the exact unconditional energy identity proved below.
+    The constant is independent of $h$, $tau=T/N$, and $N$. There is no time-step/mesh-ratio condition. Each method also satisfies the exact unconditional energy identity proved below.
   ]
 ]
 
 The spatial velocity estimate @v3-sp-spatial-error supplies the $h^2$ term. The accumulated-defect estimate uses the time variation of the projected force in $L^2$. The spatial argument uses $H^2$ Stokes regularity and an elementwise average of the reconstructed gradient.
 
-The gradient conclusions are stated separately. For LRIa, the nodal gradient error is $O(tau^(1/2)+h)$. For both methods this order holds for the gradient of $E_h (tau)v_h^(n-1)$. For LRIb, a full no-slip finite element node need not have a uniform $H^1$ limit as $h$ tends to zero with $tau$ fixed. Appendix A establishes this obstruction by exhibiting smooth initial data for which the first continuous LRIb node has nonzero weak tangential trace.
+The gradient conclusions are stated separately. For LRIa, the nodal gradient error is $O(tau^(1/2)+h)$. For both methods this order holds for the gradient of $E_h (tau)v_h^(n-1)$. For LRIb, a full no-slip finite element node need not have a uniform $H^1$ limit as $h$ tends to zero with $tau$ fixed. The appendix establishes this obstruction by exhibiting smooth initial data for which the first continuous LRIb node has nonzero weak tangential trace.
 
-Related low-regularity constructions and their motivation are described by Li, Ma, and Schratz.#cite(2) Their semi-implicit nonlinear update differs from the two SAV methods studied here. The proof below analyzes the latter directly. The SAV construction itself is consistent with the general framework of Shen, Xu, and Yang.#cite(3)
+Related low-regularity constructions and their motivation are described by Li, Ma, and Schratz.#cite(1) Their semi-implicit nonlinear update differs from the two SAV methods studied here. The auxiliary variable follows the general construction of Shen, Xu, and Yang.#cite(2) Ma obtained second-order time convergence for a different energy-stable integrator on a periodic domain under a uniform $H^4$ bound.#cite(3) Here the no-slip boundary makes the position of the Stokes filter decisive for the gradient error, even when the initial velocity is polynomial.
 
 = Dirichlet problem and notation
 
-Let $Omega subset RR^2$ be a bounded convex polygon on which the stationary Dirichlet Stokes problem has $H^2$ regularity. The time-only argument also applies on a smooth bounded domain having that estimate. Fix $nu>0$ and a final time $T>0$. We consider
+Let $Omega subset RR^2$ be a bounded convex polygon on which the stationary Dirichlet Stokes problem has $H^2$ regularity. The time-only argument also applies on a smooth bounded domain having that estimate. Fix a final time $T>0$. We consider
 $
-  partial_t u-nu Delta u+(u dot nabla)u+nabla p & =0,
+  partial_t u-Delta u+(u dot nabla)u+nabla p & =0,
                                                   quad nabla dot u=0, && "in" Omega times (0,T], \
                                               u & =0,                 && "on" partial Omega times (0,T], \
                                            u(0) & =u_0.               &&
@@ -111,7 +111,7 @@ All norms and inner products without subscripts are the ordinary, unnormalized $
 $
   H & ={v in L^2 (Omega)^2:nabla dot v=0, quad v dot n=0 "weakly on" partial Omega}, \
   V & =H_0^1 (Omega)^2 inter H, \
-  A & =-nu bb(P)Delta, quad D(A)=H^2 (Omega)^2 inter V,
+  A & =-bb(P)Delta, quad D(A)=H^2 (Omega)^2 inter V,
 $ <v3-spaces>
 where $bb(P)$ is the orthogonal Leray projection onto $H$. We assume the Stokes estimate
 $
@@ -119,9 +119,9 @@ $
 $ <v3-stokes-h2>
 The positive, self-adjoint operator $A$ has $D(A^(1/2))=V$, and
 $
-  norm(A^(1/2)v)^2=nu norm(nabla v)^2, quad E(t)=exp(-t A).
+  norm(A^(1/2)v)^2=norm(nabla v)^2, quad E_t=E(t)=exp(-t A).
 $ <v3-stokes-half>
-Its positive spectral lower bound permits homogeneous graph norms. Constants may depend on $nu$, $Omega$, $T$, the initial data, and the fixed mesh-family constants. They are not claimed to remain bounded as $nu$ tends to zero.
+Its positive spectral lower bound permits homogeneous graph norms. Constants may depend on $Omega$, $T$, the initial data, and the fixed mesh-family constants.
 
 For $a,b,c in V$, define the trilinear form below. The displayed $H$-valued formula for $B$ applies when $(a dot nabla)b in L^2$, in particular when $a in V inter L^infinity$.
 $
@@ -133,7 +133,7 @@ $
   u_t+A u+F=0, \
   u(t+tau)=E(tau)u(t)-integral_0^tau E(tau-r)F(t+r) dif r.
 $ <v3-mild>
-The analysis does not identify $A bb(P)f$ with $-nu bb(P)Delta f$ for an arbitrary smooth field $f$: membership in the generator domain must first be checked. No such identification is needed in the proof.
+The analysis does not identify $A bb(P)f$ with $-bb(P)Delta f$ for an arbitrary smooth field $f$: membership in the generator domain must first be checked. No such identification is needed in the proof.
 
 We take $u_0 in D(A)$ throughout. We estimate the velocity and auxiliary scalar. Estimating the pressure would also require a pressure recovery procedure.
 
@@ -146,7 +146,7 @@ Let $t_n=n tau$, $tau=T/N$, and $s(t)=exp(-t/T)$, so that $s_n=s(t_n)>0$ and $s_
 
 For a finite element realization, take $V_h subset V$, and define the orthogonal projector $P_h:L^2 (Omega)^2 arrow V_h$ and the discrete operators by
 $
-        (A_h v_h,chi_h) & =nu(nabla v_h, nabla chi_h), \
+        (A_h v_h,chi_h) & =(nabla v_h, nabla chi_h), \
   (B_h (a_h,b_h),chi_h) & =b(a_h,b_h,chi_h), quad chi_h in V_h, \
                 E_h (t) & =exp(-t A_h).
 $ <discrete-operators>
@@ -165,7 +165,7 @@ $
 $ <both-schemes>
 The force choices in @both-filters define LRIa-SAV and LRIb-SAV, respectively. A standard initialization is $S^0=1$ and, in finite elements, $v_h^0=P_h u_0$.
 
-Both fully discrete updates belong to $V_h subset H_0^1 (Omega)^2$. In continuous space $E_tau:H arrow D(A)$ for $tau>0$. Beginning with $u_0 in D(A)$, the LRIa update stays in $D(A)$ by induction. For LRIb, $w_n in D(A)$ whenever $v^(n-1) in H$. Hence both force formulas are $H$-valued at every step. The continuous LRIb node belongs to $H$ and may have nonzero tangential trace, as shown in Appendix A.
+Both fully discrete updates belong to $V_h subset H_0^1 (Omega)^2$. In continuous space $E_tau:H arrow D(A)$ for $tau>0$. Beginning with $u_0 in D(A)$, the LRIa update stays in $D(A)$ by induction. For LRIb, $w_n in D(A)$ whenever $v^(n-1) in H$. Hence both force formulas are $H$-valued at every step. The continuous LRIb node belongs to $H$ and may have nonzero tangential trace, as shown in the appendix.
 
 == Scalar elimination and unique solvability
 
@@ -230,36 +230,29 @@ The solvability and energy identities above remain valid, and LRIb scalar positi
 
 == Finite element hypotheses
 
-Let $X_h subset H_0^1 (Omega)^2$ and $Q_h subset L_0^2 (Omega)$ be fixed-degree finite element spaces on a shape-regular, quasiuniform mesh of size $h$. Assume
+On a shape-regular, quasiuniform mesh of size $h$ let $V_h$ consist of conforming piecewise polynomials of bounded degree. We require only
 $
-  nabla dot X_h subset Q_h, quad
-  nabla dot Pi_h v=P_(Q_h) (nabla dot v),
-$ <v3-sp-fortin-commute>
-where $P_(Q_h)$ is the $L^2$ projection onto $Q_h$. On zero-trace fields of the indicated regularity, the Fortin map $Pi_h:H_0^1 (Omega)^2 arrow X_h$ satisfies
-$
-  norm(v-Pi_h v)+h norm(nabla(v-Pi_h v))<=C h^s norm(v)_(H^s), quad s=1,2.
-$ <v3-sp-fortin-bounds>
-Define
-$
-  V_h={v_h in X_h:(nabla dot v_h,q_h)=0 quad "for all" quad q_h in Q_h}.
+  V_h subset V, quad
+  inf_(z_h in V_h) norm(nabla(v-z_h))<=C h norm(v)_(H^2)
+  quad (v in D(A)).
 $ <v3-sp-kernel>
-The inclusion in @v3-sp-fortin-commute implies $V_h subset V$ and $Pi_h V subset V_h$. Thus every velocity in $V_h$ is exactly divergence-free and satisfies the full zero trace. Ordinary continuous-pressure Taylor–Hood and MINI spaces do not automatically realize this inclusion; the selected family must satisfy @v3-sp-fortin-commute and @v3-sp-fortin-bounds. Stable exactly divergence-free constructions on barycentric refinements are discussed in reference #cite(4).
+This formulation covers both mixed and streamfunction constructions. For example, let $X_h subset H_0^1 (Omega)^2$, $Q_h subset L_0^2 (Omega)$, and let $V_h$ be the kernel of the discrete divergence. If $nabla dot X_h subset Q_h$, then testing with the divergence itself gives $V_h subset V$. A divergence-preserving Fortin map with first-order gradient approximation on $D(A)$ supplies the second condition. See Guzmán and Neilan for exactly divergence-free elements on barycentric refinements.#cite(4) The discrete kernels of ordinary continuous-pressure Taylor–Hood and MINI pairs generally have only weak divergence freedom. Section 7 verifies @v3-sp-kernel directly for the streamfunction elements used in the experiments.
 
 Let $P_h:L^2 (Omega)^2 arrow V_h$ be the orthogonal $L^2$ projection. Define the discrete Stokes and convection operators by
 $
-        (A_h v_h,w_h) & =nu(nabla v_h, nabla w_h), \
+        (A_h v_h,w_h) & =(nabla v_h, nabla w_h), \
   (B_h (a_h,b_h),w_h) & =((a_h dot nabla)b_h,w_h), quad a_h,b_h,w_h in V_h.
 $ <v3-sp-operators>
-The divergence correction in the skew convection form vanishes on $V_h$. In particular, $(B_h (a_h,b_h),b_h)=0$. The ordinary $L^2$ inner product is used throughout. All constants below may depend on the fixed viscosity, domain, final time, and mesh regularity, but are independent of $h$.
+The divergence correction in the skew convection form vanishes on $V_h$. In particular, $(B_h (a_h,b_h),b_h)=0$. The ordinary $L^2$ inner product is used throughout. All constants below may depend on the domain, final time, and mesh regularity, but are independent of $h$.
 
 == Projection estimates and discrete Sobolev inequalities
 
 Define the Stokes projection $R_h:V arrow V_h$ by
 $
-  nu(nabla R_h v, nabla w_h)=nu(nabla v, nabla w_h), quad w_h in V_h.
+  (nabla R_h v, nabla w_h)=(nabla v, nabla w_h), quad w_h in V_h.
 $ <v3-sp-ritz>
 #statement[Lemma (projection and inverse estimates)][
-  The Fortin approximation properties and stationary Stokes regularity imply
+  Condition @v3-sp-kernel and stationary Stokes regularity imply
   $
     norm(v-R_h v)+h norm(nabla(v-R_h v))<=C h^2 norm(v)_(H^2),
     quad v in D(A),
@@ -275,18 +268,16 @@ $ <v3-sp-ritz>
   $ <v3-sp-inverse>
 ]
 #proof[
-  Orthogonality and the Fortin approximation give the $H^1$ part of @v3-sp-ritz-error. For $e=v-R_h v$, solve $A z=e$. Exact divergence freedom and Stokes regularity yield
+  Orthogonality and @v3-sp-kernel give the gradient estimate. In fact, for any $v in V$, $e=v-R_h v$ belongs to $H$. Solve $A z=e$ and use Ritz orthogonality again,
   $
-    norm(e)^2=nu(nabla e, nabla(z-Pi_h z))
-    <=C h norm(nabla e)norm(e),
+    norm(e)^2=(nabla e, nabla(z-R_h z))
+    <=C h norm(nabla e)norm(e).
   $
-  proving the $L^2$ estimate. Since $Pi_h v in V_h$,
-  $P_h v-Pi_h v=P_h (v-Pi_h v)$; hence the inverse inequality and the order-$h$ approximation give
+  Thus $norm(e)<=C h norm(nabla e)$ for all $v in V$, proving @v3-sp-ritz-error when $v in D(A)$. Since $P_h v-R_h v=P_h e$, the inverse inequality yields
   $
-    norm(nabla(P_h v-Pi_h v))
-    <=C h^(-1)norm(v-Pi_h v)<=C norm(v)_(H^1).
+    norm(nabla(P_h v-R_h v))<=C h^(-1)norm(e)<=C norm(nabla v).
   $
-  The case $s=1$ of @v3-sp-fortin-bounds bounds $norm(nabla Pi_h v)$ by $C norm(nabla v)$, proving the first part of @v3-sp-projection-stability. Its second part follows by testing against $V_h$ and integrating by parts. Finally, the variational definition of $A_h$ and the finite element inverse inequality give @v3-sp-inverse.
+  The energy contraction of $R_h$ proves the first part of @v3-sp-projection-stability. Testing against $V_h$ gives the second. Finally, the variational definition of $A_h$ and the finite element inverse inequality give @v3-sp-inverse.
 ]
 
 #block(breakable: false)[
@@ -319,7 +310,7 @@ $ <v3-sp-ritz>
     <=C norm(v_h)^(1/2)b^(1/2).
   $
   The last inequality follows from
-  $nu norm(nabla v_h)^2=(A_h v_h,v_h)<=b norm(v_h)$.
+  $norm(nabla v_h)^2=(A_h v_h,v_h)<=b norm(v_h)$.
 ]
 
 == Uniform bounds for the actual semidiscrete trajectory
@@ -346,7 +337,7 @@ with $u_0 in D(A)$. This trajectory supplies the reference values for temporal e
 #proof[
   Testing @v3-sp-galerkin-ode with $U_h$ yields
   $
-    1/2 dif/(dif t)norm(U_h)^2+nu norm(nabla U_h)^2=0.
+    1/2 dif/(dif t)norm(U_h)^2+norm(nabla U_h)^2=0.
   $ <v3-sp-continuous-energy>
   This identity gives a uniform $L^infinity (0,T;L^2)$ bound and an integrated $H^1$ bound. It also prevents finite-time blow-up of the finite-dimensional ODE.
 
@@ -362,10 +353,10 @@ with $u_0 in D(A)$. This trajectory supplies the reference values for temporal e
 
   Differentiate the finite-dimensional equation, put $w_h=U'_h$, and test with $w_h$. Skew symmetry eliminates $b(U_h,w_h,w_h)$. Ladyzhenskaya's inequality gives
   $
-    1/2 dif/(dif t)norm(w_h)^2+nu norm(nabla w_h)^2 & =-b(w_h,U_h,w_h), \
+    1/2 dif/(dif t)norm(w_h)^2+norm(nabla w_h)^2 & =-b(w_h,U_h,w_h), \
                                 abs(b(w_h,U_h,w_h)) & <=C norm(nabla U_h)norm(w_h)norm(nabla w_h) \
-                                                    & <=nu/2 norm(nabla w_h)^2
-                                                      +C_nu norm(nabla U_h)^2 norm(w_h)^2.
+                                                    & <=1/2 norm(nabla w_h)^2
+                                                      +C norm(nabla U_h)^2 norm(w_h)^2.
   $ <v3-sp-differentiated-energy>
   The coefficient $norm(nabla U_h)^2$ is uniformly integrable by @v3-sp-continuous-energy. Gronwall's inequality therefore proves
   $
@@ -374,7 +365,7 @@ with $u_0 in D(A)$. This trajectory supplies the reference values for temporal e
   $ <v3-sp-w-bound>
   Testing the Galerkin equation with $U_h (t)$ now yields a pointwise $H^1$ estimate:
   $
-    nu norm(nabla U_h (t))^2
+    norm(nabla U_h (t))^2
     =-(w_h (t),U_h (t))<=norm(w_h (t))norm(U_h (t))<=C.
   $ <v3-sp-pointwise-h1>
   Finally, if $X=norm(A_h U_h (t))$, the equation and discrete Agmon inequality imply
@@ -416,7 +407,7 @@ with $u_0 in D(A)$. This trajectory supplies the reference values for temporal e
       sup_(0<=t<=T)norm(u(t)-U_h (t))<=C h^2, quad
       sup_(0<=t<=T)norm(u(t)-U_h (t))_(H^1)<=C h.
     $ <v3-sp-spatial-error>
-    The constant is uniform in $h$ and may depend on the initial data, domain, viscosity, final time, and mesh regularity.
+    The constant is uniform in $h$ and may depend on the initial data, domain, final time, and mesh regularity.
   ]
 ]
 
@@ -475,7 +466,7 @@ $
 $ <v3-sp-error-transfer>
 The corresponding spatial contribution to an accumulated gradient estimate satisfies
 $
-  (nu tau sum_(n=1)^N norm(nabla(U_h (t_n)-u(t_n)))^2)^(1/2)<=C h.
+  (tau sum_(n=1)^N norm(nabla(U_h (t_n)-u(t_n)))^2)^(1/2)<=C h.
 $ <v3-sp-gradient-transfer>
 Thus the base spatial orders remain $h^2$ and $h$. Using the actual semidiscrete trajectory avoids a residual involving $R_h partial_t u$ and supplies the mesh-independent graph and force-variation estimates needed for the temporal analysis.
 
@@ -524,8 +515,7 @@ Here and below operator bounds on the discrete space are uniform in $h$. In part
   $ <v3-t-a-accumulated-bound>
 ]
 #proof[
-  The mild formula expresses $chi_n$ as the error of the left rectangle rule for $E_(t_n-t) f(t)$. First freeze $f$ at the left endpoint of each interval. Contractivity bounds the error of freezing by $tau integral_0^(t_n) norm(f'(s)) dif s$.
-
+  By the mild formula $chi_n$ is the left rectangle sum minus the integral of $E_(t_n-r) f(r)$.
   For a constant force over $m$ steps, the error operator is
   $
     K_m=tau sum_(j=1)^m E^j-integral_0^(m tau) E_s dif s.
@@ -534,11 +524,18 @@ Here and below operator bounds on the discrete space are uniform in $h$. In part
   $
     0<=-K_m (lambda)<=tau(1-exp(-m tau lambda))<=tau.
   $ <v3-t-rectangle>
-  Thus $norm(K_m)<=tau$ uniformly in $m$. For $f_k=f(t_k)$, write each frozen value as $f_0$ plus its successive increments. The remaining quadrature error is exactly
+  Now switch on a constant force at $s in (t_(j-1),t_j]$. Its error operator is
   $
-    K_n f_0+sum_(k=1)^(n-1) K_(n-k) (f_k-f_(k-1)).
+    D_n (s)=K_(n-j)-integral_s^(t_j) E_(t_n-r) dif r, quad K_0=0.
+  $
+  For $a=exp(-(t_n-t_j) lambda)$, @v3-t-rectangle gives
+  $0<=-D_n (s)(lambda)<=tau(1-a)+(t_j-s)a<=tau$.
+  Writing $f(r)=f_0+integral_0^r f'(s) dif s$ and interchanging integration and summation therefore yields
+  $
+    chi_n &=K_n f_0+integral_0^(t_n) D_n (s) f'(s) dif s, \
+    norm(chi_n)&<=tau lr((norm(f_0)+integral_0^(t_n) norm(f'(s)) dif s)).
   $ <v3-t-abel>
-  Its norm is at most $tau(norm(f_0)+integral_0^(t_n) norm(f'(s)) dif s)$. Together with @v3-t-reference-bounds this proves the lemma. Only time regularity of the force enters.
+  The right side is $O(tau)$ by @v3-t-reference-bounds.
 ]
 
 == Joint velocity and scalar estimate
@@ -645,7 +642,7 @@ $
   $
     max_(0<=n<=N)abs(S_h^n/s_n-1)<=C tau.
   $ <v3-final-coefficient>
-  These bounds hold for $tau=T/N$ without coupling $tau$ to $h$. Their constants may depend on the fixed positive viscosity and the stated data, but not on $h$, $tau$, or $N$.
+  These bounds hold for $tau=T/N$ without coupling $tau$ to $h$. Their constants may depend on the stated data, but not on $h$, $tau$, or $N$.
 ]
 #proof[
   Combine @v3-t-main-theorem for $U=U_h$ with @v3-sp-error-transfer. The exact scalar is the same on every mesh. Multiplication by $s_n^(-1)<=exp(1)$ gives @v3-final-coefficient.
@@ -653,7 +650,7 @@ $
 
 == Valid gradient and dissipation conclusions
 
-Write $e_h^n=v_h^n-U_h (t_n)$ and $w_(h,n)=E_h (tau)v_h^(n-1)$. Gradient statements refer to the ordinary conforming gradient, with viscosity absorbed into the constants below.
+Write $e_h^n=v_h^n-U_h (t_n)$ and $w_(h,n)=E_h (tau)v_h^(n-1)$. Gradient statements refer to the ordinary conforming gradient.
 
 #statement[Proposition (gradient bounds for LRIa nodes and the Stokes semigroup stages of both schemes)][
   Let $0<tau<=tau_0$, where the threshold in the temporal proof is independent of $h$. For LRIa,
@@ -667,22 +664,19 @@ Write $e_h^n=v_h^n-U_h (t_n)$ and $w_(h,n)=E_h (tau)v_h^(n-1)$. Gradient stateme
   In each case the corresponding $l^2$-in-time gradient bound follows with the same rate. These are proved upper bounds; no assertion of optimality of the temporal exponent is made.
 ]
 #proof[
-  Spectral calculus gives
+  For LRIa, $w_(h,n)=E_h (tau)Y_(n-1)$, while for LRIb, $w_(h,n)=Y_(n-1)$.
+  In either case the uniform graph bound on $Y_(n-1)$ and @v3-t-reference-bounds give
+  $norm(A_h (w_(h,n)-U_n))<=C$. Moreover
   $
-    norm(A_h^(1/2)E_h (tau)e_h^(n-1))
-    <=C tau^(-1/2)norm(e_h^(n-1))<=C tau^(1/2).
-  $ <v3-grad-error-smoothing>
-  The semidiscrete mild formula and @v3-sp-force-bv imply
+    norm(w_(h,n)-U_n)
+    <=norm(x_(n-1))+norm((I-E_h (tau))U_(n-1))+norm(U_n-U_(n-1))<=C tau.
   $
-    norm(A_h^(1/2) (E_h (tau)U_h (t_(n-1))-U_h (t_n)))
-    <=C integral_0^tau (tau-r)^(-1/2)dif r<=C tau^(1/2).
-  $ <v3-grad-reference-step>
-  Add the two estimates and the spatial $H^1$ estimate in @v3-sp-spatial-error to obtain @v3-grad-stage.
+  Interpolating gives $norm(A_h^beta (w_(h,n)-U_n))<=C tau^(1-beta)$ for $0<=beta<=1$. Take $beta=1/2$ and add @v3-sp-spatial-error to obtain @v3-grad-stage.
 
   For LRIa, $x_n=e_h^n$, so @v3-t-stage-bound and @v3-sp-spatial-error give @v3-grad-a directly. Summation with weight $tau$ gives the accumulated bounds.
 ]
 
-The threshold in this proposition is independent of the spatial mesh; it introduces no step-to-mesh condition. For LRIb, @v3-grad-stage applies to $w_(h,n)$. Appendix A treats $v_h^n$.
+The threshold in this proposition is independent of the spatial mesh; it introduces no step-to-mesh condition. For LRIb, @v3-grad-stage applies to $w_(h,n)$. The appendix treats $v_h^n$.
 
 We can also bound the accumulated dissipation of the temporal error. Put
 $
@@ -714,7 +708,7 @@ Summing the nodal $O(tau^2)$ bounds over $N=T/tau$ steps proves the second line.
   The continuous bounds in the proof of @v3-sp-spatial-error follow from the spectral Galerkin argument alone. They give @v3-t-reference-bounds with $U=u$. The continuous Agmon inequality gives @v3-t-smoothing, so @v3-t-main-theorem applies with $L=A$ and $cal(B)=B$.
 ]
 
-The corollary estimates the approximation to the no-slip PDE in $L^2$. It does not turn the unmodified LRIb endpoint formula into a full zero-trace continuous-space method. Appendix A gives a precise reason why that stronger assertion would be false.
+The corollary estimates the approximation to the no-slip PDE in $L^2$. It does not turn the unmodified LRIb endpoint formula into a full zero-trace continuous-space method. The appendix gives a precise reason why that stronger assertion would be false.
 
 
 = Numerical verification with conforming Dirichlet finite elements
@@ -737,12 +731,22 @@ $
   V_h subset H_0^1 (Omega)^2, quad nabla dot v_h=0
   quad (v_h in V_h).
 $ <num-conformity>
-Both components of every numerical velocity therefore vanish on every boundary edge. The velocity dimension is $4(m-1)^2$. This is a mesh-refined conforming finite element computation; it is neither a fixed-dimensional modal test nor a Scott–Vogelius implementation. The local velocity components lie in $Q_(3,2)$ and $Q_(2,3)$, respectively. The cubic-Hermite interpolation estimate gives velocity approximation orders $h^3$ in $L^2$ and $h^2$ in $H^1$ for sufficiently regular streamfunctions. These higher approximation orders describe this test family; the general fully discrete theorem in this paper retains the spatial order $h^2$ in @v3-sp-spatial-error. The full Fortin theory for this streamfunction construction is not asserted here: the experiment checks the algorithms and their energy identity independently of that additional family-specific analysis.
+Both velocity components vanish on every boundary edge. The dimension is $4(m-1)^2$. The local components lie in $Q_(3,2)$ and $Q_(2,3)$, respectively.
+
+*Approximation on the square.* For $v in D(A)$ set $psi(x,y)=integral_0^y v_1 (x,r) dif r$. Incompressibility and the zero trace give $nabla psi=(-v_2,v_1)$. Thus $psi$ is constant on the connected boundary, with zero value and zero normal derivative there, and $norm(psi)_(H^3)<=C norm(v)_(H^2)$.
+
+To construct a clamped bicubic approximant $I_h psi$, use the value and first derivatives at every vertex. For the mixed derivative choose one incident edge per vertex, taking a boundary edge at boundary vertices. Since $partial_(x y) psi in H^1 (Omega)$, its trace on the chosen edge belongs to $H^(1/2)$ and has a well-defined average. On a boundary edge this trace is, up to sign, the tangential derivative of the zero normal derivative of $psi$. Thus the boundary data vanish. On each shared edge the endpoint values and tangential derivatives determine the cubic trace. The normal derivatives and mixed data determine its cubic normal derivative trace, so the assembled function lies in $Psi_h$.
+
+After scaling the cell and its neighboring patch to unit size, these functionals are bounded on $H^3$ by Sobolev embedding and the trace inequality. For the local comparison apply exactly the same functionals to arbitrary $H^3$ data, without imposing zero values at boundary vertices. This local operator reproduces every quadratic polynomial since its mixed derivative is constant. On the clamped input its boundary data already vanish. Subtract a quadratic by the Bramble–Hilbert lemma on the rectangular patch $omega_K$ of the cell and its immediate neighbors. Scaling back gives
+$
+  abs(psi-I_h psi)_(H^j (K))<=C h^(3-j) abs(psi)_(H^3 (omega_K)), quad j=1,2.
+$
+There are finitely many reference patch shapes and each cell belongs to at most nine patches. Squaring, summing and taking rotated gradients proves @v3-sp-kernel. For $H^4$ streamfunctions the ordinary Hermite interpolant uses pointwise mixed derivatives and reproduces cubics, giving $h^3$ velocity approximation in $L^2$ and $h^2$ in $H^1$. Theorem A only needs the $H^3$ argument.
 
 To assemble the velocity mass and stiffness matrices, let $M_0,M_1,M_2$ be the one-dimensional Gram matrices of the Hermite basis and its first and second derivatives. Tensor assembly gives
 $
   M & =M_1 ⊗ M_0+M_0 ⊗ M_1, \
-  K & =nu(M_2 ⊗ M_0+2M_1 ⊗ M_1+M_0 ⊗ M_2).
+  K & =M_2 ⊗ M_0+2M_1 ⊗ M_1+M_0 ⊗ M_2.
 $ <num-matrices>
 Six-point Gauss–Legendre quadrature in each coordinate on each element integrates the assembled polynomial forms exactly. A generalized eigendecomposition of $(K,M)$ provides mass-orthonormal coordinates $y$, in which the discrete Stokes operator is the diagonal matrix $Lambda$. All eigenvectors are retained. Thus the eigendecomposition only evaluates the full finite element matrix exponential; it does not reduce the spatial approximation space. If $cal(N)_h (y)$ denotes the assembled projected convection in these coordinates, the semidiscrete reference problem is
 $
@@ -755,7 +759,7 @@ The initial velocity is the $L^2$ projection of $u_0=(partial_y psi_0,-partial_x
 $
   psi_0 (x,y)=64 x^2 (1-x)^2 (1+x/2)y^2 (1-y)^2.
 $ <num-initial-data>
-We set $nu=0.05$, $T=0.2$, and $S_h^0=1$. The scalar decay time equals $T$, so the exact auxiliary variable is $s_n=exp(-t_n/T)$. The initial projected nonlinear term is nonzero; on the $m=4$ mesh its $L^2$ norm is approximately $0.27984$.
+We initialize $S_h^0=1$. The time refinement studies use $T=0.2$. The spatial refinement studies compare $T=0.01$ and $T=0.2$. The scalar decay time equals the final time of each run, so the exact auxiliary variable is $s_n=exp(-t_n/T)$. The initial projected nonlinear term on the $m=4$ mesh has an $L^2$ norm of approximately $0.27984$.
 
 In mass-orthonormal coordinates, write $w=exp(-tau Lambda)y^(n-1)$ and $q_n=s_n^(-1)$. The two force vectors used by the implementation are
 $
@@ -768,182 +772,115 @@ $
           (1+tau/T+tau^2 q_n^2 norm(f_n)^2), \
     y^n & =w-tau q_n S_h^n f_n.
 $ <num-scalar-elimination>
-The cross term in the numerator is retained for LRIa. For LRIb it vanishes by skew symmetry, up to roundoff. The Euclidean norm of $y$ is exactly the finite element velocity $L^2$ norm in these coordinates.
+The implementation retains the numerator pairing for LRIa and uses its exact cancellation @lrib-positive for LRIb. This prevents roundoff in the pairing from perturbing a small auxiliary scalar. The first-step residual check evaluates both original equations with the assembled force. The Euclidean norm of $y$ is exactly the finite element velocity $L^2$ norm in these coordinates.
 
-We integrate @num-reference-ode with a fourth-order integrating-factor Runge–Kutta method. The temporal comparison uses the same spatial mesh as the SAV run; the spatial comparison uses a finer mesh. In each case we halve the reference time step until consecutive reference solutions agree within $2 times 10^(-10)$ in the maximum sampled $L^2$ norm. These are comparisons with semidiscrete solutions. Appendix B gives the commands that reproduce the tables.
+We integrate @num-reference-ode with a fourth-order integrating-factor Runge–Kutta method. The temporal comparison uses the same spatial mesh as the SAV run. The spatial comparison uses a finer mesh and samples the reference at the final time. In each case we halve the reference time step until consecutive reference solutions agree within $2 times 10^(-10)$ in the maximum sampled $L^2$ norm and differ by less than $10^(-8)$ in the maximum sampled gradient norm.
 
 == Temporal refinement for both SAV schemes
 
-Fix $m=4$, giving 36 velocity degrees of freedom, and take $N=16,32,dots,512$ equal time steps. Let $u_h^"ref"$ denote the high-accuracy same-mesh reference velocity. Define
+Fix $m=4$, giving 36 velocity degrees of freedom, and take $N=16,32,dots,2048$ equal time steps. Let $u_h^"ref"$ denote the high-accuracy same-mesh reference velocity. Define
 $
   E_0 (N) & =max_(0<=n<=N)norm(v_h^n-u_h^"ref" (t_n)), \
   E_1 (N) & =max_(0<=n<=N)norm(nabla(v_h^n-u_h^"ref" (t_n))), \
   E_S (N) & =max_(0<=n<=N)abs(S_h^n-s_n).
 $ <num-temporal-errors>
-Each reported rate is $log_2 (E(N)/E(2N))$. The scalar reference is evaluated analytically. For the velocity reference, increasing the number of reference steps from 512 to 1024 changes the solution by less than $4.90 times 10^(-14)$ at the 513 sampled times, which include all time nodes used in these tests.
+Each reported rate is $log_2 (E(N)/E(2N))$. The scalar reference is evaluated analytically. For the velocity reference, increasing the number of reference steps from 2048 to 4096 changes the solution by less than $9.24 times 10^(-13)$ at the 2049 sampled times, which include all time nodes used in these tests.
 
-#figure(
-  {
-    set text(size: 9pt)
-    show math.equation: set text(size: 9pt)
-    table(
-      columns: (0.45fr, 1.5fr, 0.65fr, 1.5fr, 0.65fr, 1.5fr, 0.65fr),
-      align: (right, right, right, right, right, right, right),
-      inset: (x: 3pt, y: 5pt),
-      stroke: none,
-      table.hline(stroke: 0.8pt),
-      table.header([$N$], [$E_0 (N)$], [Rate], [$E_1 (N)$], [Rate], [$E_S (N)$], [Rate]),
-      table.hline(stroke: 0.45pt),
-      [16], [$6.77755 times 10^(-4)$], [—], [$1.63345 times 10^(-2)$], [—], [$1.12153 times 10^(-2)$], [—],
-      [32],
-      [$3.46854 times 10^(-4)$],
-      [0.9664],
-      [$8.41953 times 10^(-3)$],
-      [0.9561],
-      [$5.68034 times 10^(-3)$],
-      [0.9814],
-      [64],
-      [$1.75202 times 10^(-4)$],
-      [0.9853],
-      [$4.26871 times 10^(-3)$],
-      [0.9799],
-      [$2.85880 times 10^(-3)$],
-      [0.9906],
-      [128],
-      [$8.80485 times 10^(-5)$],
-      [0.9926],
-      [$2.14929 times 10^(-3)$],
-      [0.9899],
-      [$1.43412 times 10^(-3)$],
-      [0.9952],
-      [256],
-      [$4.41366 times 10^(-5)$],
-      [0.9963],
-      [$1.07830 times 10^(-3)$],
-      [0.9951],
-      [$7.18246 times 10^(-4)$],
-      [0.9976],
-      [512],
-      [$2.20967 times 10^(-5)$],
-      [0.9981],
-      [$5.40068 times 10^(-4)$],
-      [0.9975],
-      [$3.59421 times 10^(-4)$],
-      [0.9988],
-      table.hline(stroke: 0.8pt),
-    )
-  },
-  caption: [LRIa-SAV: maximum nodal temporal errors on the fixed Dirichlet finite element mesh.],
-) <num-temporal-lria>
+#let results(name) = csv("DirichletLRISAV/results/" + name + ".csv", row-type: dictionary)
+#let temporal = results("temporal")
+#let spatial = results("spatial")
+#let fixed(x, digits) = {
+  let parts = str(calc.round(x, digits: digits)).split(".")
+  let fraction = parts.at(1, default: "") + "0" * digits
+  parts.first() + "." + fraction.slice(0, digits)
+}
+#let error-rate(error, rate) = {
+  let x = float(error)
+  let e = int(calc.floor(calc.log(x)))
+  let y = calc.round(x / calc.pow(10., e), digits: 5)
+  if y >= 10 { e += 1; y /= 10 }
+  ($#fixed(y, 5) times 10^(#e)$, if rate == "" [—] else { fixed(float(rate), 4) })
+}
+#let study-table(headers, rows, caption, columns, size: 9pt, first: right, x: 3pt, y: 5pt) = figure({
+  set text(size: size)
+  show math.equation: set text(size: size)
+  table(
+    columns: columns, align: (i, j) => if i == 0 { first } else { right },
+    inset: (x: x, y: y), stroke: none,
+    table.hline(stroke: 0.8pt),
+    table.header(..headers),
+    table.hline(stroke: 0.45pt),
+    ..rows.flatten(),
+    table.hline(stroke: 0.8pt),
+  )
+}, caption: caption, kind: table)
+#let time-rows(variant, m) = {
+  temporal.filter(r => r.variant == variant and int(r.cells) == m).sorted(key: r => int(r.steps))
+}
+#let time-table(variant) = study-table(
+  ([$N$], [$E_0 (N)$], [Rate], [$E_1 (N)$], [Rate], [$E_S (N)$], [Rate]),
+  time-rows(variant, 4).map(r => (
+    r.steps, ..error-rate(r.velocity_error, r.velocity_order),
+    ..error-rate(r.gradient_error, r.gradient_order), ..error-rate(r.scalar_error, r.scalar_order),
+  )),
+  [Maximum nodal temporal errors for #(variant)-SAV on the $m=4$ mesh.],
+  (0.45fr, 1.5fr, 0.65fr, 1.5fr, 0.65fr, 1.5fr, 0.65fr),
+)
+#time-table("LRIa") <num-temporal-lria>
 
-#figure(
-  {
-    set text(size: 9pt)
-    show math.equation: set text(size: 9pt)
-    table(
-      columns: (0.45fr, 1.5fr, 0.65fr, 1.5fr, 0.65fr, 1.5fr, 0.65fr),
-      align: (right, right, right, right, right, right, right),
-      inset: (x: 3pt, y: 5pt),
-      stroke: none,
-      table.hline(stroke: 0.8pt),
-      table.header([$N$], [$E_0 (N)$], [Rate], [$E_1 (N)$], [Rate], [$E_S (N)$], [Rate]),
-      table.hline(stroke: 0.45pt),
-      [16], [$9.09358 times 10^(-4)$], [—], [$2.12283 times 10^(-2)$], [—], [$1.11574 times 10^(-2)$], [—],
-      [32],
-      [$4.45355 times 10^(-4)$],
-      [1.0299],
-      [$1.03609 times 10^(-2)$],
-      [1.0348],
-      [$5.64972 times 10^(-3)$],
-      [0.9818],
-      [64],
-      [$2.20370 times 10^(-4)$],
-      [1.0150],
-      [$5.10999 times 10^(-3)$],
-      [1.0197],
-      [$2.84303 times 10^(-3)$],
-      [0.9908],
-      [128],
-      [$1.09596 times 10^(-4)$],
-      [1.0077],
-      [$2.53737 times 10^(-3)$],
-      [1.0100],
-      [$1.42611 times 10^(-3)$],
-      [0.9953],
-      [256],
-      [$5.46498 times 10^(-5)$],
-      [1.0039],
-      [$1.26428 times 10^(-3)$],
-      [1.0050],
-      [$7.14210 times 10^(-4)$],
-      [0.9977],
-      [512],
-      [$2.72878 times 10^(-5)$],
-      [1.0020],
-      [$6.31045 times 10^(-4)$],
-      [1.0025],
-      [$3.57395 times 10^(-4)$],
-      [0.9988],
-      table.hline(stroke: 0.8pt),
-    )
-  },
-  caption: [LRIb-SAV: maximum nodal temporal errors on the fixed Dirichlet finite element mesh.],
-) <num-temporal-lrib>
+#time-table("LRIb") <num-temporal-lrib>
 
-Both schemes exhibit first-order temporal convergence in the nodal velocity, gradient, and scalar errors. On the final refinement, the observed $L^2$ velocity rates are $0.9981$ for LRIa and $1.0020$ for LRIb; the corresponding gradient rates are $0.9975$ and $1.0025$. These are fixed-mesh observations for the actual unforced Dirichlet discretizations. They do not establish a mesh-uniform temporal estimate by themselves.
+On the final refinement, the observed $L^2$ velocity rates are $0.9891$ for LRIa and $1.0105$ for LRIb. The corresponding gradient rates are $0.9865$ and $1.0132$. The spatial mesh is fixed in this comparison. For LRIa, the full nodal error increases from 16 to 32 steps. The finer grid samples an earlier peak. On the $m=4$ mesh, the peak moves from $t=0.0125$ to $t=0.00625$. Restricting the 32-step trajectory to the 16-step nodes gives a maximum velocity error of $1.06357 times 10^(-4)$, below the 16-step maximum of $1.67075 times 10^(-4)$.
 
 == Spatial refinement and separation of the time error
 
-The spatial comparison solution is the high-accuracy semidiscrete finite element velocity on $m=32$ cells per coordinate, with 3844 velocity degrees of freedom. At the final time, define
+At each final time the spatial comparison solution is the high-accuracy semidiscrete finite element velocity on $m=32$ cells per coordinate, with 3844 velocity degrees of freedom. At the final time, define
 $
   D_0 (m) & =norm(v_h^N-u_(1/32)^"ref" (T)), \
   D_1 (m) & =norm(nabla(v_h^N-u_(1/32)^"ref" (T))).
 $ <num-spatial-errors>
-These quantities are differences from a finer finite element reference, not exact PDE errors. We use $m=2,4,8,16$ and $N=32m^2$, so
+We use $m=2,4,8,16$ and $N=32m^2$, so
 $
   tau=(T/32)h^2.
 $ <num-space-time-path>
-The number of time steps is therefore $128,512,2048,8192$, respectively. A separate high-accuracy semidiscrete solution on each tested mesh measures the temporal contamination of every reported spatial difference.
+The number of time steps is therefore $128,512,2048,8192$, respectively.
+We evaluate both velocities and their gradients at the quadrature points of the $m=32$ mesh. Every comparison cell lies in a single cell of each coarser mesh, so the same tensor quadrature integrates the squared differences exactly.
 
-#figure(
-  {
-    set text(size: 9.2pt)
-    show math.equation: set text(size: 9.2pt)
-    table(
-      columns: (0.8fr, 0.45fr, 1.6fr, 0.7fr, 1.6fr, 0.7fr),
-      align: (left, right, right, right, right, right),
-      inset: (x: 4pt, y: 5pt),
-      stroke: none,
-      table.hline(stroke: 0.8pt),
-      table.header([Scheme], [$m$], [$D_0 (m)$], [Rate], [$D_1 (m)$], [Rate]),
-      table.hline(stroke: 0.45pt),
-      [LRIa], [2], [$2.87357 times 10^(-2)$], [—], [$4.26243 times 10^(-1)$], [—],
-      [LRIa], [4], [$6.95925 times 10^(-3)$], [2.0458], [$1.90014 times 10^(-1)$], [1.1656],
-      [LRIa], [8], [$1.03142 times 10^(-3)$], [2.7543], [$5.39269 times 10^(-2)$], [1.8170],
-      [LRIa], [16], [$1.32848 times 10^(-4)$], [2.9568], [$1.34795 times 10^(-2)$], [2.0002],
-      table.hline(stroke: 0.35pt),
-      [LRIb], [2], [$2.87356 times 10^(-2)$], [—], [$4.26244 times 10^(-1)$], [—],
-      [LRIb], [4], [$6.95409 times 10^(-3)$], [2.0469], [$1.90033 times 10^(-1)$], [1.1654],
-      [LRIb], [8], [$1.03113 times 10^(-3)$], [2.7536], [$5.39304 times 10^(-2)$], [1.8171],
-      [LRIb], [16], [$1.32805 times 10^(-4)$], [2.9568], [$1.34797 times 10^(-2)$], [2.0003],
-      table.hline(stroke: 0.8pt),
-    )
-  },
-  caption: [Final-time spatial reference differences for both schemes. The comparison mesh has $m=32$; each tested mesh uses $N=32m^2$.],
-) <num-spatial-table>
-
-The last spatial refinement yields $L^2$ rates of $2.9568$ for both methods and gradient rates of $2.0002$ and $2.0003$. These observations approach the $h^3$ and $h^2$ approximation orders of the selected velocity space. Over the tested meshes, the separately measured same-mesh temporal contribution is less than $1.04%$ of $D_0$ and less than $0.22%$ of $D_1$. On the finest tested mesh, the $L^2$ temporal errors are $5.91 times 10^(-7)$ for LRIa and $1.37 times 10^(-6)$ for LRIb. Thus the reported spatial differences are dominated by spatial approximation on this range. Since @num-space-time-path has $tau$ proportional to $h^2$, this finite-range observation does not assert asymptotic cubic convergence along that path for arbitrarily small $h$.
-
-The reference time integration is also checked independently. On the $m=32$ mesh, doubling the reference step count from 1024 to 2048 changes the final velocity by $2.38 times 10^(-11)$ in $L^2$. The adjacent semidiscrete mesh differences are
+To separate time and space, let $G_j (m)$ denote the difference in @num-spatial-errors with $v_h^N$ replaced by the computed semidiscrete reference on the trial mesh. Write $epsilon_j (m)$ for the difference between these two trial-mesh velocities in the corresponding norm. The reverse triangle inequality gives
 $
-   norm(u_(1/8)^"ref" (T)-u_(1/16)^"ref" (T)) & =1.02202 times 10^(-3), \
-  norm(u_(1/16)^"ref" (T)-u_(1/32)^"ref" (T)) & =1.32847 times 10^(-4).
+  abs(D_j (m)-G_j (m))<=epsilon_j (m), quad j=0,1.
+$
+The reference refinements check time resolution on each mesh. The reported rates compare against a fixed finer space, so the spatial error of that reference also affects them.
+
+#let spatial-table(t) = {
+  let rows(variant) = spatial.filter(r => r.variant == variant and float(r.final_time) == t)
+    .sorted(key: r => int(r.cells)).map(r => (
+      r.variant, r.cells, ..error-rate(r.velocity_error, r.velocity_order),
+      ..error-rate(r.gradient_error, r.gradient_order),
+    ))
+  study-table(
+    ([Scheme], [$m$], [$D_0 (m)$], [Rate], [$D_1 (m)$], [Rate]),
+    rows("LRIa") + (table.hline(stroke: 0.35pt),) + rows("LRIb"),
+    [Spatial reference differences at $T=#t$. The comparison mesh has $m=32$, and each tested mesh uses $N=32m^2$.],
+    (0.8fr, 0.45fr, 1.6fr, 0.7fr, 1.6fr, 0.7fr), size: 9.2pt, first: left, x: 4pt,
+  )
+}
+#spatial-table(0.01) <num-spatial-table>
+
+At $T=0.01$, the last spatial refinement yields an $L^2$ rate of $2.9494$ and a gradient rate of $1.9952$ for both schemes. The separately measured same-mesh temporal contributions stay below $0.05%$ of $D_0$ and $0.02%$ of $D_1$ over this range. On the finest tested mesh the $L^2$ temporal errors are $3.23 times 10^(-8)$ for LRIa and $5.92 times 10^(-8)$ for LRIb.
+
+On the $m=32$ mesh, doubling the reference step count from 512 to 1024 changes the final velocity by $1.92 times 10^(-11)$ in $L^2$. The adjacent semidiscrete mesh differences are
+$
+   norm(u_(1/8)^"ref" (T)-u_(1/16)^"ref" (T)) & = 9.87664 times 10^(-4), \
+   norm(u_(1/16)^"ref" (T)-u_(1/32)^"ref" (T)) & = 1.29025 times 10^(-4).
 $ <num-reference-refinement>
-These comparisons document refinement of the numerical reference; they do not turn the fine-mesh solution into an exact PDE solution.
+We repeat the spatial comparison at $T=0.2$, where diffusion has reduced the velocity much further. The last $L^2$ rate at this time is $3.4496$ for both schemes, at velocity differences of $7.034 times 10^(-9)$ for LRIa and $7.033 times 10^(-9)$ for LRIb. The corresponding gradient rate is $2.0211$ for both schemes. On the $m=32$ mesh, doubling from 512 to 1024 reference steps changes the final velocity by $1.20 times 10^(-14)$.
+
+#spatial-table(0.2) <num-spatial-late-table>
 
 == Energy identity and interpretation
 
-At every step, the implementation evaluates the full energy identity, not only energy monotonicity. In mass-orthonormal coordinates it is
+The implementation evaluates the full energy identity at every step. In mass-orthonormal coordinates it is
 $
   cal(H)_n & =norm(y^n)^2+abs(S_h^n)^2, \
          0 & =cal(H)_n-cal(H)_(n-1)
@@ -951,61 +888,108 @@ $
            & quad +norm(y^n-w)^2+abs(S_h^n-S_h^(n-1))^2
              +(2tau/T)abs(S_h^n)^2.
 $ <num-energy-identity>
-Across both schemes and all temporal and spatial tests, the largest absolute one-step residual is below $7.0 times 10^(-16)$ in double precision. The largest energy increment in the spatial run is $-5.04 times 10^(-5)$. The boundary traces and divergence vanish by the conforming streamfunction construction and in their direct evaluations. For the projected initial velocity on the three independently refined meshes, the relative skew residual is below $3.07 times 10^(-16)$.
+For the initial data @num-initial-data, the largest absolute one-step residual over both schemes and all temporal and spatial refinements is below $7.21 times 10^(-16)$ in double precision. The largest energy increment across the spatial runs is $-3.30 times 10^(-5)$. The boundary traces and divergence vanish by the conforming streamfunction construction. For the projected initial velocity on the three independently refined meshes, the relative skew residual is below $2.30 times 10^(-16)$.
 
-The finite element results compare the two SAV updates under temporal and spatial refinement and check their energy balances. The convergence proof requires no nonlinear zero-trace compatibility. The first-order gradient rates in the fixed-mesh tables do not contradict the obstruction proved in the appendix: they concern a fixed finite-dimensional space, whereas that obstruction concerns uniformity as the mesh is refined independently of the time step. The choice $tau$ proportional to $h^2$ in the spatial table isolates spatial error on the tested range; it is an experimental choice, not a hypothesis of the velocity error theorem. No pressure recovery, exact-reference claim, or viscosity-uniform conclusion is inferred.
+Both $E_1$ and $D_1$ measure the gradients of the numerical nodes, including for LRIb.
+On a fixed mesh the inverse inequality gives $E_1 (N)<=C h^(-1) E_0 (N)$, so first-order temporal convergence of these gradients is consistent with the velocity estimate.
+For the exact Galerkin reference, @v3-t-main-theorem gives
+$
+  norm(nabla(v_h^n-U_h (t_n)))<=C h^(-1) norm(v_h^n-U_h (t_n))<=C tau/h.
+$
+Along @num-space-time-path this is $O(h)$ for either scheme. At fixed $tau$ the bound grows as $h$ decreases. The appendix proves that the first LRIb nodal gradient error can indeed diverge in that limit. The filtered gradient bound @v3-grad-stage and the nodal $L^2$ estimate @v3-final-nodal allow independent time and mesh refinement.
 
 
 == Independent time and mesh refinement
 
-To examine time accuracy while varying the spatial mesh independently, we retain the same unforced Dirichlet problem and use $m=4,8,16$, with $N=16,32,64,128$ on each mesh. The three spaces have 36, 196, and 900 velocity degrees of freedom. Every temporal error is measured against a step-refined integrating-factor Runge–Kutta solution of the semidiscrete equation on its own mesh. Define the error divided by the time step as
+To examine time accuracy while varying the spatial mesh independently, we retain the same unforced Dirichlet problem and use $m=4,8,16$, with $N=16,32,dots,2048$ on each mesh. The three spaces have 36, 196, and 900 velocity degrees of freedom. Every temporal error is measured against a step-refined integrating-factor Runge–Kutta solution of the semidiscrete equation on its own mesh. Define the error divided by the time step as
 $
   cal(C)_ell (m,N)=tau^(-1)max_(0<=n<=N)
   norm(v_(h,ell)^n-U_h^"ref" (t_n)), quad ell in {a,b}.
 $ <v3-num-independent-scaled-error>
 This division by $tau$ does not change the ordinary $L^2$ inner product used in the computation. The table also records $tau/h^2$, with $h=1/m$ and $T=0.2$.
 
-#figure(
-  {
-    set text(size: 9.3pt)
-    show math.equation: set text(size: 9.3pt)
-    table(
-      columns: (0.6fr, 0.7fr, 1.1fr, 1.4fr, 1.4fr),
-      align: (right, right, right, right, right),
-      inset: (x: 6pt, y: 4pt),
-      stroke: none,
-      table.hline(stroke: 0.8pt),
-      table.header([$m$], [$N$], [$tau/h^2$], [$cal(C)_a (m,N)$], [$cal(C)_b (m,N)$]),
-      table.hline(stroke: 0.45pt),
-      [4], [16], [0.200], [0.0542204], [0.0727486],
-      [4], [32], [0.100], [0.0554967], [0.0712569],
-      [4], [64], [0.050], [0.0560646], [0.0705185],
-      [4], [128], [0.025], [0.0563511], [0.0701414],
-      table.hline(stroke: 0.3pt),
-      [8], [16], [0.800], [0.0491384], [0.0731295],
-      [8], [32], [0.400], [0.0502074], [0.0717250],
-      [8], [64], [0.200], [0.0508819], [0.0710161],
-      [8], [128], [0.100], [0.0512180], [0.0706644],
-      table.hline(stroke: 0.3pt),
-      [16], [16], [3.200], [0.0517601], [0.0764249],
-      [16], [32], [1.600], [0.0536031], [0.0743589],
-      [16], [64], [0.800], [0.0547013], [0.0732722],
-      [16], [128], [0.400], [0.0553415], [0.0727228],
-      table.hline(stroke: 0.8pt),
-    )
-  },
-  caption: [Independent variation of the time step and Dirichlet finite element mesh. The columns show maximum nodal velocity errors divided by $tau$. This finite experiment does not prove the unconditional convergence theorem.],
+#let scaled-rows(m) = {
+  let a = time-rows("LRIa", m)
+  let b = time-rows("LRIb", m)
+  assert(a.len() == b.len())
+  let scaled(r) = fixed(float(r.velocity_error) / float(r.dt), 7)
+  a.zip(b).map(((u, v)) => {
+    assert(u.steps == v.steps and u.dt == v.dt)
+    (u.cells, u.steps, u.dt_over_h2, scaled(u), scaled(v))
+  })
+}
+#study-table(
+  ([$m$], [$N$], [$tau/h^2$], [$cal(C)_a (m,N)$], [$cal(C)_b (m,N)$]),
+  scaled-rows(4) + (table.hline(stroke: 0.3pt),) + scaled-rows(8)
+    + (table.hline(stroke: 0.3pt),) + scaled-rows(16),
+  [Independent variation of the time step and Dirichlet finite element mesh. The columns show maximum nodal velocity errors divided by $tau$. This finite experiment does not prove the unconditional convergence theorem.],
+  (0.6fr, 0.7fr, 1.1fr, 1.4fr, 1.4fr), size: 9.3pt, x: 6pt, y: 4pt,
 ) <v3-num-independent-table>
 
-The ratio $tau/h^2$ ranges from $0.025$ to $3.2$. In particular, the finest mesh includes cases with $tau>h^2$. Over these tests, $cal(C)_a$ stays between $0.0491$ and $0.0564$, and $cal(C)_b$ between $0.0701$ and $0.0765$. The observed velocity orders from $N=64$ to $N=128$, listed in increasing mesh resolution, are $0.9926$, $0.9905$, and $0.9832$ for LRIa, and $1.0077$, $1.0072$, and $1.0109$ for LRIb. Thus the observed first-order errors do not develop a pronounced mesh dependence as the mesh-to-time ratio changes across this range.
+The ratio $tau/h^2$ ranges from $0.0015625$ to $3.2$. The finest mesh includes cases with $tau>h^2$ at both $N=16$ and $N=32$. For $N>=32$, $cal(C)_a$ stays between $0.0326$ and $0.0573$, and $cal(C)_b$ between $0.0536$ and $0.0742$. From $N=1024$ to $N=2048$, the observed velocity orders in increasing mesh resolution are $0.9891$, $0.9884$, $0.9808$ for LRIa and $1.0105$, $1.0122$, $1.0222$ for LRIb.
 
-Doubling the reference step count from 512 to 1024 changes the sampled velocities by less than $3.81 times 10^(-11)$ in $L^2$ on every tested mesh. All test nodes are sampled. The largest one-step energy-identity residual in this comparison is below $5.66 times 10^(-16)$. These results provide an independent-mesh numerical check of the proved estimate. They neither establish its uniform constants nor replace the analytical argument.
+Doubling the number of steps in the final references changes the sampled velocities by less than $7.36 times 10^(-11)$ in $L^2$ and $8.58 times 10^(-9)$ in the gradient norm. All test nodes are sampled. The largest one-step energy-identity residual in this comparison is below $6.18 times 10^(-16)$.
 
 
-#pagebreak(weak: true)
+== Fixed-step boundary experiment
+
+To isolate the effect in the appendix, fix $tau=0.002$ and $T=0.2$
+while refining only the spatial mesh. Use $c u_0$ with the polynomial
+velocity @v3-ob-data and $c in {1,1000}$. For each amplitude and each
+mesh, integrate the corresponding Galerkin equation on $[0,tau]$ with
+the integrating-factor Runge–Kutta reference method. For each of the
+mass and gradient norms, the last two reference changes must be at
+most $0.1%$ of the smallest of the three errors measured in that norm.
+
+Let $w=E_h (tau)P_h (c u_0)$. We compare the two first nodes and this
+common Stokes stage with $U_h^"ref" (tau)$ on their own mesh. Denote
+their gradient errors by $g_"a"$, $g_"b"$ and $g_w$, respectively. The
+stage contribution to the LRIb update can be isolated exactly,
+$
+  norm(nabla(v_(h,"b")^1-w))=tau(S_h^1/s_1) norm(nabla B_h (w,w)).
+$ <num-b-load>
+The stage changes linearly with $c$ and the load quadratically. The
+reference solutions and the scalar factors are recomputed separately.
+Across the ten runs with these polynomial data, the absolute one-step
+energy residual is below $9.37 times 10^(-16)$.
+
+#let bd-data = results("boundary_study")
+#let bd-number(value) = {
+  let x = float(value)
+  if x == 0 { return [0] }
+  let e = int(calc.floor(calc.log(calc.abs(x))))
+  let y = calc.round(x / calc.pow(10.,e),digits:3)
+  if e >= -1 and e <= 2 { return str(calc.round(x,digits:3-e)) }
+  $#y times 10^(#e)$
+}
+#figure({
+  set text(size: 8.9pt)
+  show math.equation: set text(size: 8.9pt)
+  table(
+    columns: 7, align: right, stroke: none, inset: (x: 4pt, y: 4pt),
+    table.hline(stroke: 0.8pt),
+    table.header([$c$], [$m$], [$g_"a"$], [$g_w$], [$g_"b"$],
+      [$norm(nabla B_h (w,w))$], [$norm(B_h (w,w))$]),
+    table.hline(stroke: 0.4pt),
+    ..("1","1000").map(c=>bd-data.filter(r=>r.amplitude==c).sorted(key: r => int(r.m)).map(r=>
+      (r.amplitude,r.m,bd-number(r.a_grad),bd-number(r.w_grad),
+      bd-number(r.b_grad),bd-number(r.grad_fb),bd-number(r.fb_l2)))).flatten(),
+    table.hline(stroke: 0.8pt),
+  )
+},caption:[First-step gradient errors and the LRIb load at fixed $tau$.]) <num-boundary-test>
+
+
+For $c=1$, the LRIb gradient error grows from $2.796 times 10^(-8)$
+to $7.315 times 10^(-8)$ between $m=4$ and $32$, while $g_w$ stays
+near $7.55 times 10^(-8)$ on the finer meshes. The mass norm of the
+load changes by less than one percent between the two extreme meshes.
+The gradient norm grows by about 24 percent. For $c=1000$ the same
+separation is visible at a larger scale. These finite measurements
+illustrate the different behavior of the two norms. The divergence
+of the raw nodal gradient under refinement follows from the argument
+in the appendix for sufficiently small fixed steps.
+
 = Scope and hypotheses of the error estimates
-
-The table records where each regularity and approximation property enters the estimates.
 
 #figure(
   {
@@ -1014,16 +998,16 @@ The table records where each regularity and approximation property enters the es
     table(
       columns: (1.25fr, 2.3fr),
       align: left,
-      inset: (x: 5pt, y: 6pt),
+      inset: (x: 5pt, y: 5pt),
       stroke: none,
       table.hline(stroke: 0.8pt),
       table.header([Condition or estimate], [Status in the proof]),
       table.hline(stroke: 0.4pt),
-      [Two dimensions, fixed $nu>0$, Stokes $H^2$ regularity],
+      [Two dimensions, Stokes $H^2$ regularity],
       [Used for Stokes reconstruction and the uniform graph estimates.],
       [$u_0 in H^2 inter V$],
       [Controls the initial Stokes graph norm and the initial Galerkin time derivative.],
-      [Exact divergence freedom, quasiuniformity and Fortin approximation],
+      [Exact divergence freedom, quasiuniformity and gradient approximation],
       [Yield the projection estimates. Cell averages and inverse estimates give the discrete Sobolev inequalities.],
       [Uniform graph bound for $U_h$ and $U'_h in L^2 (0,T;V)$],
       [Derived from the Galerkin equation and differentiated energy; not assumed.],
@@ -1043,14 +1027,14 @@ The table records where each regularity and approximation property enters the es
   caption: [Hypotheses and derived bounds for the velocity and scalar estimates.],
 ) <v3-assumptions-table>
 
-The spatial approximation estimate gives $h^2$ in $L^2$ and $h$ in $H^1$. A higher-order finite element family may have better approximation properties, but such an extension is not asserted by replacing $2$ with an arbitrary polynomial order. Similarly, the two-dimensional graph estimates used here do not establish a three-dimensional global strong-solution theorem. A physical-pressure error estimate would require a specified recovery procedure.
+The spatial estimates give $h^2$ in $L^2$ and $h$ in $H^1$. Higher spatial orders would require additional approximation and regularity estimates. The argument uses two-dimensional graph bounds. Estimating the physical pressure would require a specified recovery procedure.
 
-The modified energy decays for every time step. The velocity and scalar converge at first order in time without a mesh condition. The gradient of $w_(h,n)=E_h (tau)v_h^(n-1)$ has rate $tau^(1/2)+h$, and LRIa has the same bound for its time nodes. For LRIb, the boundary obstruction in Appendix A shows that an unrestricted nodal gradient theorem would be false, even for a polynomial initial velocity on the square. This restriction concerns the observable being estimated; it is not a hidden condition in the $L^2$ convergence proof.
+The modified energy decays for every step size. The rectangle bound @v3-t-rectangle and the time variation of the force control the accumulated error without imposing a boundary condition on the force. Estimating the common recursion @v3-t-common-stage in $L^2$ and applying @v3-t-last-step once gives the required stage regularity.
 
-The rectangle bound @v3-t-rectangle and the time variation of the force control the accumulated error without a boundary condition on the force. Both convection stages then satisfy @v3-t-common-stage. Estimating that recursion in $L^2$ and applying @v3-t-last-step once gives the required stage regularity.
+The velocity and scalar converge at first order in time without a mesh condition. The gradient of $w_(h,n)=E_h (tau)v_h^(n-1)$ has rate $tau^(1/2)+h$ for both methods. LRIa has the same bound at the nodes. For LRIb the appendix rules out an unrestricted nodal gradient estimate even for polynomial initial data on the square.
 
 #pagebreak(weak: true)
-#heading(numbering: none)[Appendix A. A boundary obstruction for the LRIb nodal gradient]
+#heading(numbering: none)[Appendix. Boundary obstruction and local error bounds]
 
 A polynomial initial velocity on the square distinguishes the gradient of the LRIb node from the gradient of its Stokes semigroup stage.
 
@@ -1120,6 +1104,31 @@ A polynomial initial velocity on the square distinguishes the gradient of the LR
 
 The example applies on any interval on which the exact solution satisfies the strong-solution assumptions of the paper. The initial velocity itself belongs to $W^(2,p) inter V$ for every finite $p$. The obstruction uses no singular initial velocity: it comes from the tangential boundary trace created by the Leray projection.
 
+#statement[Corollary (failure of a second-order local bound)][
+  For @v3-ob-data and either continuous-space scheme initialized with exact data,
+  $
+    lim_(tau arrow 0^+) tau^(-2) norm(A^(-1/2)(v^1-u(tau)))=infinity.
+  $ <v3-ob-local>
+]
+#proof[
+  Write $f_0=B(u_0,u_0)$ and let $R_tau=E_tau$ for LRIa and $R_tau=I$ for LRIb. The leading frozen-force error is
+  $
+    D_tau f_0=lr((integral_0^tau E_r dif r-tau R_tau))f_0.
+  $
+  For each eigenvalue $lambda$, $D_tau (lambda)/tau^2$ tends to $lambda/2$ for LRIa and $-lambda/2$ for LRIb. Consequently Fatou's lemma in an orthonormal Stokes eigenbasis $(phi_j)$ gives
+  $
+    liminf_(tau arrow 0^+) tau^(-4) norm(A^(-1/2)D_tau f_0)^2
+    >=1/4 sum_j lambda_j abs((f_0,phi_j))^2=infinity,
+  $
+  since @v3-ob-projection says $f_0 in.not D(A^(1/2))$.
+
+  It remains to compare with the actual step. By the pairing estimate in @v3-t-refined-lipschitz and the uniform graph bounds,
+  $norm(F(u(r))-f_0)_(-1)<=C norm(u(r)-u_0)<=C r$.
+  In the mild formula the resulting remainder is $O(tau^2)$ in the same norm. For LRIb the shift of the argument adds at most
+  $C tau norm((E_tau-I)u_0)<=C tau^2$.
+  Finally @v3-t-scalar-recurrence gives $abs(S^1/s_1-1)<=C tau^2$ because $norm(x_0)<=C tau$, and both actual forces are bounded in $H$. The scalar correction therefore costs only $O(tau^3)$. These bounded remainders after division by $tau^2$ prove @v3-ob-local.
+]
+
 #statement[Proposition (failure of an unrestricted nodal gradient estimate)][
   Consider the exactly divergence-free conforming finite element family of this paper. For the initial datum @v3-ob-data and every fixed admissible $tau=T/N$ with $0<tau<tau_*$,
   $
@@ -1156,43 +1165,33 @@ The example applies on any interval on which the exact solution satisfies the st
 This proves an obstruction to unrestricted nodal gradient convergence. It asserts no optimal rates and remains compatible with the semigroup-stage gradient and first-order nodal $L^2$ bounds.
 
 
-#heading(numbering: none)[Appendix B. Implementation and reproducibility]
+#heading(numbering: none)[Contributions]
 
-In a finite element basis, let $M$ be the mass matrix and $K_0$ the stiffness matrix without viscosity, so that $K=nu K_0$ in @num-matrices. The discrete generator is $M^(-1)K$. If $c(v)$ is the assembled convection load, its coefficient vector as an element of $V_h$ is $M^(-1)c(v)$. Consequently,
-$
-  E_h (tau)=exp(-tau M^(-1)K), quad
-  norm(v_h)^2=v^("T")M v, quad (f_h,w_h)=f^("T")M w.
-$ <impl-matrices>
-The generalized eigenproblem $K Q=M Q Lambda$, $Q^("T")M Q=I$, gives a mass-orthonormal basis. Keeping all columns of $Q$ diagonalizes the semigroup on the full velocity space.
+The author proposed the two LRI–SAV updates and studied their consistency.
+GPT (6.2 Astra and 6.3 Astra) contributed to the development of the
+stability and convergence analysis for the no-slip problem. It derived
+the joint energy balance and developed the common-stage argument that
+compares both methods with the same unfiltered Galerkin solution.
+It used a spectral rectangle estimate for the accumulated force error
+and a single Stokes step to control the nonlinear stages. It also
+developed the comparison of continuous and discrete Stokes flows and
+the boundary argument explaining why the LRIb gradient estimate applies
+to the filtered stage.
 
-*Julia experiments.* From the directory containing this article, run
-```sh
-cd DirichletLRISAV
-julia --project=. experiments.jl --all
-julia --project=. verify_results.jl
-```
-The standalone package exports the mesh, velocity projection, and both SAV time steppers. The experiments record the temporal and spatial refinement results in CSV files. Final velocities on different meshes are compared on a common quadrature grid with an $m=32$ reference. The verification program checks the numerical results in those files.
-
-The Julia reference solves @num-reference-ode by fourth-order integrating-factor Runge–Kutta. Step doubling continues until successive references differ by at most $2 times 10^(-10)$ in the sampled $L^2$ norm. The last temporal orders are $0.9981$ (LRIa) and $1.0020$ (LRIb). The last spatial $L^2$ order is $2.9568$ for both. The largest absolute energy-balance residual in the spatial run is $6.98 times 10^(-16)$.
-
-*Formal verification.* From the directory containing this article, build the Lean 4 project with its pinned Mathlib release:
-```sh
-cd lean
-lake exe cache get
-lake build
-lake env lean Audit.lean
-```
-The results in `LRISAV/PaperTheorem.lean` combine spatial and temporal estimates on the same Galerkin solution. The domain theorem takes a strong solution of the projected equation, compactness of the Stokes inverse, convection estimates and compatible finite element data as inputs. The formal proof uses the common stage, the rectangle estimate and a real-time comparison of the Stokes flows. It also uses fractional graph norms to control the convection terms. The cell-average argument starts from local approximation, contraction and polynomial inverse estimates. The continuous-space proof in `LRISAV/ContinuousPaper.lean` passes to the limit along a compatible refining family of spaces. The audit checks imported project declarations for additional axioms.
+GPT helped write and revise the manuscript, implemented the clamped
+Hermite streamfunction finite elements and both time integrators in
+Julia, carried out the refinement experiments, and formalized the
+stability, error and boundary arguments in Lean.
 
 #heading(numbering: none)[References]
 #set text(size: 9.4pt)
 #set par(first-line-indent: 0pt, leading: 0.45em)
 
-[1] Tang, X. *Numerical Methods for the 2D Incompressible Navier–Stokes–Fokker–Planck Equation.* Master’s thesis, Lanzhou University, 2023, Section 7.2.4 (in Chinese).
+[1] Li, B., Ma, S., and Schratz, K. A semi-implicit exponential low-regularity integrator for the Navier–Stokes equations. *SIAM Journal on Numerical Analysis*, 60(4), 2273–2292, 2022. #link("https://doi.org/10.1137/21M1437007")[doi:10.1137/21M1437007].
 
-[2] Li, B., Ma, S., and Schratz, K. A semi-implicit exponential low-regularity integrator for the Navier–Stokes equations. *SIAM Journal on Numerical Analysis*, 60(4), 2273–2292, 2022. #link("https://doi.org/10.1137/21M1437007")[doi:10.1137/21M1437007].
+[2] Shen, J., Xu, J., and Yang, J. The scalar auxiliary variable (SAV) approach for gradient flows. *Journal of Computational Physics*, 353, 407–416, 2018. #link("https://doi.org/10.1016/j.jcp.2017.10.021")[doi:10.1016/j.jcp.2017.10.021].
 
-[3] Shen, J., Xu, J., and Yang, J. The scalar auxiliary variable (SAV) approach for gradient flows. *Journal of Computational Physics*, 353, 407–416, 2018. #link("https://doi.org/10.1016/j.jcp.2017.10.021")[doi:10.1016/j.jcp.2017.10.021].
+[3] Ma, S. A second-order energy-stable low-regularity integrator for the Navier–Stokes equations. Preprint, 2026. #link("https://arxiv.org/abs/2610.05045")[arXiv:2610.05045].
 
 [4] Guzmán, J., and Neilan, M. Inf-sup stable finite elements on barycentric refinements producing divergence-free approximations in arbitrary dimensions. *SIAM Journal on Numerical Analysis*, 56(5), 2826–2844, 2018. #link("https://doi.org/10.1137/17M1153467")[doi:10.1137/17M1153467].
 

@@ -94,7 +94,7 @@ step-weighted squares through node `m`, bound the unweighted sum after
 node `a+2`. The constant depends only on the final time, grading and
 dissipation constants. The cutoff index ranges over all prefixes up to `m`. -/
 theorem midpoint_tail {T α G D R P g V₀ S₀ M : ℝ}
-    (hT : 0 < T) (ar : 3/4 < α ∧ α < 1) (hg : 0 < g) (hM : 0 ≤ M) :
+    (hT : 0 < T) (ar : 3/4 ≤ α ∧ α < 1) (hg : 0 < g) (hM : 0 ≤ M) :
     ∃ C ≥ 0, ∀ (N : ℕ) (t : ℕ → ℝ) (τ : ℝ) (y : ℕ → ℝ) (m : ℕ),
       TwoSidedMesh N t T τ α G D R P g V₀ S₀ → 0 < τ → m ≤ N →
       (∀ i, 0 ≤ y i) →

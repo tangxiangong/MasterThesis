@@ -1,6 +1,7 @@
 import CNSAV.ExactTemporal
 import CNSAV.MixedProduct
-import CNSAV.BoundedRatio
+import CNSAV.BandStability
+import CNSAV.EndpointTemporal
 import CNSAV.SpatialEvolution
 import CNSAV.WeakTime
 import CNSAV.ExplicitMesh
@@ -50,17 +51,52 @@ def SobolevInputs.enlarge
 
 end
 
-set_option maxHeartbeats 2200000 in
-/-- The two-sided graded-mesh theorem for both spatial regimes. The time
-threshold and the joint error bound precede all mesh choices. The index χ
-selects the supplied Sobolev data only. No ratio enters the nodal, history,
-weak time-difference or prefix error conclusions. A prescribed bound Kτ
-on τ²/h gives the separate strong estimates. The continuous velocity
-comparison follows from the evolution data with constant Cx. -/
-theorem main_on_graded_mixed_mesh (T α G Dg R Pg g V₀ S₀ ν γ C E₀ : ℝ)
-    (hT : 0 < T) (ar : 3/4 < α ∧ α < 1) (hG : 0 ≤ G) (hR : 0 ≤ R) (hg : 0 < g) (hν : 0 < ν) (hγ : 0 < γ) (hC : 1 ≤ C) (hE : 0 ≤ E₀) :
-    ∃ τ₀ > 0, ∃ M ≥ 0, ∀ Kτ Cx : ℝ, 0 ≤ Kτ → 0 ≤ Cx →
-    ∃ B ≥ 0, ∃ Csp ≥ 0, ∀ {H V X E Q Ω F : Type}
+private theorem temporal_both {T α G D R P g V₀ S₀ γ K L Q : ℝ}
+    (hT : 0 < T) (ar : 3/4 ≤ α ∧ α < 1) (hG : 0 ≤ G) (hR : 0 ≤ R) (hg : 0 < g) (hγ : 0 < γ)
+    (hK : 0 ≤ K) (hL : 0 ≤ L) (hQ : 0 ≤ Q) :
+    ∃ M ≥ 0, ∃ τ₀ > 0, ∀ {H V : Type}
+      [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+      [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
+      (N : ℕ) (t : ℕ → ℝ) (τ : ℝ) (J : H ≃L[ℝ] V) (b : H →L[ℝ] H →L[ℝ] StrongDual ℝ H)
+      (w y η ξ : ℝ → H) (U : ℕ → V) (S : ℕ → ℝ),
+      TwoSidedMesh N t T τ α G D R P g V₀ S₀ →
+      τ ≤ τ₀ → SpatialControl J b 1 K →
+      PredictorControl J (convectionForm J b) α Q →
+      (α = 3/4 → ∀ d z, |convectionForm J b d d z| ≤ Q*‖d‖*‖J.symm d‖*‖J.symm z‖) →
+      (∀ x, HasDerivAt w (y x) x) → (∀ x, HasDerivAt y (η x) x) →
+      (∀ x, HasDerivAt η (ξ x) x) → Continuous ξ →
+      (∀ x, J (y x)+(1:ℝ) • stokesOperator J (J (w x))+convectionOperator J b (J (w x)) (J (w x))=0) →
+      ‖J (w 0)‖^2 ≤ L → 1*‖w 0‖^2 ≤ L →
+      Trajectory (N+2) t 1 γ (J (w 0)) (fun v z => stiffnessForm J v z)
+        (fun a v z => convectionForm J b a v z) U S →
+      (∀ i ≤ N+2, ‖J.symm (U i)‖ ≤ M) ∧
+      (∀ i ≤ N+2, jointEnergy J w t γ U S i ≤ M*τ^4*(min 1 (t i))^(4*α-3)) ∧
+      (∀ j ≤ N+2, prefixDissipation j J w t 1 γ U S ≤ M*τ^4*(min 1 (t j))^(4*α-3)) := by
+  rcases ar.1.eq_or_lt with eq | lt
+  · subst α
+    obtain ⟨M,m,δ,hδ,critical⟩ := temporal_at_critical_grading (D := D) (P := P) (V₀ := V₀)
+      (S₀ := S₀) hT hG hR hg hγ hK hL hQ
+    refine ⟨M,m,δ,hδ,?_⟩
+    intro H V _ _ _ _ _ _ N t τ J b w y η ξ U S geom small space _ exactCase hw hy hη cξ ode m₀ e₀ sol
+    simp only [one_smul] at ode
+    rw [one_mul] at e₀
+    simpa only [show 4*((3:ℝ)/4)-3=0 by norm_num,Real.rpow_zero,mul_one] using
+      critical N t τ J b w y η ξ U S geom small space (exactCase rfl) hw hy hη cξ ode m₀ e₀ sol
+  · obtain ⟨M,m,δ,hδ,regular⟩ := temporal_on_graded_mesh (D := D) (P := P) (V₀ := V₀)
+      (S₀ := S₀) hT ⟨lt,ar.2⟩ hG hR hg zero_lt_one hγ hK hL hQ
+    exact ⟨M,m,δ,hδ,fun N t τ J b w y η ξ U S geom small space quad _ =>
+      regular N t τ J b w y η ξ U S geom small space quad⟩
+
+set_option maxHeartbeats 3500000 in
+/-- The graded-mesh theorem for both divergence regimes. At the critical
+exponent the fields must be exactly solenoidal. The time threshold and
+all stability constants precede the mesh and spatial spaces. The maximum
+norm needs no coupling, and the full strong sum is characterized by the
+first explicit load. The continuous comparison uses the evolution data. -/
+theorem main_on_graded_mixed_mesh (T α G Dg R Pg g V₀ S₀ γ C E₀ : ℝ)
+    (hT : 0 < T) (ar : 3/4 ≤ α ∧ α < 1) (hG : 0 ≤ G) (hR : 0 ≤ R) (hg : 0 < g) (hγ : 0 < γ) (hC : 1 ≤ C) (hE : 0 ≤ E₀) :
+    ∃ τ₀ > 0, ∃ M ≥ 0, ∃ B ≥ 0, ∀ Cx : ℝ, 0 ≤ Cx →
+    ∃ Csp ≥ 0, ∀ {H V X E Q Ω F : Type}
       [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
       [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V] [FiniteDimensional ℝ V]
       [NormedAddCommGroup X] [InnerProductSpace ℝ X]
@@ -75,15 +111,16 @@ theorem main_on_graded_mixed_mesh (T α G Dg R Pg g V₀ S₀ ν γ C E₀ : ℝ
       let z₀ := energyProjection J mass (inc (u₀:X))
       TwoSidedMesh N t T τ α G Dg R Pg g V₀ S₀ → 0 < h → τ ≤ τ₀ →
       MixedStokesLiftAssumptions J mass energy inc Xh Qh divergenceTest grad4 h C →
-      SobolevInputs (F := F) J mass energy inc grad4 linf l4 μ b h C ((2*α-3/2)/4) χ →
+      ∀ spatial : SobolevInputs (F := F) J mass energy inc grad4 linf l4 μ b h C ((2*α-3/2)/4) χ,
+      (α = 3/4 → ∀ v, spatial.fields.divergence v =ᵐ[μ] 0) →
       ‖(u₀:X)‖ ≤ E₀ →
       ∃ (w y η ξ : ℝ → H) (U : ℕ → V) (S : ℕ → ℝ),
         (w 0=z₀ ∧ (∀ x,HasDerivAt w (y x) x) ∧ (∀ x,HasDerivAt y (η x) x) ∧
           (∀ x,HasDerivAt η (ξ x) x) ∧ Continuous ξ ∧
-          (∀ x,J (y x)+ν • stokesOperator J (J (w x))+convectionOperator J b (J (w x)) (J (w x))=0)) ∧
-        Trajectory (N+2) t ν γ (J z₀) (fun u v => stiffnessForm J u v)
+          (∀ x,J (y x)+stokesOperator J (J (w x))+convectionOperator J b (J (w x)) (J (w x))=0)) ∧
+        Trajectory (N+2) t 1 γ (J z₀) (fun u v => stiffnessForm J u v)
           (fun u v z => convectionForm J b u v z) U S ∧
-        (∀ U' S',Trajectory (N+2) t ν γ (J z₀) (fun u v => stiffnessForm J u v)
+        (∀ U' S',Trajectory (N+2) t 1 γ (J z₀) (fun u v => stiffnessForm J u v)
           (fun u v z => convectionForm J b u v z) U' S' →
           ∀ i ≤ N+2,U' i=U i ∧ S' i=S i) ∧
         (∀ i ≤ N+2, ‖J.symm (U i)‖ ≤ M) ∧
@@ -92,18 +129,20 @@ theorem main_on_graded_mixed_mesh (T α G Dg R Pg g V₀ S₀ ν γ C E₀ : ℝ
            |(S (i+1)-S i)/stepSize t i| ≤ M) ∧
         (∀ i ≤ N+2, jointEnergy J w t γ U S i ≤ M*τ^4*(min 1 (t i))^(4*α-3)) ∧
         (∀ m ≤ N+2, ∀ i ≤ m,
-          jointEnergy J w t γ U S i + prefixDissipation m J w t ν γ U S ≤
+          jointEnergy J w t γ U S i + prefixDissipation m J w t 1 γ U S ≤
             M*τ^4*(min 1 (t m))^(4*α-3)) ∧
-        (τ^2 ≤ Kτ*h →
-          (∀ i ≤ N+2, ‖J.symm (U i)‖^2+(S i)^2 ≤ B) ∧
-          (∀ i ≤ N+2, Real.sqrt (min 1 (t i))*(linf (U i))^2 ≤ B) ∧
-          strongSum (N+2) t J U S ≤ B) ∧
+        (∀ i, 0 < i → i ≤ N+2 → linf (J (w (t i))-U i) ≤ B) ∧
+        (∀ i ≤ N+2, Real.sqrt (min 1 (t i))*(linf (U i))^2 ≤ B) ∧
+        (let I := t 1*‖stepLoad J b t U 0‖^2
+         I ≤ B*strongSum (N+2) t J U S ∧ strongSum (N+2) t J U S ≤ B*(1+I)) ∧
         (∀ (u : ℝ → E) (h1 : Seminorm ℝ E),
           SpatialEvolutionData u (fun x => J (w x)) mass h1 h T Cx →
           ∀ i, 0 < i → i ≤ N+2 →
           ‖u (t i)-mass (U i)‖ ≤ Real.sqrt M*τ^2*(min 1 (t i))^(2*α-3/2)+
             Csp*h^2*(min 1 (t i))^(-(1/2:ℝ)) ∧
           |Real.exp (-γ*t i)-S i| ≤ Real.sqrt M*τ^2*(min 1 (t i))^(2*α-3/2)) := by
+  let ν : ℝ := 1
+  have hν : 0 < ν := zero_lt_one
   let D := mixedLiftConstant C
   have c0 := zero_le_one.trans hC
   have dC : C ≤ D := by dsimp [D,mixedLiftConstant]; linarith only [sq_nonneg C]
@@ -115,8 +154,8 @@ theorem main_on_graded_mixed_mesh (T α G Dg R Pg g V₀ S₀ ν γ C E₀ : ℝ
   let L := (C*E₀)^2+ν*P^2
   have hp : 0 ≤ P := by dsimp [P]; positivity
   have hL : 0 ≤ L := by dsimp [L]; positivity
-  obtain ⟨A,hA,τ₀,ht,method⟩ := temporal_on_graded_mesh (D := Dg)
-    (P := Pg) (V₀ := V₀) (S₀ := S₀) hT ar hG hR hg hν hγ hK hL (show 0 ≤ 3*C^2 by positivity)
+  obtain ⟨A,hA,τ₀,ht,method⟩ := temporal_both (D := Dg)
+    (P := Pg) (V₀ := V₀) (S₀ := S₀) hT ar hG hR hg hγ hK hL (show 0 ≤ 3*C^2 by positivity)
   let Y := (1+2*R)*A
   let F := Real.exp (γ*T)
   let Z := Real.sqrt (L+1)
@@ -126,16 +165,25 @@ theorem main_on_graded_mixed_mesh (T α G Dg R Pg g V₀ S₀ ν γ C E₀ : ℝ
   have tY : 0 ≤ T*Y^2 := by positivity
   have mA : A ≤ M := by dsimp [M]; linarith
   have hm : 0 ≤ M := hA.trans mA
-  refine ⟨min 1 τ₀,lt_min zero_lt_one ht,M,hm,?_⟩
-  intro Kτ Cx hr hx
   have cs0 := zero_le_one.trans cs1
-  let Cinv := Cs*(1+ν+1/Real.sqrt ν)
-  obtain ⟨B,hB,strong⟩ := bounded_ratio_stability T ν γ K L G Dg R Pg α A Cinv Kτ V₀
-    hT hν hγ.le hK hL hG ar hR hA (by dsimp [Cinv]; positivity) hr
+  obtain ⟨Z₀,z1,smooth⟩ := fe_smoothing T ν K L hT.le hν hK hL
+  have zpos := zero_le_one.trans z1
+  obtain ⟨B₀,b0,maximum⟩ := band_maximum (G := G) (D := Dg) (P := Pg) (V₀ := V₀)
+    (S₀ := S₀) hT ar hg hR hγ.le hK hL cs0 zpos hA
+  let B₁ := B₀+M
+  have b1 : 0 ≤ B₁ := add_nonneg b0 hm
+  obtain ⟨B₂,b2,criterion⟩ := initial_load_criterion (α := α) (G := G) (D := Dg)
+    (P := Pg) (g := g) (V₀ := V₀) (S₀ := S₀) (L := L)
+    hT hγ.le (show (0:ℝ) ≤ 2 by norm_num) b1 hR
+  let B := B₀+B₂
+  have bc : B₀ ≤ B := le_add_of_nonneg_right b2
+  refine ⟨min (min 1 τ₀) (1/(2*(1+B₁))),lt_min (lt_min zero_lt_one ht) (by positivity),
+    M,hm,B,b0.trans bc,?_⟩
+  intro Cx hx
   obtain ⟨Csp,hsp,spatialComparison⟩ := spatial_evolution_error hT hx
-  refine ⟨B,hB,Csp,hsp,?_⟩
+  refine ⟨Csp,hsp,?_⟩
   intro H V X E Q Ω Fv _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ N t τ h χ J mass energy inc Xh Qh d grad4 linf l4 μ b u₀
-    z₀ geometry hh small mixed spatial initial
+    z₀ geometry hh small mixed spatial atEndpoint initial
   have lift := mixedStokesLiftData mixed hh hC
   have data := spatial.enlarge hh dC
   let g4 := fun v => grad4 (energy (J.symm v))
@@ -143,20 +191,22 @@ theorem main_on_graded_mixed_mesh (T α G Dg R Pg g V₀ S₀ ν γ C E₀ : ℝ
     data.poincare data.fields.l4_nonneg data.embed4 data.interpolate4 data.continuousGN
   have space := controls J b l4 g4 linf data.fields.advective data.fields.divergencePairing norms
     data.fields.derive_pairings data.convection
+  have exactCase (div : ∀ v, spatial.fields.divergence v =ᵐ[μ] 0) (v z : V) :
+      |convectionForm J b v v z| ≤ 3*C^2*‖v‖*‖J.symm v‖*‖J.symm z‖ := by
+    apply (exact_quadratic_energy J b spatial.fields div spatial.interpolate4 spatial.convection v z).trans
+    unfold energyNorm
+    have hq : C^2 ≤ 3*C^2 := by linarith [sq_nonneg C]
+    gcongr
   have quad : PredictorControl J (convectionForm J b) α (3*C^2) := by
+    rcases ar.1.eq_or_lt with crit | strict
+    · exact Or.inl (exactCase (atEndpoint crit.symm))
     rcases spatial.regime with ⟨_,div⟩ | ⟨_,⟨embedding⟩⟩
-    · left
-      intro v z
-      apply (exact_quadratic_energy J b spatial.fields div spatial.interpolate4 spatial.convection v z).trans
-      unfold energyNorm
-      have hq : C^2 ≤ 3*C^2 := by linarith [sq_nonneg C]
-      gcongr
-    · right
-      exact mixed_product_from_fields J b spatial.fields c0
-        (by linarith [ar.1]) (by linarith [ar.2]) embedding spatial.convection
+    · exact Or.inl (exactCase div)
+    exact Or.inr (mixed_product_from_fields J b spatial.fields c0
+      (by linarith) (by linarith [ar.2]) embedding spatial.convection)
   obtain ⟨w,y,η,ξ,hw₀,hw,hy,hη,cξ,ode⟩ := semidiscrete_existence J b z₀ ν hν.le (fun v => space.skew v v)
   have mesh := geometry.toMeshBounds
-  obtain ⟨U,S,sol,unique⟩ := trajectory_exists_unique J b (N+2) t mesh.increasing ν γ hν.le hγ.le (J z₀)
+  obtain ⟨U,S,sol,unique⟩ := trajectory_exists_unique J b (N+2) t mesh.increasing 1 γ hν.le hγ.le (J z₀)
   have mass₀ := (projection_mass_stable J mass (inc (u₀:X))).trans
     ((spatial.poincare _).trans (mul_le_mul_of_nonneg_left initial c0))
   have energy₀ := (mixed_initial_energy_projection mixed hh c0 u₀).trans
@@ -165,13 +215,40 @@ theorem main_on_graded_mixed_mesh (T α G Dg R Pg g V₀ S₀ ν γ C E₀ : ℝ
     (le_add_of_nonneg_right (mul_nonneg hν.le (sq_nonneg P)))
   have energySq : ν*‖z₀‖^2 ≤ L := (mul_le_mul_of_nonneg_left
     (pow_le_pow_left₀ (norm_nonneg _) energy₀ 2) hν.le).trans (le_add_of_nonneg_left (sq_nonneg _))
-  obtain ⟨nodes,localE,diss⟩ := method N t τ J b w y η ξ U S geometry (small.trans (min_le_right _ _)) space quad hw hy hη cξ ode
+  have sub := small.trans (min_le_left _ _)
+  obtain ⟨nodes,localE,diss⟩ := method N t τ J b w y η ξ U S geometry (sub.trans (min_le_right _ _))
+    space quad (fun eq => exactCase (atEndpoint eq)) hw hy hη cξ ode
     (hw₀ ▸ massSq) (hw₀ ▸ energySq) (hw₀ ▸ sol)
   obtain ⟨hist,weak⟩ := history_and_weak_time mesh J b hν.le hγ.le hA hR hK sol
     (add_le_add_right massSq 1) nodes space.energyDual
-  refine ⟨w,y,η,ξ,U,S,⟨hw₀,hw,hy,hη,cξ,ode⟩,sol,unique,fun i hi => (nodes i hi).trans mA,
+  have reg := smooth J b w y η ξ space hw hy hη cξ ode (hw₀ ▸ massSq) (hw₀ ▸ energySq)
+  obtain ⟨paired,load⟩ := band_holder J b cs1 data.fields norms data.convection
+  obtain ⟨errMax,nodeMax⟩ := maximum N t τ J b linf w U S geometry (sub.trans (min_le_left _ _))
+    norms.agmon paired (fun x hx => by
+      have r := reg x hx
+      exact ⟨(space.poincare _).trans (mul_le_mul_of_nonneg_left
+        ((Real.le_sqrt (norm_nonneg _) zpos).mpr r.1.1) hK),by simpa only [ν,one_smul] using r.2⟩)
+    (hw₀ ▸ massSq) (by simpa only [hw₀,ν,one_mul] using energySq) (hw₀ ▸ sol) nodes localE diss
+  have initialRate : |(S 1-S 0)/t 1| ≤ B₁ := by
+    have w0 := (le_add_of_nonneg_left (norm_nonneg _)).trans (weak 0 (by omega))
+    simp only [stepSize,mesh.zero,sub_zero] at w0
+    apply w0.trans
+    change W ≤ B₁
+    dsimp only [B₁,M]; linarith
+  obtain ⟨lower,upper⟩ := criterion N t τ J b linf U S (J z₀) geometry (small.trans (min_le_right _ _))
+    massSq sol (fun i hi => (nodes i hi).trans (mA.trans (le_add_of_nonneg_left b0)))
+    (fun i hi => (nodeMax i hi).trans (le_add_of_nonneg_right hm)) load initialRate
+  have sd := strongSum_nonneg (N+2) mesh.increasing J U S
+  have dp : 0 < t 1 := by rw [← mesh.zero]; exact mesh.increasing (by decide)
+  have b2c : B₂ ≤ B := le_add_of_nonneg_left b0
+  have ode1 : ∀ x, J (y x)+stokesOperator J (J (w x))+convectionOperator J b (J (w x)) (J (w x))=0 :=
+    by simpa only [ν,one_smul] using ode
+  refine ⟨w,y,η,ξ,U,S,⟨hw₀,hw,hy,hη,cξ,ode1⟩,sol,unique,fun i hi => (nodes i hi).trans mA,
     hist.trans (by change T*Y^2 ≤ M; dsimp [M]; linarith),
-    fun i hi => (weak i hi).trans (by change W ≤ M; dsimp [M]; linarith),?_,?_,?_,?_⟩
+    fun i hi => (weak i hi).trans (by change W ≤ M; dsimp [M]; linarith),?_,?_,
+    fun i ip hi => (errMax i ip hi).trans bc,fun i hi => (nodeMax i hi).trans bc,
+    ⟨lower.trans (mul_le_mul_of_nonneg_right b2c sd),
+      upper.trans (mul_le_mul_of_nonneg_right b2c (by positivity))⟩,?_⟩
   · intro i hi
     exact (localE i hi).trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right mA (by positivity))
       (Real.rpow_nonneg (le_min zero_le_one (by rw [← mesh.zero]; exact mesh.increasing.monotone (Nat.zero_le _))) _))
@@ -186,15 +263,6 @@ theorem main_on_graded_mixed_mesh (T α G Dg R Pg g V₀ S₀ ν γ C E₀ : ℝ
     linarith only [(localE i (hi.trans hmN)).trans big,diss m hmN,
       mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right m2 (show 0 ≤ τ^4 by positivity))
         (Real.rpow_nonneg sm (4*α-3))]
-  · intro ratio
-    have dCs : D ≤ Cs := le_max_left _ _
-    have inv := inverse_control_from_estimates J linf h ν Cs hh hν cs0
-      (fun v => (lift.inverse v).trans (mul_le_mul_of_nonneg_right
-        (div_le_div_of_nonneg_right dCs hh.le) (norm_nonneg _)))
-      (fun v => (data.maximumInverse v).trans (mul_le_mul_of_nonneg_right
-        (div_le_div_of_nonneg_right dCs hh.le) (norm_nonneg _))) norms.agmon
-    exact strong N τ h g S₀ t J b linf w y η ξ U S hh (small.trans (min_le_left _ _))
-      ratio geometry space inv hw hy hη cξ ode (hw₀ ▸ massSq) (hw₀ ▸ energySq) (hw₀ ▸ sol) localE
   · intro u h1 evolution i hi index
     have spatialError := spatialComparison u (fun x => J (w x)) mass h1 h hh.le evolution
     let σ := min 1 (t i)
@@ -215,15 +283,12 @@ theorem main_on_graded_mixed_mesh (T α G Dg R Pg g V₀ S₀ ν γ C E₀ : ℝ
       simpa only [← mass.map_sub,mass.norm_map] using rate.1)
     exact ⟨vel.trans_eq (by ring),rate.2.trans_eq (by ring)⟩
 
-/-- Specialization to the explicit grid with κ > 4. Both mixed and exact
-divergence data give localized error and dissipation bounds. The fixed
-ratio constant Kτ enters only the implication for stronger norms. The
-continuous comparison uses the same Galerkin trajectory and requires
-the projection, regularity and flow data in SpatialEvolutionData. -/
-theorem main_on_explicit_mixed_mesh (T κ ν γ C E₀ : ℝ)
-    (hT : 0 < T) (hκ : 4 < κ) (hν : 0 < ν) (hγ : 0 < γ) (hC : 1 ≤ C) (hE : 0 ≤ E₀) :
-    ∃ τ₀ > 0, ∃ M ≥ 0, ∀ Kτ Cx : ℝ, 0 ≤ Kτ → 0 ≤ Cx →
-    ∃ B ≥ 0, ∃ Csp ≥ 0, ∀ {H V X E Q Ω F : Type}
+/-- The explicit graded mesh. Exact divergence freedom admits κ = 4.
+Larger grading exponents also cover weak divergence freedom. -/
+theorem main_on_explicit_mixed_mesh (T κ γ C E₀ : ℝ)
+    (hT : 0 < T) (hκ : 4 ≤ κ) (hγ : 0 < γ) (hC : 1 ≤ C) (hE : 0 ≤ E₀) :
+    ∃ τ₀ > 0, ∃ M ≥ 0, ∃ B ≥ 0, ∀ Cx : ℝ, 0 ≤ Cx →
+    ∃ Csp ≥ 0, ∀ {H V X E Q Ω F : Type}
       [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
       [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V] [FiniteDimensional ℝ V]
       [NormedAddCommGroup X] [InnerProductSpace ℝ X]
@@ -240,15 +305,16 @@ theorem main_on_explicit_mixed_mesh (T κ ν γ C E₀ : ℝ)
       let z₀ := energyProjection J mass (inc (u₀:X))
       0 < h → τ ≤ τ₀ →
       MixedStokesLiftAssumptions J mass energy inc Xh Qh divergenceTest grad4 h C →
-      SobolevInputs (F := F) J mass energy inc grad4 linf l4 μ b h C ((2*gridExponent κ-3/2)/4) χ →
+      ∀ spatial : SobolevInputs (F := F) J mass energy inc grad4 linf l4 μ b h C ((2*gridExponent κ-3/2)/4) χ,
+      (gridExponent κ = 3/4 → ∀ v, spatial.fields.divergence v =ᵐ[μ] 0) →
       ‖(u₀:X)‖ ≤ E₀ →
       ∃ (w y η ξ : ℝ → H) (U : ℕ → V) (S : ℕ → ℝ),
         (w 0=z₀ ∧ (∀ x,HasDerivAt w (y x) x) ∧ (∀ x,HasDerivAt y (η x) x) ∧
           (∀ x,HasDerivAt η (ξ x) x) ∧ Continuous ξ ∧
-          (∀ x,J (y x)+ν • stokesOperator J (J (w x))+convectionOperator J b (J (w x)) (J (w x))=0)) ∧
-        Trajectory (N+2) t ν γ (J z₀) (fun u v => stiffnessForm J u v)
+          (∀ x,J (y x)+stokesOperator J (J (w x))+convectionOperator J b (J (w x)) (J (w x))=0)) ∧
+        Trajectory (N+2) t 1 γ (J z₀) (fun u v => stiffnessForm J u v)
           (fun u v z => convectionForm J b u v z) U S ∧
-        (∀ U' S',Trajectory (N+2) t ν γ (J z₀) (fun u v => stiffnessForm J u v)
+        (∀ U' S',Trajectory (N+2) t 1 γ (J z₀) (fun u v => stiffnessForm J u v)
           (fun u v z => convectionForm J b u v z) U' S' →
           ∀ i ≤ N+2,U' i=U i ∧ S' i=S i) ∧
         (∀ i ≤ N+2, ‖J.symm (U i)‖ ≤ M) ∧
@@ -257,12 +323,12 @@ theorem main_on_explicit_mixed_mesh (T κ ν γ C E₀ : ℝ)
            |(S (i+1)-S i)/stepSize t i| ≤ M) ∧
         (∀ i ≤ N+2, jointEnergy J w t γ U S i ≤ M*τ^4*(min 1 (t i))^(4*gridExponent κ-3)) ∧
         (∀ m ≤ N+2, ∀ i ≤ m,
-          jointEnergy J w t γ U S i + prefixDissipation m J w t ν γ U S ≤
+          jointEnergy J w t γ U S i + prefixDissipation m J w t 1 γ U S ≤
             M*τ^4*(min 1 (t m))^(4*gridExponent κ-3)) ∧
-        (τ^2 ≤ Kτ*h →
-          (∀ i ≤ N+2, ‖J.symm (U i)‖^2+(S i)^2 ≤ B) ∧
-          (∀ i ≤ N+2, Real.sqrt (min 1 (t i))*(linf (U i))^2 ≤ B) ∧
-          strongSum (N+2) t J U S ≤ B) ∧
+        (∀ i, 0 < i → i ≤ N+2 → linf (J (w (t i))-U i) ≤ B) ∧
+        (∀ i ≤ N+2, Real.sqrt (min 1 (t i))*(linf (U i))^2 ≤ B) ∧
+        (let I := t 1*‖stepLoad J b t U 0‖^2
+         I ≤ B*strongSum (N+2) t J U S ∧ strongSum (N+2) t J U S ≤ B*(1+I)) ∧
         (∀ (u : ℝ → E) (h1 : Seminorm ℝ E),
           SpatialEvolutionData u (fun x => J (w x)) mass h1 h T Cx →
           ∀ i, 0 < i → i ≤ N+2 →
@@ -271,14 +337,14 @@ theorem main_on_explicit_mixed_mesh (T κ ν γ C E₀ : ℝ)
           |Real.exp (-γ*t i)-S i| ≤ Real.sqrt M*τ^2*(min 1 (t i))^(2*gridExponent κ-3/2)) := by
 
   have kp : 0 < κ := by linarith
-  obtain ⟨τ₀,ht,M,hm,est⟩ := main_on_graded_mixed_mesh T (gridExponent κ)
+  obtain ⟨τ₀,ht,M,hm,B,hB,est⟩ := main_on_graded_mixed_mesh T (gridExponent κ)
     (Real.exp 1*κ*(T^(1/κ)/T)) ((1+Real.exp 1)^2) (Real.exp 1/2) 2
-    (((T/2)^(1/κ)/T)/2) (κ*(T^(1/κ)/T)) (T/(T/2)^(1/κ)) ν γ C E₀
-    hT (grid_exponent_range hκ) (by positivity) (by positivity) (by positivity) hν hγ hC hE
-  refine ⟨τ₀,ht,M,hm,?_⟩
-  intro Kτ Cx hr hx
-  obtain ⟨B,hB,Csp,hsp,applyGrid⟩ := est Kτ Cx hr hx
-  exact ⟨B,hB,Csp,hsp,fun N h χ J mass energy inc Xh Qh d grad4 linf l4 μ b u₀ =>
+    (((T/2)^(1/κ)/T)/2) (κ*(T^(1/κ)/T)) (T/(T/2)^(1/κ)) γ C E₀
+    hT (grid_exponent_closed hκ) (by positivity) (by positivity) (by positivity) hγ hC hE
+  refine ⟨τ₀,ht,M,hm,B,hB,?_⟩
+  intro Cx hx
+  obtain ⟨Csp,hsp,applyGrid⟩ := est Cx hx
+  exact ⟨Csp,hsp,fun N h χ J mass energy inc Xh Qh d grad4 linf l4 μ b u₀ =>
     applyGrid N _ _ h χ J mass energy inc Xh Qh d grad4 linf l4 μ b u₀ (explicit_two_sided_mesh hT hκ N)⟩
 
 end CNSAV

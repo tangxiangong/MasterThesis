@@ -148,10 +148,8 @@ theorem semidiscrete_sav_bounds {T ν lower C A₀ K L₀ β : ℝ}
   let Ms := spectralTemporalConstant lower β A₀ K R
   let Kd := defectConstant M β
   have hγ := sub_pos.mpr hβ₁
-  have hKd : 0 ≤ Kd := by unfold Kd defectConstant; positivity
-  have hMKd : M ≤ Kd := by
-    unfold Kd defectConstant
-    linarith only [hM, div_nonneg hM hγ.le]
+  have hMKd : M ≤ Kd := le_add_of_nonneg_right (div_nonneg hM hγ.le)
+  have hKd := hM.trans hMKd
   have hR₀ : 0 ≤ R := by unfold R; positivity
   have hR₁ : 1 ≤ R := by
     dsimp only [R]

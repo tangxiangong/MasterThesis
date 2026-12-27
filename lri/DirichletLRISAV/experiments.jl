@@ -11,12 +11,15 @@ include("result_tables.jl")
 using .LRIResultTables:
     DEFAULT_RESULTS,
     VARIANTS,
+    COARSE_DIAGNOSTIC_STEPS,
     TEMPORAL_STEPS,
     SPATIAL_MESHES,
     FINE_MESH,
-    FINAL_TIME,
+    TEMPORAL_FINAL_TIME,
+    SPATIAL_FINAL_TIMES,
     VISCOSITY,
     REFERENCE_TOLERANCE,
+    GRADIENT_TOLERANCE,
     TEMPORAL,
     SPATIAL,
     REFERENCE,
@@ -62,13 +65,13 @@ end
 function checked_reference(space, initial, final_time, samples)
     substeps = cld(512, samples)
     coarse = reference(space, initial, final_time, samples, substeps)
-    for _ = 1:3
+    for _ = 1:7
         substeps *= 2
         fine = reference(space, initial, final_time, samples, substeps)
         differences = eachcol(fine - coarse)
         velocity_change = maximum(norm, differences)
-        if velocity_change <= REFERENCE_TOLERANCE
-            gradient_change = maximum(error -> gradient_l2(space, error), differences)
+        gradient_change = maximum(error -> gradient_l2(space, error), differences)
+        if velocity_change <= REFERENCE_TOLERANCE && gradient_change < GRADIENT_TOLERANCE
             initial_force = convection(space, initial)
             initial_convection_norm = norm(initial_force)
             initial_skew_residual =
@@ -88,7 +91,10 @@ function checked_reference(space, initial, final_time, samples)
         end
         coarse = fine
     end
-    error("The integrating-factor RK4 reference did not meet the refinement tolerance")
+    error(
+        "The integrating-factor RK4 reference on m=$(space.mesh.cells) did not meet " *
+        "the refinement tolerances after $(samples * substeps) time steps",
+    )
 end
 
 settings(space, final_time) = (;
@@ -141,14 +147,21 @@ function error_norms(space, solution, target)
     final_only ||
         remainder == 0 && target_stride >= 1 ||
         error("The reference must sample every SAV node or just the endpoints")
-    velocity, gradient = 0.0, 0.0
+    velocity, gradient, shared_velocity, peak_time = 0.0, 0.0, 0.0, 0.0
     for n in (final_only ? (steps:steps) : (1:steps))
         sample = final_only ? 2 : 1 + n * target_stride
         difference = view(solution.velocities, :, n + 1) - view(target, :, sample)
-        velocity = max(velocity, velocity_l2(space, difference))
+        nodal_error = velocity_l2(space, difference)
+        if nodal_error > velocity
+            velocity, peak_time = nodal_error, solution.times[n+1]
+        end
+        # These nodes are also present in the run with half as many steps.
+        if iseven(n)
+            shared_velocity = max(shared_velocity, nodal_error)
+        end
         gradient = max(gradient, gradient_l2(space, difference))
     end
-    return (; velocity, gradient)
+    return (; velocity, gradient, shared_velocity, peak_time)
 end
 
 rate(before, after) = log2(before / after)
@@ -167,36 +180,40 @@ function error_row(fine, coarse, previous)
 end
 
 function temporal_studies(directory)
+    final_time = TEMPORAL_FINAL_TIME
     runs, references = NamedTuple[], NamedTuple[]
     for (cells, step_counts) in TEMPORAL_STEPS
         space, initial = benchmark(cells, VISCOSITY)
-        reference_data = checked_reference(space, initial, FINAL_TIME, last(step_counts))
+        println("Computing time reference on m = $cells")
+        reference_data = checked_reference(space, initial, final_time, last(step_counts))
         push!(references, reference_data.data)
         for variant in VARIANTS
             previous = nothing
             previous_scalar = nothing
-            for steps in step_counts
+            for steps in (COARSE_DIAGNOSTIC_STEPS, step_counts...)
                 solution = solve(
                     space,
                     initial,
-                    range(0.0, FINAL_TIME; length = steps + 1);
+                    range(0.0, final_time; length = steps + 1);
                     variant,
                 )
                 fine_error = error_norms(space, solution, reference_data.fine)
                 coarse_error = error_norms(space, solution, reference_data.coarse)
                 scalar_error =
-                    maximum(abs, solution.scalars - exp.(-solution.times ./ FINAL_TIME))
+                    maximum(abs, solution.scalars - exp.(-solution.times ./ final_time))
                 scalar_order =
                     isnothing(previous_scalar) ? missing :
                     rate(previous_scalar, scalar_error)
                 push!(
                     runs,
                     (;
-                        run_settings(space, FINAL_TIME, steps, variant)...,
+                        run_settings(space, final_time, steps, variant)...,
                         error_row(fine_error, coarse_error, previous)...,
                         scalar_error,
                         scalar_order,
-                        step_diagnostics(space, solution, FINAL_TIME, variant)...,
+                        peak_time = fine_error.peak_time,
+                        shared_velocity_error = fine_error.shared_velocity,
+                        step_diagnostics(space, solution, final_time, variant)...,
                     ),
                 )
                 previous, previous_scalar = fine_error, scalar_error
@@ -227,10 +244,10 @@ function spatial_reference(data, previous_mesh, previous_fields, fields, weights
     )
 end
 
-function spatial_study(directory)
+function spatial_study(final_time)
     fine_space, fine_initial = benchmark(FINE_MESH, VISCOSITY)
-    println("Computing final-time reference on m = $FINE_MESH")
-    fine_reference = checked_reference(fine_space, fine_initial, FINAL_TIME, 1)
+    println("Computing final-time reference on m = $FINE_MESH at T = $final_time")
+    fine_reference = checked_reference(fine_space, fine_initial, final_time, 1)
     fine_fields = velocity_fields(fine_space, view(fine_reference.fine, :, 2))
     coarse_fields = velocity_fields(fine_space, view(fine_reference.coarse, :, 2))
     points, weights = gauss_quadrature(fine_space.mesh)
@@ -240,7 +257,7 @@ function spatial_study(directory)
     previous_mesh, previous_fields = missing, nothing
     for cells in SPATIAL_MESHES
         space, initial = benchmark(cells, VISCOSITY)
-        reference_data = checked_reference(space, initial, FINAL_TIME, 1)
+        reference_data = checked_reference(space, initial, final_time, 1)
         # The common fine quadrature subdivides every coarse cell and integrates
         # all piecewise polynomial fields and gradient products exactly.
         fields = velocity_fields(space, view(reference_data.fine, :, 2), points)
@@ -258,7 +275,7 @@ function spatial_study(directory)
         steps = 32cells^2
         for variant in VARIANTS
             solution =
-                solve(space, initial, range(0.0, FINAL_TIME; length = steps + 1); variant)
+                solve(space, initial, range(0.0, final_time; length = steps + 1); variant)
             simulated_fields =
                 velocity_fields(space, @view(solution.velocities[:, end]), points)
             fine_error = physical_errors(common_weights, simulated_fields, fine_fields)
@@ -267,7 +284,7 @@ function spatial_study(directory)
             push!(
                 runs,
                 (;
-                    run_settings(space, FINAL_TIME, steps, variant)...,
+                    run_settings(space, final_time, steps, variant)...,
                     reference_mesh = FINE_MESH,
                     error_row(
                         fine_error,
@@ -276,7 +293,7 @@ function spatial_study(directory)
                     )...,
                     temporal_velocity_error = temporal_error.velocity,
                     temporal_gradient_error = temporal_error.gradient,
-                    step_diagnostics(space, solution, FINAL_TIME, variant)...,
+                    step_diagnostics(space, solution, final_time, variant)...,
                 ),
             )
             previous_errors[variant] = fine_error
@@ -292,6 +309,16 @@ function spatial_study(directory)
             common_weights,
         ),
     )
+    return (; runs, references)
+end
+
+function spatial_studies(directory)
+    runs, references = NamedTuple[], NamedTuple[]
+    for final_time in SPATIAL_FINAL_TIMES
+        study = spatial_study(final_time)
+        append!(runs, study.runs)
+        append!(references, study.references)
+    end
     return (
         write_table(joinpath(directory, "spatial.csv"), SPATIAL, runs),
         write_table(
@@ -324,7 +351,7 @@ function main(args = ARGS)
         foreach(println, temporal_studies(directory))
     end
     if mode != "--temporal"
-        foreach(println, spatial_study(directory))
+        foreach(println, spatial_studies(directory))
     end
 end
 

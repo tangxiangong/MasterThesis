@@ -104,7 +104,7 @@ theorem mixed_prefix_estimate {ν γ M R : ℝ} (hν : 0 < ν) (hγ : 0 < γ) (h
     have test := scheme_error_estimate (stiffnessForm J) (fun z => ‖J.symm z‖) (b X X) (b Y Y)
       (rv i) (w (i+2)) (w (i+1)) (U (i+2)) (U (i+1)) (s (i+2)) (s (i+1)) (S (i+2)) (S (i+1))
       (1/2) (k i) ν γ (β i) (rs i) (ρ i) D (hk i).le hν hγ (stiffnessForm_norm J)
-      (resV i hin) diff (data.numerical i hin) (data.velocity i hin) (data.scalar i hin)
+      (resV i hin) diff (data.numericalScalar i hin) (data.velocity i hin) (data.scalar i hin)
     dsimp only at test
     rw [mul_right_comm |β i| D ‖J.symm (stage (1/2) (w (i+2)) (w (i+1)))‖] at test
     have localBound := local_error_budget (rv := ρ i) (rs := rs i) (D := D)

@@ -36,7 +36,7 @@ theorem main_stability (T ν γ K L G D R P α Cq Cδ Cinv : ℝ)
   obtain ⟨c,hc,E,hE,temporal⟩ := main_temporal T ν γ K L G D R P α Cq Cδ hT hν hγ hK hL hG hα hR hq hd
   obtain ⟨M,hM,smoothing⟩ := fe_smoothing T ν K L hT.le hν hK hL
   obtain ⟨P₀,hP₀,inputs⟩ := uniform_strong_inputs T ν K (Real.sqrt E) M Cinv Cδ G D R P α
-    hT hν.le hK (Real.sqrt_nonneg _) (zero_le_one.trans hM) hI hd hR hG hα
+    hT hν.le hK (Real.sqrt_nonneg _) (zero_le_one.trans hM) hI hd hR
   obtain ⟨Q₀,hQ₀,sums⟩ := strong_sums_for_method T ν γ (L+1) (L/ν) P₀
     hT.le hν hγ.le (div_nonneg hL hν.le) hP₀
   let C := 2*E+P₀+(L+1)+Q₀

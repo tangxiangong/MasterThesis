@@ -76,7 +76,7 @@ function gauss_quadrature(mesh::SquareMesh)
     cells = mesh.cells
     recurrence = [k / sqrt(4k^2 - 1) for k = 1:5]
     nodes, vectors = eigen(SymTridiagonal(zeros(6), recurrence))
-    points = [(cell + (node + 1) / 2) / cells for node in nodes, cell = 0:cells-1]
+    points = [(cell + (node + 1) / 2) / cells for node in nodes, cell = 0:(cells-1)]
     return vec(points), repeat(vectors[1, :] .^ 2 ./ cells, cells)
 end
 
@@ -85,8 +85,13 @@ function hermite_grid(mesh, points)
     rows, columns = Int[], Int[]
     values, first, second = Float64[], Float64[], Float64[]
     for (row, x) in enumerate(points)
-        cell = min(floor(Int, cells * x), cells - 1)
-        s = cells * x - cell
+        # Compare in physical coordinates. For instance, 22 * (15 / 22)
+        # rounds below 15, where the second derivative has a jump.
+        scaled = cells * x
+        knot = round(Int, scaled)
+        knot_x = knot / cells
+        cell = x < knot_x ? knot - 1 : min(knot, cells - 1)
+        s = x == knot_x ? Float64(knot - cell) : scaled - cell
         # Slope coefficients represent h times the physical nodal derivative.
         h0 = (1 - 3s^2 + 2s^3, s - 2s^2 + s^3, 3s^2 - 2s^3, -s^2 + s^3)
         h1 = (-6s + 6s^2, 1 - 4s + 3s^2, 6s - 6s^2, -2s + 3s^2)
@@ -114,7 +119,7 @@ function velocity_load(space, u, v)
     grid = space.basis
     return vec(
         grid.values' * (space.weights .* u) * grid.first -
-        grid.first' * (space.weights .* v) * grid.values,
+            grid.first' * (space.weights .* v) * grid.values,
     )
 end
 
@@ -132,7 +137,7 @@ Assemble the clamped bicubic Hermite streamfunction space and return its
 mass-orthonormal `GalerkinSpace`. The velocities are rotated gradients and
 satisfy homogeneous Dirichlet conditions. `viscosity` must be finite and positive.
 """
-function discretize(mesh::SquareMesh; viscosity::Real = 1.0)
+function discretize(mesh::SquareMesh; viscosity::Real=1.0)
     ν = positive_float(viscosity, "viscosity")
     points, weights = gauss_quadrature(mesh)
     grid = hermite_grid(mesh, points)
@@ -165,8 +170,8 @@ function project_velocity(space::GalerkinSpace, field)
     for (j, y) in enumerate(points), (i, x) in enumerate(points)
         value = field(x, y)
         if !(value isa Tuple || value isa AbstractVector) ||
-           length(value) != 2 ||
-           !all(component -> component isa Real, value)
+            length(value) != 2 ||
+            !all(component -> component isa Real, value)
             throw(ArgumentError("field(x, y) must return two real components"))
         end
         u[i, j], v[i, j] = value
@@ -205,7 +210,7 @@ function evaluate_fields(space, y, grid_x, grid_y)
     ux = v1 * grid_y.first'
     uy = v0 * grid_y.second'
     vx = -(grid_x.second * coefficients * grid_y.values')
-    return (; u, v, ux, uy, vx, vy = -ux)
+    return (; u, v, ux, uy, vx, vy=(-ux))
 end
 
 """
@@ -220,8 +225,8 @@ At interior knots the derivatives use the cell on the right.
 function velocity_fields(
     space::GalerkinSpace,
     y::AbstractVector{<:Real},
-    xpoints::AbstractVector{<:Real} = space.points,
-    ypoints::AbstractVector{<:Real} = xpoints,
+    xpoints::AbstractVector{<:Real}=space.points,
+    ypoints::AbstractVector{<:Real}=xpoints,
 )
     coefficients = checked_velocity(space, y)
     grid_x =
@@ -277,33 +282,52 @@ function step_weights(space, dt)
     return exp.(-dt .* space.rates), -expm1.(-2dt .* space.rates)
 end
 
+function eliminate(stage, force, scalar, damping, beta, variant)
+    weighted = beta .* force
+    denominator = damping + dot(weighted, weighted)
+    # For LRIb, (B_h(w,w),w) = 0. Evaluating this cancellation in
+    # floating point can overwhelm a small scalar on restart.
+    numerator = variant === :LRIa ? scalar + dot(weighted, stage) : scalar
+    if !isfinite(denominator) || !isfinite(numerator)
+        # A late restart can overflow the squared norm, while the velocity
+        # correction is still representable. Round only after that product.
+        all(isfinite, force) && isfinite(damping) ||
+            error("The SAV force or damping exceeds Float64 range")
+        wide = BigFloat(beta) .* force
+        rhs = variant === :LRIa ? scalar + dot(wide, stage) : scalar
+        s = rhs / (damping + dot(wide, wide))
+        return Float64(s), Float64.(stage .- s .* wide)
+    end
+    s = numerator / denominator
+    return s, stage .- s .* weighted
+end
+
 function advance(space, y, scalar, filter, dissipation, dt, next_time, decay_time, variant)
     stage = filter .* y
     force =
         variant === :LRIa ? filter .* convection_unchecked(space, y) :
         convection_unchecked(space, stage)
-    beta = dt / exp(-next_time / decay_time)
+    # A short restart step can offset underflow of the scalar reference.
+    exponent = next_time / decay_time
+    beta = exponent > -log(floatmin(Float64)) ?
+           exp(log(dt) + exponent) : dt / exp(-exponent)
     isfinite(beta) || throw(ArgumentError("the SAV step factor exceeds Float64 range"))
-    weighted_force = beta .* force
-    denominator = 1 + dt / decay_time + dot(weighted_force, weighted_force)
-    isfinite(denominator) || error("The SAV denominator exceeds Float64 range")
-    next_scalar = (scalar + dot(weighted_force, stage)) / denominator
-    next_y = stage .- next_scalar .* weighted_force
+    next_scalar, next_y = eliminate(stage, force, scalar, 1 + dt / decay_time, beta, variant)
 
     increment = dot(next_y, next_y) + next_scalar^2 - (dot(y, y) + scalar^2)
     residual =
         increment +
-        dot(dissipation, abs2.(y)) +
-        sum(abs2, next_y - stage) +
-        (next_scalar - scalar)^2 +
-        2(dt / decay_time) * next_scalar^2
+            dot(dissipation, abs2.(y)) +
+            sum(abs2, next_y - stage) +
+            (next_scalar - scalar)^2 +
+            2(dt / decay_time) * next_scalar^2
     all(isfinite, next_y) && isfinite(next_scalar) && isfinite(residual) ||
         error("The SAV update or its energy balance exceeds Float64 range")
     return (;
-        velocity = next_y,
-        scalar = next_scalar,
-        energy_residual = residual,
-        energy_increment = increment,
+        velocity=next_y,
+        scalar=next_scalar,
+        energy_residual=residual,
+        energy_increment=increment,
     )
 end
 
@@ -324,7 +348,7 @@ function sav_step(
     previous_time::Real,
     next_time::Real;
     decay_time::Real,
-    variant::Symbol = :LRIa,
+    variant::Symbol=:LRIa,
 )
     validate_variant(variant)
     t0, t1 = Float64(previous_time), Float64(next_time)
@@ -364,9 +388,9 @@ function solve(
     space::GalerkinSpace,
     initial::AbstractVector{<:Real},
     time_grid::AbstractVector{<:Real};
-    variant::Symbol = :LRIa,
-    initial_scalar::Real = 1.0,
-    decay_time::Union{Nothing,Real} = nothing,
+    variant::Symbol=:LRIa,
+    initial_scalar::Real=1.0,
+    decay_time::Union{Nothing,Real}=nothing,
 )
     validate_variant(variant)
     times = Float64[value for value in time_grid]

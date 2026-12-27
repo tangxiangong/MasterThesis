@@ -17,16 +17,20 @@ noncomputable def nodalEnergy (w U : ℕ → V) (s S : ℕ → ℝ) (i : ℕ) :=
   ‖w i-U i‖^2+(s i-S i)^2
 
 /-- Local data after the two BE endpoints, which have indices 0 and 1
-in this window. The velocities, scalar values, extrapolation and tests
-are actual values, not abstract error recurrences. -/
+in this window. Both momentum equations use the same load, which has
+already canceled in their difference. The scalar equations stay separate. -/
 structure RegularSteps (N : ℕ) (w U : ℕ → V) (s S k r β : ℕ → ℝ)
     (ν γ : ℝ) (A : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (b : V →ₗ[ℝ] V →ₗ[ℝ] V →ₗ[ℝ] ℝ)
     (rv : ℕ → V →ₗ[ℝ] ℝ) (rs : ℕ → ℝ) : Prop where
-  numerical : ∀ i < N, Step (1/2) (k i) ν γ (β i) (fun v z => A v z)
-    (b (predictor (r i) U i) (predictor (r i) U i))
-    (U (i+2)) (U (i+1)) (S (i+2)) (S (i+1))
+  /-- Numerical scalar balance. -/
+  numericalScalar : ∀ i < N, S (i+2)-S (i+1)+k i*γ*midpointS S i =
+    k i*β i*b (predictor (r i) U i) (predictor (r i) U i) (midpoint U i)
+  /-- Sampled minus numerical momentum, including the residual. -/
   velocity : ∀ i < N, ∀ v, ⟪w (i+2)-w (i+1),v⟫+k i*ν*A (midpoint w i) v+
-    k i*β i*midpointS s i*b (predictor (r i) w i) (predictor (r i) w i) v=k i*rv i v
+    k i*β i*midpointS s i*b (predictor (r i) w i) (predictor (r i) w i) v -
+    (⟪U (i+2)-U (i+1),v⟫+k i*ν*A (midpoint U i) v+
+      k i*β i*midpointS S i*b (predictor (r i) U i) (predictor (r i) U i) v)=k i*rv i v
+  /-- Sampled scalar balance. -/
   scalar : ∀ i < N, s (i+2)-s (i+1)+k i*γ*midpointS s i=
     k i*(rs i+β i*b (predictor (r i) w i) (predictor (r i) w i) (midpoint w i))
 
@@ -78,7 +82,7 @@ theorem regular_convergence (N : ℕ) (w U : ℕ → V) (s S k r β : ℕ → �
       (w (i+2)) (w (i+1)) (U (i+2)) (U (i+1)) (s (i+2)) (s (i+1))
       (S (i+2)) (S (i+1)) (1/2) (k i) ν γ (β i) (rs i) (ρ i) (D i)
       (hk i) hν hγ ha (resV i hi) (fun v => convective_dual_difference b X Y h1 (C*W i) H
-        (linear i hi _) (quadratic _) v) (data.numerical i hi) (data.velocity i hi) (data.scalar i hi)
+        (linear i hi _) (quadratic _) v) (data.numericalScalar i hi) (data.velocity i hi) (data.scalar i hi)
     dsimp only at bound
     have rhs := local_error_budget (rv := ρ i) (rs := rs i) (D := D i) (hρ i) (hD i)
       (abs_nonneg _) (mul_nonneg (abs_nonneg _) (hn (midpoint w i))) hν hγ le_rfl

@@ -63,7 +63,7 @@ theorem graded_regular_estimate {T α G D R P g V₀ S₀ ν γ M Q : ℝ}
   obtain ⟨K₀,h₀,δ,hδ,exactBound⟩ := uncoupled_regular_estimate hν hγ hM (R := 2*R) (by positivity)
   obtain ⟨Z,hZ,prefixBound⟩ := mixed_prefix_estimate (R := 2*R) hν hγ hB
   obtain ⟨C,hC,tail⟩ := midpoint_tail (G := G) (D := D) (R := R) (P := P) (V₀ := V₀)
-    (S₀ := S₀) hT ar hg (show 0 ≤ Z/ν by positivity)
+    (S₀ := S₀) hT ⟨ar.1.le,ar.2⟩ hg (show 0 ≤ Z/ν by positivity)
   let L := 2*M + Real.sqrt (M+Z) + C
   have hL : 0 ≤ L := by dsimp [L]; positivity
   obtain ⟨A,hA,splitNodes⟩ := nodal_split (S := S₀) (R := 2*R) (D := |D|) ar (by positivity) hL (abs_nonneg _)

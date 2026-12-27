@@ -92,8 +92,6 @@ structure DirichletFEMesh (μ : Measure E) (J : V →L[ℝ] H) (K : Submodule �
   mesh_pos : 0 < h
   /-- Continuous energy-to-mass embedding bound. -/
   embedding_bound : ‖J‖ ≤ C
-  /-- The Fortin map restricted to the solenoidal velocity space. -/
-  fortin : V →ₗ[ℝ] K
   /-- The H² norm on the domain of the Stokes operator. -/
   graphRegularity : V → ℝ
   /-- The velocity essential-supremum seminorm. -/
@@ -108,14 +106,10 @@ structure DirichletFEMesh (μ : Measure E) (J : V →L[ℝ] H) (K : Submodule �
   graph_nonneg : ∀ f, 0 ≤ graphRegularity (J.adjoint f)
   /-- Stationary Stokes regularity, measured on the reconstructed velocity. -/
   stokes_regularity : ∀ f, graphRegularity (J.adjoint f) ≤ C * ‖f‖
-  /-- The order-h Fortin approximation in the mass norm. -/
-  fortin_mass1 : ∀ x, ‖J (x - fortin x)‖ ≤ C * h * ‖x‖
-  /-- The order-h² Fortin mass error on reconstructed velocities. -/
-  fortin_mass2 :
-    ∀ f, ‖J (J.adjoint f - fortin (J.adjoint f))‖ ≤ C * h ^ 2 * graphRegularity (J.adjoint f)
-  /-- The order-h Fortin gradient error on reconstructed velocities. -/
-  fortin_energy2 :
-    ∀ f, ‖J.adjoint f - fortin (J.adjoint f)‖ ≤ C * h * graphRegularity (J.adjoint f)
+  /-- A first-order energy approximation within the conforming space for
+  each stationary Stokes reconstruction. -/
+  energy_approximation : ∀ f, ∃ w : K,
+    ‖J.adjoint f - w‖ ≤ C * h * graphRegularity (J.adjoint f)
   /-- The conforming finite element gradient inverse inequality. -/
   inverse_energy : ∀ w : K, ‖w‖ ≤ (C / h) * ‖J w‖
   /-- Cell gradients, their averages and the local polynomial inverse estimate. -/
@@ -163,6 +157,27 @@ namespace DirichletFEMesh
 
 variable {μ : Measure E} {J : V →L[ℝ] H} {K : Submodule ℝ V} [FiniteDimensional ℝ K]
   {hJ : Function.Injective J} {i : H →ₗᵢ[ℝ] Lp E 2 μ} {h C : ℝ}
+
+/-- The Ritz velocity inherits the mesh energy approximation. -/
+theorem ritz_energy_approximation (M : DirichletFEMesh μ J K hJ i h C) (f : H) :
+    ‖J.adjoint f - K.starProjection (J.adjoint f)‖ ≤ C * h * M.graphRegularity (J.adjoint f) :=
+  ritz_energy_error_of_exists J K M.graphRegularity M.energy_approximation f
+
+/-- The Ritz projection gains one order in the mass norm for every
+velocity of finite energy. -/
+theorem ritz_mass_approximation (M : DirichletFEMesh μ J K hJ i h C) (v : V) :
+    ‖J (v - K.starProjection v)‖ ≤ C ^ 2 * h * ‖v - K.starProjection v‖ := by
+  have hC := (norm_nonneg J).trans M.embedding_bound
+  simpa only [pow_two] using ritz_mass_error J K M.graphRegularity v
+    M.mesh_pos.le hC hC M.ritz_energy_approximation M.stokes_regularity
+
+/-- The mass projection is bounded in the energy norm uniformly over
+the mesh family. -/
+theorem mass_projection_stability (M : DirichletFEMesh μ J K hJ i h C) (v : V) :
+    ‖massProjection J K hJ (J v)‖ ≤ (C * (C * C) + 1) * ‖v‖ := by
+  have hC := (norm_nonneg J).trans M.embedding_bound
+  exact massProjection_stability_from_energy_approximation J K hJ M.graphRegularity
+    M.mesh_pos hC hC hC M.inverse_energy M.ritz_energy_approximation M.stokes_regularity v
 
 /-- Algebraic extension of the physical essential-supremum seminorm.
 All physical estimates below use it only on the regularity subspace. -/
@@ -261,8 +276,8 @@ theorem graphSobolev (M : DirichletFEMesh μ J K hJ i h C) (hC : 0 ≤ C)
   dsimp only
   let D := energyCoordinate J K hJ
   let A := massStokes J K hJ
-  have ht := discrete_sobolev J K hJ M.fortin M.graphRegularity M.supNorm M.grad4
-    M.mesh_pos hC M.graph_nonneg M.stokes_regularity M.fortin_energy2 M.inverse_energy
+  have ht := discrete_sobolev J K hJ M.graphRegularity M.supNorm M.grad4
+    M.mesh_pos hC M.graph_nonneg M.stokes_regularity M.ritz_energy_approximation M.inverse_energy
     M.cell_gradients M.continuous_gn M.interp_energy (D v)
   have h₁ : J (D v) = (v : H) := energyCoordinate_coe J K hJ v
   have h₂ : discreteStokes J K hJ (D v) = A v := rfl
@@ -397,13 +412,13 @@ theorem finite_element_sav_bounds {T C L₀ β : ℝ}
     simpa only [mul_assoc] using hphys.2.2.1 a b
   have hLady (a : massSpace J K) : M.velocity4 (D a) ^ 2 ≤ C * ‖a‖ * ‖D a‖ := by
     simpa only [D, energyCoordinate_coe] using M.ladyzhenskaya (D a)
-  have hdata := projectedConvection_bounds J K hJ M.fortin M.graphRegularity M.supNorm
+  have hdata := projectedConvection_bounds J K hJ M.graphRegularity M.supNorm
     M.grad4 M.velocity4 raw M.mesh_pos hC₀ M.graph_nonneg M.stokes_regularity
-    M.fortin_energy2 M.inverse_energy M.cell_gradients M.continuous_gn M.interp_energy
+    M.ritz_energy_approximation M.inverse_energy M.cell_gradients M.continuous_gn M.interp_energy
     hbound1 hbound4 htrilinear hLady
-  obtain ⟨U, hU₀, hUdata⟩ := huniform J K hJ M.fortin M.graphRegularity M.supNorm
+  obtain ⟨U, hU₀, hUdata⟩ := huniform J K hJ M.graphRegularity M.supNorm
     M.grad4 M.velocity4 raw h M.mesh_pos M.graph_nonneg M.stokes_regularity
-    M.fortin_energy2 M.inverse_energy M.cell_gradients M.continuous_gn M.interp_energy
+    M.ritz_energy_approximation M.inverse_energy M.cell_gradients M.continuous_gn M.interp_energy
     hrawSkew hbound1 hbound4 htrilinear hLady f₀ hf₀ hm₀
   have hU : ∀ t ∈ Icc 0 T, HasDerivWithinAt U (galerkinField A B (U t)) (Icc 0 T) t :=
     fun t ht => (hUdata.1 t ht).1

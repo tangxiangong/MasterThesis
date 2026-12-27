@@ -333,7 +333,7 @@ theorem grid_node_comparability {T κ : ℝ} (hT : 0 < T) (hκ : 1 < κ) (N i : 
 
 /-- The manuscript's explicit mesh instantiates the local geometric
 hypotheses of the consistency and time error bounds. -/
-theorem explicit_mesh_bounds {T κ : ℝ} (hT : 0 < T) (hκ : 4 < κ) (N : ℕ) :
+theorem explicit_mesh_bounds {T κ : ℝ} (hT : 0 < T) (hκ : 4 ≤ κ) (N : ℕ) :
     MeshBounds N (gridNode T κ N) T (gridTau T κ N) (gridExponent κ)
       (Real.exp 1*κ*(T^(1/κ)/T)) ((1+Real.exp 1)^2) (Real.exp 1/2) 2 := by
   have κpos : 0 < κ := by linarith
@@ -355,7 +355,7 @@ theorem explicit_mesh_bounds {T κ : ℝ} (hT : 0 < T) (hκ : 4 < κ) (N : ℕ) 
 
 /-- Uniform startup and geometry constants for the temporal theorem.
 The smallness condition is imposed on the actual greatest step. -/
-theorem explicit_mesh_for_time_estimates {T κ : ℝ} (hT : 0 < T) (hκ : 4 < κ) :
+theorem explicit_mesh_for_time_estimates {T κ : ℝ} (hT : 0 < T) (hκ : 4 ≤ κ) :
     ∃ Cδ ≥ 0, ∀ N : ℕ,
       let t := gridNode T κ N
       let τ := gridTau T κ N
@@ -373,9 +373,16 @@ theorem explicit_mesh_for_time_estimates {T κ : ℝ} (hT : 0 < T) (hκ : 4 < κ
     simpa only [show gridNode T κ N 0=0 by rfl,sub_zero] using h.symm
   · intro τle
     have r := (grid_delta_scaling hT (by linarith : 2 ≤ κ) N).2
-    have steps := Real.rpow_le_rpow_of_exponent_ge τpos τle hκ.le
+    have steps := Real.rpow_le_rpow_of_exponent_ge τpos τle hκ
     change gridDelta T κ N ≤ Cδ*(gridTau T κ N)^4
     exact r.trans (mul_le_mul_of_nonneg_left (by
       simpa only [show (4:ℝ)=((4:ℕ):ℝ) by norm_num,Real.rpow_natCast] using steps) Cpos)
+
+/-- The exact-divergence case admits the critical fourth-power mesh. -/
+theorem grid_exponent_closed {κ : ℝ} (hκ : 4 ≤ κ) :
+    3/4 ≤ gridExponent κ ∧ gridExponent κ < 1 := by
+  rcases hκ.eq_or_lt with rfl | hk
+  · norm_num [gridExponent]
+  · exact ⟨(grid_exponent_range hk).1.le, (grid_exponent_range hk).2⟩
 
 end CNSAV

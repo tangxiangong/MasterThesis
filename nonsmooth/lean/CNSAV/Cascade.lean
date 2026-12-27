@@ -163,8 +163,9 @@ theorem EnergyCurve.continuous (e : EnergyCurve) : Continuous e.val :=
 appendix. K is chosen *before* any energy functions (hence before h).
 y,H,Z,J are squared norms of w', ∇w', w'', ∇w''; A and Aη are the
 corresponding squared Stokes loads. Fixed factors of ν can be included
-in these energies. Only the unweighted integral of y enters at startup. -/
-theorem four_layer_smoothing (T C L : ℝ) (hT : 0 ≤ T) (hC : 0 ≤ C) (hL : 0 ≤ L) :
+in these energies. Only the unweighted integral of y enters at startup.
+The output also controls the integrals of the two weighted gradient energies. -/
+theorem four_layer_smoothing_with_integrals (T C L : ℝ) (hT : 0 ≤ T) (hC : 0 ≤ C) (hL : 0 ≤ L) :
     ∃ K ≥ 1, ∀ (y H Z J : EnergyCurve) (A Aη G F : ℝ → ℝ),
       Continuous A → Continuous Aη → Continuous G → Continuous F →
       (∀ t ∈ Icc 0 T, 0 ≤ A t ∧ 0 ≤ Aη t ∧ 0 ≤ G t) →
@@ -176,7 +177,8 @@ theorem four_layer_smoothing (T C L : ℝ) (hT : 0 ≤ T) (hC : 0 ≤ C) (hL : 0
       (∀ t ∈ Icc 0 T, Z.val t ≤ C*(A t+H.val t) ∧ A t ≤ C*(Z.val t+H.val t)) →
       (∀ t ∈ Icc 0 T, G t ≤ C*(Real.sqrt (y.val t)*(Real.sqrt (H.val t))^3+y.val t*H.val t)) →
       (∀ t ∈ Icc 0 T, F t ≤ C*Real.sqrt (y.val t)*H.val t*Real.sqrt (A t)) →
-      ∀ t ∈ Icc 0 T, t*y.val t ≤ K ∧ t^2*H.val t ≤ K ∧ t^3*Z.val t ≤ K ∧ t^4*J.val t ≤ K := by
+      ∀ t ∈ Icc 0 T, t*y.val t ≤ K ∧ t^2*H.val t ≤ K ∧ t^3*Z.val t ≤ K ∧ t^4*J.val t ≤ K ∧
+        (∫ x in (0:ℝ)..t,x*H.val x) ≤ K ∧ (∫ x in (0:ℝ)..t,x^3*J.val x) ≤ K := by
   let K₁ := (1+C*T)*L
   let K₂ := (2+C*T)*K₁
   let M := max 1 (max K₁ K₂)
@@ -250,6 +252,28 @@ theorem four_layer_smoothing (T C L : ℝ) (hT : 0 ≤ T) (hC : 0 ≤ C) (hL : 0
   exact ⟨by simpa using ((one t ht).1.trans (km₁.trans mK)),
     (two t ht).1.trans (km₂.trans mK),
     (three t ht).1.trans ((le_max_left K₃ K₄).trans (le_max_right M _)),
-    (four t ht).1.trans ((le_max_right K₃ K₄).trans (le_max_right M _))⟩
+    (four t ht).1.trans ((le_max_right K₃ K₄).trans (le_max_right M _)),
+    (by simpa using (one t ht).2.trans (km₁.trans mK)),
+    (three t ht).2.trans ((le_max_left K₃ K₄).trans (le_max_right M _))⟩
+
+/-- Pointwise consequences of the weighted smoothing estimate. -/
+theorem four_layer_smoothing (T C L : ℝ) (hT : 0 ≤ T) (hC : 0 ≤ C) (hL : 0 ≤ L) :
+    ∃ K ≥ 1, ∀ (y H Z J : EnergyCurve) (A Aη G F : ℝ → ℝ),
+      Continuous A → Continuous Aη → Continuous G → Continuous F →
+      (∀ t ∈ Icc 0 T, 0 ≤ A t ∧ 0 ≤ Aη t ∧ 0 ≤ G t) →
+      (∀ t ∈ Icc 0 T, (∫ x in (0:ℝ)..t,y.val x) ≤ L) →
+      (∀ t ∈ Icc 0 T, y.slope t+H.val t ≤ C*y.val t) →
+      (∀ t ∈ Icc 0 T, H.slope t+A t ≤ C*H.val t) →
+      (∀ t ∈ Icc 0 T, Z.slope t+J.val t ≤ C*Z.val t+G t) →
+      (∀ t ∈ Icc 0 T, J.slope t+Aη t ≤ C*J.val t+F t) →
+      (∀ t ∈ Icc 0 T, Z.val t ≤ C*(A t+H.val t) ∧ A t ≤ C*(Z.val t+H.val t)) →
+      (∀ t ∈ Icc 0 T, G t ≤ C*(Real.sqrt (y.val t)*(Real.sqrt (H.val t))^3+y.val t*H.val t)) →
+      (∀ t ∈ Icc 0 T, F t ≤ C*Real.sqrt (y.val t)*H.val t*Real.sqrt (A t)) →
+      ∀ t ∈ Icc 0 T, t*y.val t ≤ K ∧ t^2*H.val t ≤ K ∧ t^3*Z.val t ≤ K ∧ t^4*J.val t ≤ K := by
+  obtain ⟨K,hK,bounds⟩ := four_layer_smoothing_with_integrals T C L hT hC hL
+  refine ⟨K,hK,?_⟩
+  intro y H Z J A Aη G F ca caη cg cf pos base d₁ d₂ d₃ d₄ bridge dual strong t ht
+  obtain ⟨y₁,y₂,y₃,y₄,_,_⟩ := bounds y H Z J A Aη G F ca caη cg cf pos base d₁ d₂ d₃ d₄ bridge dual strong t ht
+  exact ⟨y₁,y₂,y₃,y₄⟩
 
 end CNSAV

@@ -118,11 +118,14 @@ theorem sampled_startup_error (T ν γ K L : ℝ) (hν : 0 < ν) (hγ : 0 < γ)
       fun v => pull_residual J _ _ vv⟩
   · intro i hi
     have h := sol.weak_step i (by omega)
-    simpa only [theta,beta,history,if_pos hi,(geo i hi).2.2.2,β] using h
+    simpa [theta,beta,history,hi,(geo i hi).2.2.2,β,stage] using h.scalar
   · intro i hi v
     have h := weak_residual_step J B (w (t (i+1))) (w (t i)) (w (t (i+1))) (w (t i))
       (t (i+1)-t i) ν (β i) (s (i+1)) (sub_pos.mpr (geo i hi).2.1) v
     change _= (t (i+1)-t i)*rv i v at h
+    have num := (sol.weak_step i (by omega)).momentum v
+    simp [theta,beta,history,hi,(geo i hi).2.2.2,stage] at num
+    rw [num,sub_zero]
     simpa only [(geo i hi).2.2.2] using h
   · intro i hi
     have d := (geo i hi).2.2.2

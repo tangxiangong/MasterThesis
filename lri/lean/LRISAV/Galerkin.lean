@@ -766,15 +766,15 @@ theorem projectedConvection_norm (B : massSpace J K →L[ℝ] massSpace J K →L
 set_option maxHeartbeats 1500000 in
 /-- Discrete Agmon and gradient interpolation turn the ambient Hölder
 bounds into the three convection bounds needed by Galerkin regularity.
-The only constants come from the common Fortin, Stokes, inverse and
+The only constants come from the common energy approximation, Stokes, inverse and
 continuous interpolation bounds. The gradient norm is weighted by
 the fixed viscosity. Element averages of reconstructed gradients
 supply the discrete Sobolev bounds. -/
-theorem projectedConvection_bounds (F : V →ₗ[ℝ] K) (q : V → ℝ) (L G Q : Seminorm ℝ V)
+theorem projectedConvection_bounds (q : V → ℝ) (L G Q : Seminorm ℝ V)
     (raw : massSpace J K →L[ℝ] massSpace J K →L[ℝ] H)
     {h C : ℝ} (hh : 0 < h) (hC : 0 ≤ C)
     (hq : ∀ f, 0 ≤ q (J.adjoint f)) (hreg : ∀ f, q (J.adjoint f) ≤ C * ‖f‖)
-    (hFenergy2 : ∀ f, ‖J.adjoint f - F (J.adjoint f)‖ ≤ C * h * q (J.adjoint f))
+    (hRitzEnergy : ∀ f, ‖J.adjoint f - K.starProjection (J.adjoint f)‖ ≤ C * h * q (J.adjoint f))
     (hInverse : ∀ w : K, ‖w‖ ≤ (C / h) * ‖J w‖)
     (cells : CellGradientData J K q G h C)
     (hGN : ∀ (v : K) f, L ((v : V) - J.adjoint f) ^ 3 ≤
@@ -804,8 +804,8 @@ theorem projectedConvection_bounds (F : V →ₗ[ℝ] K) (q : V → ℝ) (L G Q 
   have hs (a : massSpace J K) :
       L (D a) ≤ agmonCoefficient C * Real.sqrt (‖a‖ * ‖A a‖) ∧
       G (D a) ≤ gradientCoefficient C * Real.sqrt (‖D a‖ * ‖A a‖) := by
-    have h := discrete_sobolev J K hJ F q L G hh hC hq hreg
-      hFenergy2 hInverse cells hGN hInterpEnergy (D a)
+    have h := discrete_sobolev J K hJ q L G hh hC hq hreg
+      hRitzEnergy hInverse cells hGN hInterpEnergy (D a)
     have h₁ : J (D a) = (a : H) := energyCoordinate_coe J K hJ a
     have h₂ : discreteStokes J K hJ (D a) = A a := rfl
     simpa [agmonCoefficient, gradientCoefficient, h₁, h₂] using h
@@ -851,7 +851,7 @@ set_option maxHeartbeats 1500000 in
 /-- The Galerkin trajectory through the mass projection of the initial
 velocity exists on the whole time interval and satisfies the uniform
 graph, time-derivative and force-variation estimates. The mesh family
-supplies the Fortin and inverse inequalities with one common constant
+supplies the Ritz energy approximation and inverse inequality with one common constant
 `C`; the initial continuous velocity and Stokes load are bounded by
 `L₀`. The norm of the energy coordinate includes the fixed viscosity.
 The convection hypotheses are tested and norm bounds on the ambient
@@ -862,11 +862,11 @@ theorem finite_element_galerkin_uniform {T C L₀ : ℝ} (hT : 0 ≤ T) (hC : 0 
     ∃ M ≥ 0, ∀ {V H : Type} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
       [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace V] [CompleteSpace H]
       (J : V →L[ℝ] H) (K : Submodule ℝ V) [FiniteDimensional ℝ K] (hJ : Function.Injective J)
-      (F : V →ₗ[ℝ] K) (q : V → ℝ) (L G Q : Seminorm ℝ V)
+      (q : V → ℝ) (L G Q : Seminorm ℝ V)
       (raw : massSpace J K →L[ℝ] massSpace J K →L[ℝ] H)
       (h : ℝ), 0 < h →
       (∀ f, 0 ≤ q (J.adjoint f)) → (∀ f, q (J.adjoint f) ≤ C * ‖f‖) →
-      (∀ f, ‖J.adjoint f - F (J.adjoint f)‖ ≤ C * h * q (J.adjoint f)) →
+      (∀ f, ‖J.adjoint f - K.starProjection (J.adjoint f)‖ ≤ C * h * q (J.adjoint f)) →
       (∀ w : K, ‖w‖ ≤ (C / h) * ‖J w‖) →
       CellGradientData J K q G h C →
       (∀ (v : K) f, L ((v : V) - J.adjoint f) ^ 3 ≤
@@ -899,7 +899,7 @@ theorem finite_element_galerkin_uniform {T C L₀ : ℝ} (hT : 0 ≤ T) (hC : 0 
   have hK₀ : 0 ≤ K₀ := by dsimp [K₀]; positivity
   obtain ⟨M, hM, hγ⟩ := galerkin_uniform_regularity (ν := 1) (C := Cb) hT (by norm_num) hCb hK₀
   refine ⟨M, hM, ?_⟩
-  intro V H _ _ _ _ _ _ J K _ hJ F q L G Q raw h hh hq hreg hFenergy2 hInverse cells hGN hInterpEnergy
+  intro V H _ _ _ _ _ _ J K _ hJ q L G Q raw h hh hq hreg hRitzEnergy hInverse cells hGN hInterpEnergy
   dsimp only
   intro hskew hprod1 hprod4 htri hLady f₀ hf₀ hu₀
   let A := massStokes J K hJ
@@ -911,8 +911,8 @@ theorem finite_element_galerkin_uniform {T C L₀ : ℝ} (hT : 0 ≤ T) (hC : 0 
   have hb a b : ⟪B a b, b⟫ = 0 := (projectedConvection_test J K raw a b b).trans (hskew a b)
   obtain ⟨U, hU₀, hU⟩ := galerkin_trajectory_exists A B u₀ hT
     (fun u => by rw [hA]; positivity) hb
-  have hdata := projectedConvection_bounds J K hJ F q L G Q raw hh hC hq hreg
-    hFenergy2 hInverse cells hGN hInterpEnergy hprod1 hprod4 htri hLady
+  have hdata := projectedConvection_bounds J K hJ q L G Q raw hh hC hq hreg
+    hRitzEnergy hInverse cells hGN hInterpEnergy hprod1 hprod4 htri hLady
   have hmass : ‖U 0‖ ≤ K₀ := by
     rw [hU₀]
     exact ((massSpace J K).norm_orthogonalProjection_apply_le _).trans
@@ -924,7 +924,7 @@ theorem finite_element_galerkin_uniform {T C L₀ : ℝ} (hT : 0 ≤ T) (hC : 0 
         ((massEquiv J K hJ).symm ((massSpace J K).orthogonalProjection (J (J.adjoint f₀))))
       rw [LinearEquiv.apply_symm_apply]
     rw [heq, show A = massStokes J K hJ from rfl, massStokes_massEquiv]
-    have hfit := initial_discrete_graph_bound J K hJ F q hh hC hC hC hInverse hFenergy2 hreg f₀
+    have hfit := initial_discrete_graph_bound J K hJ q hh hC hC hC hInverse hRitzEnergy hreg f₀
     exact hfit.trans ((mul_le_mul_of_nonneg_left hf₀ hCi).trans (le_add_of_nonneg_left hL₀))
   have hregU := hγ A B D U hA hb hdata.1 hdata.2.1 hdata.2.2 hU hmass hinit
   exact ⟨U, hU₀, fun t ht => ⟨hU t ht, hregU.1 t ht⟩, hregU.2⟩

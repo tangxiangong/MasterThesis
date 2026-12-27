@@ -77,7 +77,7 @@ theorem regular_history_estimate {V : Type*} [NormedAddCommGroup V] [InnerProduc
   have test := scheme_error_estimate A h1 (b X X) (b Y Y) (rv i)
     (w (i+2)) (w (i+1)) (U (i+2)) (U (i+1)) (s (i+2)) (s (i+1)) (S (i+2)) (S (i+1))
     (1/2) (k i) ν γ (β i) (rs i) (ρ i) D (hk i) hν hγ stiff (resV i hi)
-    (convection i hi) (data.numerical i hi) (data.velocity i hi) (data.scalar i hi)
+    (convection i hi) (data.numericalScalar i hi) (data.velocity i hi) (data.scalar i hi)
   have localBound := local_error_budget (rv := ρ i) (rs := rs i) (D := D)
     (hρ i) (mul_nonneg (hL i) (norm_nonneg _)) (abs_nonneg _)
     (mul_nonneg (abs_nonneg _) (hn (midpoint w i))) hν hγ le_rfl (resS i hi) (sf i hi) (vf i hi)

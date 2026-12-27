@@ -53,14 +53,30 @@ import CNSAV.NodalSplit
 import CNSAV.QuadraticImprovement
 import CNSAV.MixedClosure
 import CNSAV.ExactTemporal
-import CNSAV.BoundedRatio
+import CNSAV.BandStability
+import CNSAV.EndpointTemporal
 import CNSAV.PaperTheorem
 import CNSAV.FullHistory
+import CNSAV.BodyForce
+import CNSAV.ForceBounds
+import CNSAV.ForcedSamples
+import CNSAV.Pressure
+import CNSAV.PressureWindow
+import CNSAV.PressureMean
+import CNSAV.PressureVelocity
+import CNSAV.PressureRates
+import CNSAV.PressureTime
+import CNSAV.PressureDefect
+import CNSAV.PressurePrimitive
 
 /-! `CNSAV.main_on_graded_mixed_mesh` and `CNSAV.main_on_explicit_mixed_mesh`
-cover both divergence regimes. Only their strong-norm implications use
-a bound on the time-step square divided by the mesh size. The spatial
-comparison uses `CNSAV.spatial_evolution_error`. The averaged consistency
-estimate is used in the proof and the differentiated estimate is independent.
+cover both divergence regimes, including critical grading for exact
+divergence freedom. The spectral maximum-norm estimate is independent of
+the mesh ratio. The first explicit load controls the complete strong sum
+in both directions. Spatial comparison uses `CNSAV.spatial_evolution_error`.
 Numerical histories are treated by `CNSAV.global_history_rate` and
-`CNSAV.full_history_stability`. -/
+`CNSAV.full_history_stability`. For averaged loads, see
+`CNSAV.forced_energy_bound`, `CNSAV.forced_error_estimate`,
+`CNSAV.forced_effective_bounds` and `CNSAV.forced_load_tail`.
+Mixed pressure recovery and estimates are in `CNSAV.ForcedStep.pressure`,
+`CNSAV.ForcedTrajectory.mass_rates` and `CNSAV.PressurePair`. -/

@@ -9,7 +9,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
-/-! Discrete estimates for the unforced graded CN–SAV method.
+/-! Discrete estimates for graded CN–SAV, including common loads in the error equations.
 The real inner-product space models the discrete divergence-free velocity space. -/
 namespace CNSAV
 open scoped RealInnerProductSpace BigOperators
@@ -174,8 +174,8 @@ histories. Testing by arbitrary v retains the exact stage scalar ζ in
 front of (x-y), as required by the nonlinear induction. -/
 theorem subtract_weak {w w₀ u u₀ Q q : V} {s s₀ S S₀ ζ Sstage k ν γ β rs : ℝ}
     (A : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (x y rv : V →ₗ[ℝ] ℝ)
-    (ex : ∀ v, ⟪w-w₀,v⟫+k*ν*A q v+k*β*ζ*x v = k*rv v)
-    (num : ∀ v, ⟪u-u₀,v⟫+k*ν*A Q v+k*β*Sstage*y v = 0)
+    (diff : ∀ v, ⟪w-w₀,v⟫+k*ν*A q v+k*β*ζ*x v -
+      (⟪u-u₀,v⟫+k*ν*A Q v+k*β*Sstage*y v) = k*rv v)
     (es : s-s₀+k*γ*ζ = k*(rs+β*x q))
     (ns : S-S₀+k*γ*Sstage = k*β*y Q) :
     (∀ v, ⟪(w-u)-(w₀-u₀),v⟫+k*ν*A (q-Q) v =
@@ -183,11 +183,10 @@ theorem subtract_weak {w w₀ u u₀ Q q : V} {s s₀ S S₀ ζ Sstage k ν γ �
     (s-S)-(s₀-S₀)+k*γ*(ζ-Sstage) = k*(rs+β*((x-y) q)+β*y (q-Q)) := by
   constructor
   · intro v
-    have e := ex v
-    have h := num v
-    simp only [inner_sub_left] at e h ⊢
+    have h := diff v
+    simp only [inner_sub_left] at h ⊢
     simp only [map_sub,LinearMap.sub_apply]
-    linarith only [e,h]
+    linarith only [h]
   · simp only [map_sub,LinearMap.sub_apply]
     linarith
 
@@ -261,17 +260,17 @@ theorem tested_error_bound (h1 : V → ℝ) (stiff : V → V → ℝ)
       simp only [sq_abs,Z]; dsimp only at identity; linarith only [identity]) bound
   simpa only [sq_abs] using result
 
-/-- Local error estimate applied to an actual numerical Step and to
-exact nodal samples satisfying the residual equations. No error evolution
-equation is assumed. -/
+/-- Local error estimate from the two scalar equations and the difference
+of the tested momentum equations. A shared interval load cancels before
+any norms or inequalities are applied. -/
 theorem scheme_error_estimate (A : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (h1 : V → ℝ)
     (x y rv : V →ₗ[ℝ] ℝ) (w w₀ u u₀ : V) (s s₀ S S₀ θ k ν γ β rs rvN DN : ℝ)
     (hk : 0 ≤ k) (hν : 0 < ν) (hγ : 0 < γ)
     (hA : ∀ v, A v v=(h1 v)^2)
     (hR : ∀ v, |rv v| ≤ rvN*h1 v) (hD : ∀ v, |(x-y) v| ≤ DN*h1 v)
-    (num : Step θ k ν γ β (fun v z => A v z) y u u₀ S S₀)
-    (exactU : ∀ v, ⟪w-w₀,v⟫+k*ν*A (stage θ w w₀) v+
-      k*β*(θ*s+(1-θ)*s₀)*x v = k*rv v)
+    (numS : S-S₀+k*γ*(θ*S+(1-θ)*S₀)=k*β*y (stage θ u u₀))
+    (diff : ∀ v, ⟪w-w₀,v⟫+k*ν*A (stage θ w w₀) v+k*β*(θ*s+(1-θ)*s₀)*x v -
+      (⟪u-u₀,v⟫+k*ν*A (stage θ u u₀) v+k*β*(θ*S+(1-θ)*S₀)*y v) = k*rv v)
     (exactS : s-s₀+k*γ*(θ*s+(1-θ)*s₀)=k*(rs+β*x (stage θ w w₀))) :
     let e := w-u
     let old := w₀-u₀
@@ -283,7 +282,7 @@ theorem scheme_error_estimate (A : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (h1 : V → 
       +ν*k*(h1 Q)^2+γ*k*Z^2 ≤
       k*((rvN+|β*(θ*s+(1-θ)*s₀)| *DN)^2/ν+
         (|rs|+|β| *DN*h1 (stage θ w w₀))^2/γ) := by
-  have pair := subtract_weak A x y rv exactU num.momentum exactS num.scalar
+  have pair := subtract_weak A x y rv diff exactS numS
   have vel : stage θ (w-u) (w₀-u₀) = stage θ w w₀-stage θ u u₀ := by
     simp only [stage,smul_sub]; abel
   have scal : θ*(s-S)+(1-θ)*(s₀-S₀)=(θ*s+(1-θ)*s₀)-(θ*S+(1-θ)*S₀) := by ring

@@ -5,13 +5,16 @@ module LRIResultTables
 
 const DEFAULT_RESULTS = joinpath(@__DIR__, "results")
 const VARIANTS = (:LRIa, :LRIb)
-const TEMPORAL_STEPS =
-    ((4, (16, 32, 64, 128, 256, 512)), (8, (16, 32, 64, 128)), (16, (16, 32, 64, 128)))
+const COARSE_DIAGNOSTIC_STEPS = 16
+const TIME_STEP_COUNTS = (32, 64, 128, 256, 512, 1024, 2048)
+const TEMPORAL_STEPS = ((4, TIME_STEP_COUNTS), (8, TIME_STEP_COUNTS), (16, TIME_STEP_COUNTS))
 const SPATIAL_MESHES = (2, 4, 8, 16)
 const FINE_MESH = 32
-const FINAL_TIME = 0.2
-const VISCOSITY = 0.05
+const TEMPORAL_FINAL_TIME = 0.2
+const SPATIAL_FINAL_TIMES = (0.01, 0.2)
+const VISCOSITY = 1.0
 const REFERENCE_TOLERANCE = 2e-10
+const GRADIENT_TOLERANCE = 1e-8
 const MaybeFloat = Union{Missing,Float64}
 
 const SETTINGS = (; cells = Int, dofs = Int, final_time = Float64, viscosity = Float64)
@@ -33,7 +36,8 @@ const DIAGNOSTICS = (;
     first_alternate_velocity_residual = Float64,
 )
 const TEMPORAL =
-    (; RUN..., ERRORS..., scalar_error = Float64, scalar_order = MaybeFloat, DIAGNOSTICS...)
+    (; RUN..., ERRORS..., scalar_error = Float64, scalar_order = MaybeFloat,
+       peak_time = Float64, shared_velocity_error = Float64, DIAGNOSTICS...)
 const SPATIAL = (;
     RUN...,
     reference_mesh = Int,
