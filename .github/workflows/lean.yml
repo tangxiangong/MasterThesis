@@ -1,15 +1,6 @@
 name: Lean CI
 
 on:
-  push:
-    paths:
-      - 'nonsmooth/lean/**'
-      - '.github/workflows/lean.yml'
-  pull_request:
-    paths:
-      - 'nonsmooth/lean/**'
-      - '.github/workflows/lean.yml'
-  workflow_dispatch:
   workflow_call:
     inputs:
       package-directory:
@@ -36,8 +27,8 @@ jobs:
           install -Dm755 "$RUNNER_TEMP/leantar" "$HOME/.cache/mathlib/leantar-$version"
       - uses: leanprover/lean-action@v1
         with:
-          lake-package-directory: ${{ inputs.package-directory || 'nonsmooth/lean' }}
+          lake-package-directory: ${{ inputs.package-directory }}
           build: true
       - name: Audit proof dependencies
-        working-directory: ${{ inputs.package-directory || 'nonsmooth/lean' }}
+        working-directory: ${{ inputs.package-directory }}
         run: lake env lean Audit.lean
