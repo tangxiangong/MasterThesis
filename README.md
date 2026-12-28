@@ -18,6 +18,7 @@
    - [英文勘误 PDF](correction/chapter5_smooth_corrigendum.pdf) · [Typst 源码](correction/chapter5_smooth_corrigendum.typ)
 3. **非光滑初值的分级 CN–SAV 分析与形式化验证（`nonsmooth/`）**
    - 对无散度 $H^1_0$ 初值和 $3/4<\alpha<1$ 的分级网格，满足文中假设的精确和弱无散度空间均在与 $h$ 无关的小步长下具有节点 $H^1$ 稳定性。截至 $t_n$ 的最大联合平方误差与累计耗散之和为 $O(\tau^4\sigma(t_n)^{4\alpha-3})$。精确无散度情形还覆盖临界分级 $\alpha=3/4$。正时间节点的加权最大范数估计不需要网格耦合，完整离散 Stokes 与时间差分平方和一致有界的充要条件是首步量 $\delta\|B_h(P_hu_0,P_hu_0)\|^2$ 一致有界。Lean 已覆盖这些结论。空间误差证明以投影误差方程、连续解正则性、空间逼近和对流项估计为输入。
+   - 第 7.2、7.3 节给出完整强和的最优对数阶。令 $L=\ln(1/h)$。第 10.8 节的固定无界初值满足 $\mathcal S_N\asymp 1+\delta L^{1/3}$，无散度 $H_0^1$ 单位球上的最坏阶为 $1+\delta L$。每个固定初值均有 $\Vert G_1\Vert^2=o(L)$，但要对所有固定初值保证强和有界，允许常数依赖初值时仍须 $\delta L=O(1)$。[固定初值证明](nonsmooth/lean/CNSAV/SharpFixed.lean)和[单位球判据](nonsmooth/lean/CNSAV/SharpCriterion.lean)的解析输入见[形式化范围](nonsmooth/README.md#formal-verification)。
    - 外力使用逐步区间平均。能量稳定性允许时间上的有限测度值载荷与平方可积的对偶载荷叠加。加权正则性条件下保留上述误差阶，覆盖 $f(t)=t^{-q}g$、$0<q<1/2$、$g\in L^2(\Omega)^2$。文中另给出仅有平方可积性时二阶结论失效的反例，以及 [8 组奇异外力和 10 组对偶外力实验](nonsmooth/GradedCNSAV/README.md)。
    - [外力的 Lean 证明](nonsmooth/lean/CNSAV/BodyForce.lean)覆盖离散可解性、能量收支、[区间平均残差、启动及多步误差方程](nonsmooth/lean/CNSAV/ForcedSamples.lean)和[强估计与高频求和](nonsmooth/lean/CNSAV/ForceBounds.lean)。带外力的加权正则性与全局二阶定理在正文中证明，尚未完整形式化。
    - 第 9 节用完整的弱载荷恢复零均值压强。在速度定理的初值、空间和网格条件下，若完整外力满足第 8 节的加权条件（含零外力）且压强有一阶逼近，任意时间区间的压强积分误差为 $O(h+\tau^2)$。附加 Neumann 正则性及文中的压强空间条件后，逐步平均压强在离散时间 $L^2$ 范数下的误差为 $O(\sqrt h+\tau)$。两者均不要求时空网格耦合。[18 组压强实验](nonsmooth/GradedCNSAV/results/pressure.csv)和[压强证明范围](nonsmooth/README.md)已同步。

@@ -757,6 +757,9 @@ GarciaArchillaJohnNovo2026:
   combined discrete Stokes and time-difference strong sum is uniformly bounded
   if and only if the weighted initial convective load
   $delta norm(B_h (bb(P)_h bold(v)^0,bb(P)_h bold(v)^0))^2$ remains bounded.
+  The strong sum has sharp order $1+delta (ln(1/h))^(1/3)$ for one fixed
+  unbounded initial velocity and $1+delta ln(1/h)$ in the worst case
+  over the solenoidal $H_0^1$ unit ball.
   With exact interval-averaged forcing on $(t_(n-1),t_n]$, energy stability
   accommodates finite $L^2$-valued measures and impulses, while the convergence
   bounds extend to singular body forces such as $t^(-q) g$ ($g in L^2 (Omega)^2$,
@@ -1001,7 +1004,13 @@ bound on the temporal error and shows that uniform boundedness of the full
 discrete Stokes and time-difference sum holds if and only if the weighted
 initial convective load
 $I_h=delta norm(B_h (bb(P)_h bold(v)^0,bb(P)_h bold(v)^0))^2$ remains uniformly
-bounded.
+bounded. For a fixed unbounded initial velocity we prove the sharp order
+$1+delta (ln(1/h))^(1/3)$ for this sum (@thm-rough). Tests on disjoint
+annuli detect the part of convection that survives the discrete solenoidal
+projection. A smooth comparison at the mesh scale gives the matching
+upper bound. Over the solenoidal $H_0^1$ unit ball the sharp order is
+$1+delta ln(1/h)$ (@thm-ball). The squared initial load has worst-case
+order $ln(1/h)$, yet it is $o(ln(1/h))$ for every fixed datum.
 
 We then extend the discretization to prescribed body forces using exact interval
 averages on $J_n=(t_(n-1),t_n]$. Discrete energy stability accommodates finite
@@ -1198,11 +1207,14 @@ $
 $
 where $xi_h in Q_h$ approximates $xi$ and Stokes regularity controls
 $norm(z)_(H^2)+norm(xi)_(H^1 slash RR)<=C norm(e)$. In a pointwise
-divergence-free kernel all pressure terms vanish identically. Note that the
-velocity analysis below invokes only the $s=1$ case of @eq-fortin-approx
-together with @eq-stokes-approx on Stokes solutions; if @eq-stokes-approx is
-known directly, the $s=2$ Fortin and pressure approximation assumptions may be
-omitted.
+divergence-free kernel all pressure terms vanish identically. If
+@eq-stokes-approx is known directly for Stokes solutions, the velocity
+analysis needs only $s=1$ in @eq-fortin-approx and no separate pressure
+approximation assumption. In particular, for every
+$z in dot(bold(X)) inter H^2 (Omega)^2$, the pair $(z,0)$ solves the
+Dirichlet Stokes problem with load $-Delta z$. Thus
+$Z_h z:=R_h (z,0) in dot(bold(X))_h$ satisfies
+$norm(z-Z_h z)+h norm(z-Z_h z)_1<=C h^2 norm(z)_(H^2)$.
 
 Let $bb(P)_h:L^2 (Omega)^2->dot(bold(X))_h$ be the $L^2$-orthogonal projection,
 and define the discrete Stokes and convection operators on $dot(bold(X))_h$ by
@@ -1492,8 +1504,8 @@ $ <eq-grading>
 with uniformly bounded adjacent step ratios $tau_n/tau_(n-1)$ and comparable
 consecutive nodes $t_n asymp t_(n-1) asymp t_(n-2)$ for $n>=3$. Here and
 throughout, $a asymp b$ denotes two-sided inequalities with positive constants
-independent of $N$. Note that @eq-grading and node comparability automatically
-bound the reciprocal step ratios $tau_(n-1)/tau_n$ as well (using
+independent of $N$, $tau$ and $h$. The grading condition @eq-grading and
+node comparability also bound the reciprocal step ratios $tau_(n-1)/tau_n$ (using
 $tau delta^alpha asymp delta$ at $n=3$).
 
 For practical computation, an explicit graded mesh satisfying these conditions
@@ -1716,11 +1728,13 @@ so that $bold(e)_(bold(v))^0=0$ and $e_S^0=0$.
   $ <eq-main-strong>
   there exist constants $c,C>0$, independent of $h$ and $tau$, such that
   $
-    c I_h <= cal(S)_N <= C(1+I_h).
+    c (1+I_h) <= cal(S)_N <= C(1+I_h).
   $ <eq-initial-criterion>
   In particular, uniform boundedness of $I_h$ is necessary and sufficient for
   uniform boundedness of $cal(S)_N$, and a sufficient mesh condition is
-  $delta(1+abs(ln h))<=K$ for a fixed constant $K$.
+  $delta(1+abs(ln h))<=K$ for a fixed constant $K$. The constants and
+  small-step threshold can be chosen uniformly on each bounded set of
+  initial velocities in $dot(bold(X))$.
 ] <thm-main>
 
 Notice the contrast between the two statements of @thm-main: the nodal
@@ -2268,6 +2282,8 @@ probes the unfiltered initial projection in $W^(1,4)$.
 
 = Strong stability of the numerical solution <sec-strong>
 
+== Spectral bands and the initial convective load
+
 #proof[
   We now prove @thm-main. Write $V_n=bold(v)_h^n$, $U_n=bold(v)_h (t_n)$,
   $e_n=U_n-V_n$, and $G_n=B_h (Y_n,Y_n)$. By @thm-original and the step-ratio
@@ -2352,14 +2368,332 @@ probes the unfiltered initial projection in $W^(1,4)$.
     I_h<=C delta (norm(overline(partial)_tau V_1)^2+norm(A_h V_1)^2)
     <=C cal(S)_N.
   $
+  The scalar supplies a lower bound even for zero initial velocity.
+  Since $S_h^0=1$ and $abs(S_h^N-exp(-1))<=C tau^2$ by @uc-total-error,
+  reducing the mesh-independent threshold if necessary gives
+  #unnum[$
+    cal(S)_N >= sum_(n=1)^N tau_n abs(overline(partial)_tau S_h^n)^2
+      >= frac(abs(S_h^N-1)^2,T) >= frac((1-exp(-1))^2,4T).
+  $]
+  Combining these two lower bounds proves @eq-initial-criterion. All
+  estimates above use only an upper bound for $norm(bold(v)^0)_1$.
   Finally, by Poincaré's inequality and @eq-inverse, the spectrum of $A_h$
   lies in $[c,C h^(-2)]$ and therefore intersects at most $C(1+abs(ln h))$
   dyadic bands. Applying Cauchy–Schwarz to @eq-band-agmon over these bands and
   using $H^1$ orthogonality yields the discrete Brezis–Gallouët inequality
-  $norm(V_0)_(L^infinity)^2<=C(1+abs(ln h))norm(V_0)_1^2$; combining this with
-  @eq-Ph-stable and @hist-strong-load gives the stated sufficient condition
-  $delta(1+abs(ln h))<=K$.
+  $norm(V_0)_(L^infinity)^2<=C(1+abs(ln h))norm(V_0)_1^2$.
+  Together with @eq-Ph-stable and @hist-strong-load this proves sufficiency
+  of $delta(1+abs(ln h))<=K$.
 ]
+
+== Sharp logarithmic growth for a fixed datum <sec-failure>
+
+Fix a closed disk of radius $R>0$ in the interior of $Omega$, and use polar
+coordinates $(r,theta)$ about its center. Write $nabla^perp=(partial_y,-partial_x)$.
+For $0<r<R$ use the logarithmic radius $s=1+ln(R/r)$ and set
+$
+  F(s)=s^(1/3) exp lr((-1/(exp(2(s-1))-1))), quad
+  psi=r sin(theta) F(s), quad u_0=nabla^perp psi,
+$ <eq-rough-datum>
+and extend $psi$ by zero at the center and outside the disk. In this and
+the next subsection write $L=ln(1/h)$ for $h$ sufficiently small and
+$cal(G)_h (u)=B_h (bb(P)_h u,bb(P)_h u)$. Both subsections use exact mass
+projection and the spatial estimates of @sec-space.
+
+#block(breakable: false)[
+#statement([Theorem], title: [Sharp order for the fixed singular velocity])[
+  The velocity in @eq-rough-datum belongs to $dot(bold(X))$. Under the
+  spatial assumptions of @sec-space, in either divergence regime,
+  $
+    norm(cal(G)_h (u_0))^2 asymp L^(1/3).
+  $ <eq-rough-order>
+  Under the time-mesh and small-step assumptions of @thm-main with
+  $bold(v)^0=u_0$ and zero forcing, $cal(S)_N asymp 1+delta L^(1/3)$.
+  Thus $delta L^(1/3)=O(1)$ is necessary and sufficient for boundedness
+  of the strong sum for this datum. On every such fixed time grid the
+  sum diverges as $h arrow 0$, while @uc-nodal-stability and @eq-main-nodes
+  remain uniform in $h$.
+] <thm-rough>
+]
+
+#proof[
+  *The initial velocity.* The cutoff in $F$ equals
+  $exp(-r^2/(R^2-r^2))$ and vanishes to all orders at $r=R$.
+  As $s arrow infinity$, the cutoff tends to one and its first three
+  $s$-derivatives are $O(exp(-2s))$. Indeed the
+  cutoff is smooth in $z=exp(-2(s-1))$ near zero and
+  $dif/(dif s)=-2z dif/(dif z)$. Hence
+  #unnum[$
+    s^(-1/3) F arrow 1, quad s^(2/3) F' arrow 1/3, quad
+    s^(5/3) F'' arrow -2/9, quad s^(8/3) F''' arrow 10/27.
+  $]
+  In the polar frame $u_r=F cos theta$ and $u_theta=-(F-F') sin theta$.
+  Thus $u_0=(F,0)+F'(-sin^2 theta,sin theta cos theta)$ in Cartesian
+  coordinates. In particular $u_0$ is unbounded but square-integrable.
+  Differentiating this expression gives
+  $abs(nabla u_0)<=C r^(-1)(abs(F')+abs(F''))$. Its square is integrable
+  near the center since $integral_2^infinity s^(-4/3) dif s<infinity$.
+  The boundary terms in integration by parts on $r>epsilon$ vanish as
+  $epsilon arrow 0$, being at most $C epsilon (1+ln(R/epsilon))^(1/3)$ for smooth tests.
+  Thus these are also the weak derivatives across the center, and
+  $u_0 in dot(bold(X))$ by the stream function representation.
+
+  *Solenoidal tests.* Let $rho(x)=x^3 (1-x)^3$ on $[0,1]$ and zero elsewhere.
+  For $j=0,1,dots$ put $x=s-j-2$ and
+  $w_j=nabla^perp [rho(x)sin(2theta)]$, extended by zero off its annulus.
+  The first two derivatives of $rho$ vanish at both endpoints, so
+  $w_j in dot(bold(X)) inter H^2 (Omega)^2$. The scaled polar components
+  $r w_j=(2rho cos(2theta),rho' sin(2theta))$ give, since $frac(dif r,r)=-dif s$,
+  #unnum[$
+    norm(w_j)^2=D^2:=pi integral_0^1 (4rho^2+(rho')^2) dif x>0, quad
+    norm(w_j)_(H^2)+norm(w_j)_(W^(1,infinity))<=C exp(2j).
+  $]
+  Indeed each test is a dilation of $w_0$ by the length factor $exp(-j)$
+  with amplitude $exp(j)$. The annuli are disjoint up to their boundaries,
+  so the $w_j/D$ form an orthonormal family in $L^2 (Omega)^2$.
+
+  *The convective moment.* For $a=(u_0 dot nabla)u_0$, differentiating the
+  polar components, including the derivatives of the frame, gives
+  #unnum[$
+    r a_r &= -F F' cos(2theta)-(F')^2 sin^2 theta, quad
+    r a_theta = ((F')^2-F F'') sin(2theta)/2.
+  $]
+  Since $nabla dot u_0=0$, angular integration now yields
+  $
+    b(u_0,u_0,w_j)=pi integral_0^1
+      lr([rho(-2F F'+(F')^2)+rho'/2 ((F')^2-F F'')]) dif x,
+  $ <eq-rough-moment>
+  with $F$ and its derivatives evaluated at $s=j+2+x$. Uniformly on
+  $0<=x<=1$, $j^(1/3) F F' arrow 1/3$ and
+  $j^(1/3)((F')^2+abs(F F'')) arrow 0$. Thus
+  #unnum[$
+    j^(1/3)b(u_0,u_0,w_j) arrow -frac(2pi,3) integral_0^1 rho(x) dif x<0.
+  $]
+
+  *Passage to the discrete load.* Write $p=bb(P)_h u_0$, $d=p-u_0$.
+  By @eq-Ph-stable and best approximation with @eq-fortin-approx at $s=1$,
+  $norm(p)_1<=C$ and $norm(d)<=C h$. For any
+  $w in dot(bold(X)) inter H^2 (Omega)^2$, compare $bb(P)_h w$ with
+  $Z_h w=R_h (w,0)$. Mass contraction, @eq-inverse and @eq-stokes-approx give
+  #unnum[$
+    norm(bb(P)_h w-w)_1
+    <= C h^(-1) norm(w-Z_h w)+norm(Z_h w-w)_1
+    <= C h norm(w)_(H^2).
+  $]
+  Taking $w=w_j$, orthogonality of the mass projection and @eq-operators give
+  #unnum[$
+    (G_1,w)-b(u_0,u_0,w)
+    = b(p,p,bb(P)_h w-w)+b(d,p,w)+b(u_0,d,w).
+  $]
+  The first term is bounded by $C norm(p)_1^2 norm(bb(P)_h w-w)_1$.
+  For $z in bold(X)$, the skew form @eq-trilinear and integration by parts give
+  #unnum[$
+    abs(b(d,z,w))+abs(b(z,d,w))<=C norm(d) norm(z)_1 norm(w)_(W^(1,infinity)).
+  $]
+  In particular, $b(z,d,w)=-((z dot nabla)w,d)-1/2 ((nabla dot z)w,d)$,
+  so no derivative of $d$ is needed. Together these bounds yield
+  $
+    abs((G_1,w_j)-b(u_0,u_0,w_j))<=C h exp(2j).
+  $ <eq-rough-transfer>
+
+  *Lower bound.* Take $m=floor(L/8)$ and $m<=j<2m$.
+  Then $h exp(2j)<=exp(-4m)=o(m^(-1/3))$. The nonzero limit following
+  @eq-rough-moment and @eq-rough-transfer give $abs((G_1,w_j))>=c m^(-1/3)$
+  throughout this block for all sufficiently small $h$. Bessel's inequality
+  applied to the continuous tests gives
+  #unnum[$
+    norm(G_1)^2>=D^(-2) sum_(j=m)^(2m-1) abs((G_1,w_j))^2
+    >=c m^(1/3)>=c' L^(1/3).
+  $]
+
+  *A solenoidal comparison at scale $h$.* Fix a smooth cutoff
+  $0<=chi<=1$ equal to one on $(-infinity,0]$ and zero on $[1,infinity)$.
+  For $L>=4$ put
+  #unnum[$
+    f(s)=F(L)+chi(s-L)(F(s)-F(L)), quad
+    v=nabla^perp [r sin(theta) f(s)].
+  $]
+  The field $v$ agrees with $u_0$ for $s<=L$ inside the disk and is
+  constant near the center. With the same zero extension at $r=R$,
+  $v in dot(bold(X)) inter H^2 (Omega)^2$. Only the comparison uses the
+  cutoff. The method still starts from $p=bb(P)_h u_0$.
+
+  Set $J(f)=abs(f')+abs(f'')+abs(f''')$. For $s>=L$, the mean value
+  theorem gives $abs(F(s)-F(L))<=C(s-L)L^(-2/3)$. Differentiating the
+  cutoff product and using the bounds on $F$ gives
+  #unnum[$
+    abs(F-f)+abs(F'-f') &<=C(1+s-L)L^(-2/3) && (s>=L), \
+    abs(f) &<=C s^(1/3), quad J(f)<=C s^(-2/3) quad && (2<=s<=L+1).
+  $]
+  Indeed derivatives of $chi$ occur only in the unit transition interval,
+  where $s asymp L$ and the increment of $F$ is $O(L^(-2/3))$.
+  Beyond it $J(f)=0$. The Cartesian formula above gives
+  $abs(v)<=abs(f)+abs(f')$, $abs(nabla v)<=C r^(-1) J(f)$ and
+  $abs(nabla^2 v)<=C r^(-2) J(f)$.
+
+  Write $d_L=L^(-2/3)$. The radius at $s=L$ is $exp(1)R h$.
+  Changing variables to $x=s-L$ in the inner disk gives
+  #unnum[$
+    norm(u_0-v)^2 <= C h^2 d_L^2 integral_0^infinity exp(-2x)(1+x)^2 dif x
+      <= C h^2 d_L^2.
+  $]
+  On the fixed outer annulus $1<s<2$ all derivatives are bounded.
+  Using $norm(v)_(H^2)<=C norm(nabla^2 v)$ for zero boundary values,
+  polar integration gives
+  #unnum[$
+    h^2 norm(v)_(H^2)^2 &<= C lr((h^2+
+      integral_2^(L+1) exp(2(s-L)) s^(-4/3) dif s)) <= C d_L^2, \
+    norm(abs(v) thin abs(nabla v))^2 &<= C lr((1+
+      integral_2^(L+1) s^(-2/3) dif s)) <= C L^(1/3), quad
+    norm(v)_(L^infinity)<=C L^(1/3).
+  $]
+  For the first integral, the part below $L/2$ is $O(exp(-L))$
+  since $s^(-4/3)$ is integrable at infinity. Above $L/2$ the power is
+  at most $C L^(-4/3)$ and the exponential has bounded integral.
+
+  *Upper bound for the projected load.* Let $e=p-v$. Since
+  $Z_h v in dot(bold(X))_h$, mass contraction gives
+  $norm(p-Z_h v)<=norm(u_0-v)+norm(v-Z_h v)<=C h d_L$.
+  By @eq-inverse on $p-Z_h v$ and @eq-stokes-approx on $v$,
+  #unnum[$
+    norm(e)+h norm(e)_1<=C h d_L, quad norm(e)_(L^4)<=C h^(1/2) d_L,
+    quad norm(nabla p)_(L^4)<=C h^(-1/2).
+  $]
+  Here the second bound is Ladyzhenskaya's inequality, and the last uses
+  the elementwise inverse estimate and $norm(p)_1<=C$. The pointwise
+  convective load, including the divergence correction in @eq-trilinear,
+  is bounded by $C abs(p) thin abs(nabla p)$. Since
+  $abs(p) thin abs(nabla p)<=abs(e) thin abs(nabla p)+abs(v) thin abs(nabla e)+abs(v) thin abs(nabla v)$,
+  contraction of its mass projection gives
+  #unnum[$
+    norm(G_1) &<= C lr((norm(e)_(L^4) norm(nabla p)_(L^4)
+        +norm(v)_(L^infinity) norm(e)_1 + norm(abs(v) thin abs(nabla v)))) \
+      &<= C (d_L + L^(1/3)d_L + L^(1/6)) <= C L^(1/6).
+  $]
+  Squaring proves the upper bound in @eq-rough-order. The assertion for
+  $cal(S)_N$ follows from @eq-initial-criterion.
+]
+
+The same example separates convergence from strong stability under joint
+refinement. Let $tau arrow 0$ along any admissible graded family and choose
+spatial meshes with $h<=exp(-delta^(-6))$. Then
+$delta L^(1/3)>=delta^(-1) arrow infinity$, whereas @uc-total-error
+gives second-order temporal accuracy and convergence of the velocity at
+positive times bounded away from zero.
+
+== Optimality on the initial energy ball <sec-ball>
+
+Let $cal(U)={u in dot(bold(X)):norm(u)_1<=1}$ and denote by $cal(S)_N (u)$
+the strong sum for initial velocity $u$ and zero body force. The next result
+distinguishes the supremum over $cal(U)$ from the limit for one fixed datum.
+
+#block(breakable: false)[
+#statement([Theorem], title: [Sharp uniform logarithmic order])[
+  Under the spatial hypotheses of @thm-rough, for both divergence regimes,
+  $
+    sup_(u in cal(U)) norm(cal(G)_h (u))^2 asymp L, quad
+    norm(cal(G)_h (u))^2=o(L) quad "for each fixed" u in dot(bold(X)).
+  $ <eq-ball-order>
+  Under the grading assumptions of @thm-main, for sufficiently small $tau$
+  independently of $h$ and $u in cal(U)$,
+  $
+    sup_(u in cal(U)) cal(S)_N (u) asymp 1+delta L.
+  $ <eq-ball-strong>
+  Along any such sequence with $h arrow 0$, the following are equivalent:
+  $delta L$ stays bounded, the strong sum stays uniformly bounded on
+  $cal(U)$, and the strong sum stays bounded for each fixed $u in cal(U)$
+  with a bound allowed to depend on $u$.
+] <thm-ball>
+]
+
+#proof[
+  *Upper bound and fixed data.* Put
+  $cal(B)_h (a,b)=B_h (bb(P)_h a,bb(P)_h b)$.
+  The discrete logarithmic estimate in the proof of @thm-main, together
+  with @eq-Ph-stable and @eq-trilinear, gives
+  #unnum[$
+    norm(cal(B)_h (a,b))<= C sqrt(L) norm(a)_1 norm(b)_1, quad
+    a,b in dot(bold(X)).
+  $]
+  Indeed the two terms are bounded by the maximum norm of one projected
+  factor times the gradient norm of the other. This proves the uniform upper
+  bound and, by bilinearity,
+  #unnum[$
+    L^(-1/2) norm(cal(G)_h (u)-cal(G)_h (v))
+    <=C (norm(u)_1+norm(v)_1) norm(u-v)_1.
+  $]
+  For $v in dot(bold(X)) inter H^2 (Omega)^2$ the projection argument
+  in @sec-failure gives $norm(bb(P)_h v-v)_1<=C h norm(v)_(H^2)$.
+  Testing $A_h bb(P)_h v$ against $z_h in dot(bold(X))_h$, integrating
+  the contribution of $v$ by parts and applying @eq-inverse to $z_h$ gives
+  $norm(A_h bb(P)_h v)<=C norm(v)_(H^2)$. Thus @eq-discrete-GN and
+  @hist-strong-load give $norm(cal(G)_h (v))<=C_v$.
+  Such $v$ are dense in $dot(bold(X))$ in the gradient norm: the space
+  contains the Stokes velocities for all $L^2$ loads by regularity, and a
+  solenoidal field orthogonal in the gradient inner product to all those
+  velocities is orthogonal in $L^2$ to every load. Approximating $u$ by
+  a fixed $v$ and then letting $h arrow 0$ proves the little-$o$ assertion.
+
+  *A family attaining the uniform order.* Choose
+  $H in C_c^infinity ((1/2,4))$ equal to the identity on a neighborhood of
+  $[1,3]$. For integers $m>=2$, set
+  #unnum[$
+    F_m (s)=sqrt(m) H(s/m), quad
+    u_m=nabla^perp [r sin(theta) F_m (s)]
+  $]
+  in the disk of @eq-rough-datum, with zero extension. These velocities
+  are smooth and solenoidal. Differentiating the Cartesian expression in
+  @sec-failure with $F$ replaced by $F_m$ gives
+  #unnum[$
+    integral_0^(2pi) r^2 abs(nabla u_m)^2 dif theta
+    = pi lr((3(F'_m)^2+(F'_m-F''_m)^2))
+    <= 5pi lr(((F'_m)^2+(F''_m)^2)).
+  $]
+  Since the derivatives vanish off $[m/2,4m]$, setting $y=s/m$ yields
+  #unnum[$
+    norm(u_m)_1^2 <= 5pi integral_(m/2)^(4m) ((F'_m)^2+(F''_m)^2) dif s
+    = 5pi integral_(1/2)^4 ((H')^2+m^(-2)(H'')^2) dif y.
+  $]
+  Hence $norm(u_m)_1<=K$ for some fixed $K>=1$.
+  For $m<=j<2m$ the test $w_j$ sees only $m<=s=j+2+x<=3m$.
+  There $F_m=s/sqrt(m)$, $F'_m=1/sqrt(m)$ and $F''_m=0$. Substitution
+  into @eq-rough-moment and $integral_0^1 rho' dif x=0$ give
+  #unnum[$
+    b(u_m,u_m,w_j)=-frac(pi,m) integral_0^1 (2j+3+2x)rho(x) dif x
+    <= -pi integral_0^1 rho(x) dif x < 0.
+  $]
+  The constant in @eq-rough-transfer is uniform in $m$ because the
+  datum enters that estimate only through its gradient norm. With
+  $m=floor(L/8)$ the transfer error is $O(exp(-4m))$ on the whole block.
+  Bessel's inequality therefore gives
+  $norm(cal(G)_h (u_m/K))^2=K^(-4) norm(cal(G)_h (u_m))^2>=c m>=c' L$
+  for sufficiently small $h$. This proves @eq-ball-order. Taking the
+  supremum in @eq-initial-criterion now yields @eq-ball-strong.
+
+  *Pointwise boundedness on the ball.* Only the implication from
+  bounds depending on the datum to a uniform bound needs proof.
+  Index the meshes by $i$ and regard
+  $Q_i=sqrt(delta_i) cal(B)_(h_i)$ as continuous bilinear maps from
+  $dot(bold(X)) times dot(bold(X))$ to the common space $L^2 (Omega)^2$.
+  For fixed $u in cal(U)$ the assumed strong-sum bound and
+  @eq-initial-criterion give $sup_i norm(Q_i (u,u))<infinity$.
+  Quadratic homogeneity extends this bound, with a constant depending on
+  $u$, to every $u in dot(bold(X))$. Polarization gives pointwise boundedness of
+  $P_i (a,b)=Q_i (a,b)+Q_i (b,a)$ by subtracting the diagonal terms from
+  $Q_i (a+b,a+b)$. Apply the uniform boundedness principle first to
+  $b mapsto P_i (a,b)$ at fixed $a$, then to $a mapsto P_i (a,dot)$ with
+  values in the space of bounded linear operators. The domain
+  $dot(bold(X))$ is a closed subspace of $bold(X)$ and hence complete.
+  Thus $sup_i norm(P_i)_"op"<infinity$, so the diagonal
+  $Q_i (u,u)=frac(1,2)P_i (u,u)$ is uniformly bounded on $cal(U)$.
+  The lower bound in @eq-ball-order forces $sup_i delta_i L_i<infinity$,
+  where $L_i=ln(1/h_i)$.
+]
+
+If $delta_i L_i$ is unbounded, some single fixed datum in $cal(U)$
+therefore has an unbounded strong sum along the sequence. This gives
+divergence along a subsequence. The family used to prove the lower
+bound in @eq-ball-order varies with $h$.
 
 = Body forces and initial singularities <sec-force>
 
@@ -3476,22 +3810,10 @@ pairs as $m$ runs through $16,32,64$.
 
 == A solenoidal initial velocity unbounded at one point
 
-Because the datum @eq-numerical-initial lies in $L^infinity (Omega)^2$, we also
-probe the initial-load criterion @eq-initial-criterion with a genuinely
-unbounded velocity in $dot(bold(X))$. Writing $X=x-1/2$, $Y=y-1/2$,
-$r=sqrt(X^2+Y^2)$, and $R=3/8$, we define for $0<r<R$
-$
-  s=r^2/R^2, quad L=1+ln(R/r), quad
-  psi=Y exp(-s/(1-s)) L^(1/3), quad
-  u_0=(partial_y psi,-partial_x psi),
-$
-extending $psi$ by zero outside the disk $r<R$. Near the center,
-$(u_0)_1 asymp L^(1/3)$ diverges logarithmically, yet
-$abs(nabla u_0)<=C/(r L^(2/3))$ is square-integrable because
-$integral_1^infinity L^(-4/3) dif L<infinity$. Integrating by parts outside an
-$epsilon$-disk around the center produces a boundary term of order
-$epsilon (1+ln(R/epsilon))^(1/3) arrow 0$, and the smooth cutoff vanishes to
-all orders at $r=R$, so $u_0 in dot(bold(X))$.
+We use the fixed datum @eq-rough-datum of @thm-rough with center
+$(1/2,1/2)$ and radius $R=3/8$. In the coordinates used for quadrature,
+$r^2=(x-1/2)^2+(y-1/2)^2$ and
+$psi=(y-1/2)exp(-r^2/(R^2-r^2))(1+ln(R/r))^(1/3)$ inside the punctured disk.
 
 Fixing $N=12$ and $kappa=5$ (giving startup step $delta=1/244$), we refine the
 spatial mesh from $m=4$ to $m=32$ and report $norm(bb(P)_h u_0)_1$, the sampled
@@ -3515,9 +3837,12 @@ $0.054%$ and $cal(S)_N$ by less than $0.009%$, while the relative residual of
 the first momentum equation remains below $1.43 times 10^(-11)$. In
 @tab-rough, $norm(G_1)$ decreases at every refinement for TH. For SV it
 increases from $m=4$ to $m=8$ and then decreases on both finer meshes.
-These observations concern one initial velocity on four meshes. The
-two-sided estimate @eq-initial-criterion relates $cal(S)_N$ to $I_h$ without
-asserting a uniform bound on $I_h$ for all $H_0^1$ data.
+These four meshes do not exhibit the asymptotic growth in @eq-rough-order.
+That two-sided estimate concerns the exact projection as $h arrow 0$ and
+implies no monotonicity. The norm itself grows only as the sixth root
+of $ln(1/h)$. The quadrature comparison measures sensitivity on the
+reported meshes. We
+do not assume that $N=12$ meets the small-step threshold in @thm-main.
 
 == Singular external forcing with a spatial jump
 
@@ -3700,7 +4025,12 @@ closes without a $tau$–$h$ coupling. Applying the same splitting across dyadic
 Stokes spectral bands establishes a mesh-independent $L^infinity$ bound on the
 temporal error, while identifying the weighted initial convective load $I_h$ as
 the exact necessary and sufficient obstruction governing uniform boundedness of
-the full discrete Stokes and time-difference sum $cal(S)_N$.
+the full discrete Stokes and time-difference sum $cal(S)_N$. For the fixed
+datum @eq-rough-datum, solenoidal tests on disjoint annuli and a
+mesh-scale comparison give $cal(S)_N asymp 1+delta (ln(1/h))^(1/3)$.
+The worst-case order on the solenoidal unit energy ball is
+$1+delta ln(1/h)$. Boundedness of $delta ln(1/h)$ is necessary even
+when each fixed datum in the ball is allowed its own stability constant.
 
 With interval-averaged forcing on the half-open intervals $J_n=(t_(n-1),t_n]$,
 energy stability extends to finite $L^2$-valued measures and impulses at
@@ -3741,14 +4071,54 @@ For every prefix ending at $t_m$, the two main theorems bound the joint
 squared error and accumulated dissipation by
 $C tau^4 sigma(t_m)^(4alpha-3)$ as in @uc-local-error. They also give
 uniform nodal $H^1$ stability, a bound on $Lambda_h$, the weak time-difference
-estimate @uc-time-stability, the maximum-norm bounds @eq-main-nodes and both
-inequalities in @eq-initial-criterion. The proofs use the averaged residuals,
+estimate @uc-time-stability, the maximum-norm bounds @eq-main-nodes and
+$c I_h<=cal(S)_N<=C(1+I_h)$. The theorem
+`CNSAV.Rough.graded_strong_bounds` uses the terminal scalar estimate to
+strengthen the lower bound to $c(1+I_h)$ as in @eq-initial-criterion.
+The proofs use the averaged residuals,
 a grid-node version of @eq-midpoint-tail obtained by weighted Cauchy–Schwarz
 and summation by parts, and a spectral decomposition of the discrete Stokes
 operator. The endpoint $alpha=3/4$ uses the integrated curvature bound and
 the diagonal convection estimate for pointwise divergence-free velocities.
 The total error estimate @uc-total-error uses the additional spatial
 comparison hypotheses in `SpatialEvolutionData`.
+
+For @thm-rough, the `CNSAV.Rough` proofs differentiate the actual radial
+profile, bound its gradient integral and the center boundary term, and
+compute the polar moments of the test streams. They prove the nonzero
+rescaled limit in `moment_limit`, transfer the pairings through the
+mass projection in `pairing_error` and apply Bessel's inequality in
+`log_lower`. Theorems `fixed_grid_failure` and `joint_failure` prove divergence
+for the respective refinement families. The physical Sobolev realization,
+the Cartesian-to-polar identities for the integrals, orthogonality from
+disjoint supports, and the spatial estimates for the form and approximants
+are analytic inputs in `Annuli` and `Approximation`. The theorem
+`graded_separation` invokes `main_on_graded_mixed_mesh` to obtain the
+trajectory and the first scalar rate bound used by `Computed`. It proves
+the nodal bounds and the strong-sum lower bound for that same trajectory.
+
+For the matching upper bound, `cap_energy` proves integrability and
+bounds the three radial integrals for the capped profile. The transfer through the unmodified
+initial projection gives `sharp_fixed_load` and `sharp_fixed_strong`.
+`stokes_approximant` derives the smooth approximation property from the
+mixed Stokes estimates given a load realizing the prescribed velocity.
+The bounds relating the Cartesian norms and the comparison load to
+the radial integrals enter through `CapRealization`.
+`ProductTests` supplies the diagonal identity and mixed product estimate. The corresponding product
+uses $(a dot nabla)b+1/2(nabla dot b)a$, whose diagonal includes the
+weak-divergence correction in @eq-trilinear.
+
+For @thm-ball, `band_gradient_bound` controls the radial energy uniformly
+in the dilation parameter. Given its identification with the physical
+gradient integral, `sharp_ball_lower` uses this bound, the annular
+moments and a block of orthogonal tests. The spectral estimate gives
+`sharp_ball_upper`. Given the load and strong-sum comparisons,
+`ball_strong_order` and `strong_mesh_criterion` prove the supremum
+estimate and the three equivalent boundedness properties.
+`fixed_datum_little_o` formalizes the density argument. The physical
+realization of the velocity family, the dense regular class and the
+spatial estimates on that class and on the bilinear map are supplied
+by the analysis in @sec-ball.
 
 The earlier theorem `CNSAV.main_from_finite_element_assumptions` takes both
 trajectories as inputs and assumes $alpha>3/4$ and $tau^2<=c h^chi$.
@@ -3953,7 +4323,9 @@ weighted Galerkin smoothing estimates, time-averaged consistency, the joint
 velocity–scalar error identity, and the dyadic midpoint-dissipation splitting
 that extends mesh-uncoupled second-order convergence from pointwise to weakly
 divergence-free finite element spaces. GPT also contributed to the
-pressure-retaining spatial comparison, the extensions to singular body forces
+fixed-datum counterexample, the sharp logarithmic estimates and their
+optimality on the initial energy ball, the pressure-retaining
+spatial comparison, the extensions to singular body forces
 and mixed pressure recovery, manuscript drafting and revision, the Julia
 implementation of the Taylor–Hood and Scott–Vogelius experiments, and the Lean
 formalization within the scope outlined in @sec-conclusions.

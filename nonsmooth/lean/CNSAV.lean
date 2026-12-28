@@ -56,6 +56,11 @@ import CNSAV.ExactTemporal
 import CNSAV.BandStability
 import CNSAV.EndpointTemporal
 import CNSAV.PaperTheorem
+import CNSAV.RoughEnergy
+import CNSAV.RoughFailure
+import CNSAV.SharpFixed
+import CNSAV.SharpDensity
+import CNSAV.SharpCriterion
 import CNSAV.FullHistory
 import CNSAV.BodyForce
 import CNSAV.ForceBounds
@@ -73,7 +78,14 @@ import CNSAV.PressurePrimitive
 cover both divergence regimes, including critical grading for exact
 divergence freedom. The spectral maximum-norm estimate is independent of
 the mesh ratio. The first explicit load controls the complete strong sum
-in both directions. Spatial comparison uses `CNSAV.spatial_evolution_error`.
+in both directions. Under the spatial realization hypotheses, the fixed
+singular datum in Section 7.2 yields divergent strong sums in
+`CNSAV.Rough.fixed_grid_failure` and `CNSAV.Rough.joint_failure`.
+The sharp orders follow from `CNSAV.Rough.sharp_fixed_strong`,
+`CNSAV.Rough.sharp_ball_lower`, `CNSAV.Rough.sharp_ball_upper` and
+`CNSAV.Rough.graded_strong_bounds`. The pointwise quantifiers are addressed
+by `CNSAV.Rough.fixed_datum_little_o` and `CNSAV.Rough.strong_mesh_criterion`.
+Spatial comparison uses `CNSAV.spatial_evolution_error`.
 Numerical histories are treated by `CNSAV.global_history_rate` and
 `CNSAV.full_history_stability`. For averaged loads, see
 `CNSAV.forced_energy_bound`, `CNSAV.forced_error_estimate`,

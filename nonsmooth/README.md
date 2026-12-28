@@ -6,6 +6,17 @@ The article studies two-dimensional incompressible Navier–Stokes flow with no-
 - [Use the Julia package](GradedCNSAV/) for the finite element solver and [archived diagnostics](GradedCNSAV/results/).
 - [Read the main Lean theorem](lean/CNSAV/PaperTheorem.lean) or [browse the proofs](lean/CNSAV/).
 
+## Sharp orders of strong stability
+
+Let L = log(1/h) and let δ denote the startup step. For zero forcing and sufficiently small time steps independent of h, the following bounds hold for both divergence regimes under the grading conditions in Section 3. The method uses the exact mass projection. Given the mixed Stokes estimate of Section 2, first-order Fortin approximation suffices. The zero-pressure Stokes projection supplies the second-order approximation of smooth solenoidal fields.
+
+| Initial velocity | Squared first load ‖G₁‖² | Complete strong sum |
+| --- | --- | --- |
+| Fixed singular datum in Sections 7.2 and 10.8 | Θ(L^(1/3)) | Θ(1 + δ L^(1/3)) |
+| Supremum over the solenoidal H¹₀ unit ball | Θ(L) | Θ(1 + δ L) |
+
+Every fixed datum has ‖G₁‖² = o(L). The profiles attaining the order L vary with the mesh. Section 7.3 proves that δ L must stay bounded even if each fixed datum in the ball is allowed its own strong-sum bound. Nodal H¹ and weighted maximum-norm stability hold without this coupling. The [four-mesh study](GradedCNSAV/results/rough_initial.csv) does not resolve the asymptotic growth for the fixed datum.
+
 ## Body forces
 
 The momentum equation uses the exact mean load on each time interval. Energy stability holds for the sum of a finite L²-valued measure in time and a square-integrable H⁻¹ load. For arbitrary discrete loads, a two-sided estimate relates the full strong sum to the effective momentum load and the scalar rate.
@@ -28,6 +39,14 @@ For the homogeneous problem, the Lean theorems `main_on_graded_mixed_mesh` and `
 
 The [spectral-band argument](lean/CNSAV/BandStability.lean) bounds the maximum norm of the temporal error without any mesh coupling. The [strong-sum theorem](lean/CNSAV/InitialLoad.lean) gives two-sided control by the weighted initial load I = δ‖Bₕ(Pₕu₀,Pₕu₀)‖². In particular, δ(1 + |log h|) bounded is sufficient. The [critical grading proof](lean/CNSAV/EndpointTemporal.lean) uses the integrated Taylor remainder to avoid a logarithmic loss.
 
+For the counterexample, [RoughProfile](lean/CNSAV/RoughProfile.lean) and [RoughEnergy](lean/CNSAV/RoughEnergy.lean) verify the radial derivatives, the gradient integral near the center and the vanishing boundary factor. [RoughAngular](lean/CNSAV/RoughAngular.lean) and [RoughStream](lean/CNSAV/RoughStream.lean) differentiate both stream functions and compute the angular integrals. [RoughSignal](lean/CNSAV/RoughSignal.lean) and [RoughMoment](lean/CNSAV/RoughMoment.lean) give the nonzero limit of the rescaled moments. [RoughProjection](lean/CNSAV/RoughProjection.lean) transfers them to the discrete load with error O(h exp(2j)) on annulus j. [RoughBessel](lean/CNSAV/RoughBessel.lean) sums a finite block of orthogonal tests.
+
+In [RoughFailure](lean/CNSAV/RoughFailure.lean), `graded_separation` applies `main_on_graded_mixed_mesh` to obtain the nodal bounds and strong-sum lower bound on the same trajectory. Theorems `fixed_grid_failure` and `joint_failure` prove the two limits. The physical Sobolev realization, polar representation of the integrals, orthogonality from disjoint support, trilinear estimates and spatial approximation properties enter through `Annuli` and `Approximation`. Their analytic justification is in Sections 2 and 7.2.
+
+[SharpStrong](lean/CNSAV/SharpStrong.lean) uses the terminal scalar error to prove that the full strong sum is comparable to 1 + I. The proof of the matching bounds for the fixed datum in [SharpFixed](lean/CNSAV/SharpFixed.lean) combines [radial derivatives](lean/CNSAV/SharpProfile.lean), a [smooth cutoff](lean/CNSAV/SharpCutoff.lean), [integral estimates](lean/CNSAV/SharpIntegrals.lean), [capped profile bounds](lean/CNSAV/SharpCapEnergy.lean) and [projection estimates](lean/CNSAV/SharpTransfer.lean). The cutoff is used only in the proof. [stokes_approximant](lean/CNSAV/RoughProjection.lean) derives the smooth approximation property from the mixed Stokes estimate given a load realizing the prescribed velocity. `CapRealization` and `ProductTests` take the geometric estimates relating physical norms and projection errors to the radial integrals, the diagonal identity and the mixed product bound as inputs.
+
+[SharpBall](lean/CNSAV/SharpBall.lean) uses [rescaled moments and the uniform radial energy bound](lean/CNSAV/SharpMoment.lean) and a [finite block of annuli](lean/CNSAV/SharpBlock.lean) for the lower bound and the existing spectral estimate for the upper bound. The physical realization of the family and the polar identities for its energy and moments enter as spatial inputs. [SharpDensity](lean/CNSAV/SharpDensity.lean) proves the fixed-datum limit from the dense-class and bilinear bounds. [SharpCriterion](lean/CNSAV/SharpCriterion.lean) proves the supremum estimate and the three-way equivalence from the load and trajectory comparisons using [quadratic uniform boundedness](lean/CNSAV/SharpUniform.lean).
+
 The spatial error proof takes [SpatialEvolutionData](lean/CNSAV/SpatialEvolution.lean) as input. It assumes the projected error equation, continuous load and derivative bounds, approximation properties, Stokes flow estimates and a bound on the propagated convection difference.
 
 [BodyForce](lean/CNSAV/BodyForce.lean) takes the mass representatives of the interval loads as inputs. It proves existence and uniqueness of the numerical trajectory, the work balance, a bound in terms of discrete L¹ and L² load budgets, and cancellation of a common load in the joint error estimate. [ForcedSamples](lean/CNSAV/ForcedSamples.lean) derives the averaged residual and the startup bound from the interval balance. It connects the computed trajectory to the shared `RegularSteps` error equations. [ForceBounds](lean/CNSAV/ForceBounds.lean) proves the exact strong identity, two-sided effective-load bounds, the initial-load lower estimate and the unweighted load sum used in the high bands. The continuous weighted regularity proof and global forced convergence theorem are in the manuscript and have not been formalized in full.
@@ -41,7 +60,7 @@ The pressure proofs use the following modules.
 | [PressureMean](lean/CNSAV/PressureMean.lean) and [PressureRates](lean/CNSAV/PressureRates.lean) | Transfer from kernel tests, fixed-space estimates and the uniform bound on the weighted sum of squared errors. |
 | [PressurePrimitive](lean/CNSAV/PressurePrimitive.lean) and [PressureTime](lean/CNSAV/PressureTime.lean) | Weighted derivative trace, interpolation inside startup and regular steps, dual time tests, weighted time errors and point samples. |
 
-These are conditional finite element results. The divergence lift, velocity and full-test consistency estimates, Stokes and Neumann regularity, trace and Green formula estimates and local time Poincaré estimates are inputs at the indicated steps. The continuous PDE realizations and the logarithmic counterexample are proved analytically in the article.
+These are conditional finite element results. The divergence lift, velocity and full-test consistency estimates, Stokes and Neumann regularity, trace and Green formula estimates and local time Poincaré estimates are inputs at the indicated steps. The continuous PDE realizations and the logarithmic pressure counterexample in Section 9.4 are proved analytically in the article.
 
 The [Julia driver](GradedCNSAV/experiments.jl) covers Taylor–Hood and Scott–Vogelius elements. See the [reproduction notes](GradedCNSAV/README.md) for the temporal, spatial, energy, history, forced and pressure studies. The Typst numerical section reads the verified CSV files and plots directly from `GradedCNSAV/results/`.
 

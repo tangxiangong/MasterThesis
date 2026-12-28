@@ -50,7 +50,9 @@ private theorem square_weighted_load (J : H ≃L[ℝ] V)
     _ = (K^2*E^2)*(s*(p v)^2) := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_left maximum (mul_nonneg (sq_nonneg _) (sq_nonneg _))
 
-private theorem first_load_le_strong_sum (J : H ≃L[ℝ] V)
+/-- The first momentum balance alone bounds the weighted initial load by
+eight times the full strong sum when the first scalar is at least one half. -/
+theorem first_load_le_strong_sum (J : H ≃L[ℝ] V)
     (b : H →L[ℝ] H →L[ℝ] StrongDual ℝ H) {N : ℕ} {t : ℕ → ℝ}
     {γ : ℝ} {u₀ : V} {U : ℕ → V} {S : ℕ → ℝ}
     (hγ : 0 ≤ γ) (zero : t 0=0) (mono : StrictMono t)
@@ -118,6 +120,13 @@ private theorem first_load_le_strong_sum (J : H ≃L[ℝ] V)
 
 end
 
+/-- The uniform scalar rate estimate keeps the first multiplier away from zero
+when the startup step is small independently of the spatial discretization. -/
+theorem first_scalar_lower {δ M : ℝ} {S : ℕ → ℝ} (pos : 0 < δ) (init : S 0 = 1)
+    (small : δ * (2 * (1 + M)) ≤ 1) (rate : |(S 1 - S 0) / δ| ≤ M) : 1/2 ≤ S 1 := by
+  rw [abs_div, abs_of_pos pos, init] at rate
+  linarith only [(div_le_iff₀ pos).mp rate, neg_abs_le (S 1 - 1), small, pos.le]
+
 set_option maxHeartbeats 1600000 in
 /-- For a numerical trajectory with bounded nodal energy and weighted maximum
 norms, the strong sum is uniformly bounded exactly when the squared first
@@ -165,11 +174,7 @@ theorem initial_load_criterion {T γ K M L α G D R P g V₀ S₀ : ℝ}
   have den : 0 < 2*(1+M) := by positivity
   have deltaScaled := (le_div_iff₀ den).mp smallδ
   have δ1 : t 1 ≤ 1 := by nlinarith only [deltaScaled,mul_nonneg δ.le hM]
-  have first : 1/2 ≤ S 1 := by
-    rw [abs_div,abs_of_pos δ] at weak
-    have e := (div_le_iff₀ δ).mp weak
-    rw [sol.initialS] at e
-    linarith only [e,neg_abs_le (S 1-1),deltaScaled,δ.le]
+  have first := first_scalar_lower δ sol.initialS deltaScaled weak
   have lower := first_load_le_strong_sum J b hγ mesh.zero mesh.increasing sol first
   have strongNonneg := strongSum_nonneg (N+2) mesh.increasing J U S
   constructor
